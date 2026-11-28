@@ -1,3 +1,4 @@
+import { extrait } from "../components/Partager";
 import { useEffect, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { Icon } from "../components/Icon";
@@ -274,7 +275,12 @@ function LeconRS({ id }: { id: string }) {
   const lisible = RS_COMPLET || !!ouverte;
   if (lisible && l.blocs.length && !lues.includes(id)) setTimeout(() => setLues([...lues, id]));
   return (
-    <Page title={`Leçon ${i + 1}`} back="#/rs/cours">
+    <Page title={`Leçon ${i + 1}`} back="#/rs/cours" partage={{
+      type: "lecon", cle: `rs:${l.id}`, titre: l.titre, chemin: `#/rs/cours/${l.id}`,
+      texte: [`Leçon ${i + 1} : « ${l.titre} »${l.duree ? ` (${l.duree} de lecture)` : ""}.`,
+        lisible && extrait((l.blocs.find(b => "p" in b) as { p: string } | undefined)?.p),
+        "À lire sur Litterae, le résumé de texte pas à pas :"].filter(Boolean).join("\n\n")
+    }}>
       <article class="reading">
         <header class="page-header">
           <p class="eyebrow">{PARTIES_RS.find(x => x.id === l.partie)?.titre} · Leçon {i + 1}{l.duree ? ` · ${l.duree}` : ""}</p>

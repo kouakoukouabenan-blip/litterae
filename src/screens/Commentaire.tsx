@@ -1,3 +1,4 @@
+import { extrait } from "../components/Partager";
 import { LienDevoirs, TuileDevoirs } from "../components/TuileDevoirs";
 import { Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
@@ -291,7 +292,12 @@ function LeconCC({ id }: { id: string }) {
   const l = ouverte ? { ...base, blocs: ouverte.blocs as BlocCC[] } : base;
   const quiz = ouverte ? ouverte.quiz : QUIZ_CC[l.id];
   return (
-    <Page title={`Leçon ${i + 1}`} back="#/cc/cours">
+    <Page title={`Leçon ${i + 1}`} back="#/cc/cours" partage={{
+      type: "lecon", cle: `cc:${l.id}`, titre: l.titre, chemin: `#/cc/cours/${l.id}`,
+      texte: [`Leçon ${i + 1} : « ${l.titre} »${l.duree ? ` (${l.duree} de lecture)` : ""}.`,
+        lisible && extrait((l.blocs.find(b => "p" in b) as { p: string } | undefined)?.p),
+        "À lire sur Litterae, le commentaire composé pas à pas :"].filter(Boolean).join("\n\n")
+    }}>
       <article class="reading">
         <header class="page-header">
           <p class="eyebrow">Commentaire composé · Leçon {i + 1} sur {LECONS_CC.length} · {l.duree}</p>
