@@ -391,11 +391,14 @@ function AtelierRSScreen({ id }: { id: string }) {
 
         <div class="prose">
           {etape === 0 && <>
-            <p>Commence par le paratexte : le titre, l'auteur, la source et la date. Fais tes suppositions, puis lis le texte crayon en main.</p>
-            <Def lignes={[["Titre", `« ${e.titre} »`], ["Auteur", e.auteur || "Non indiqué"], ["Source", e.source]]} />
+            {/* Comme le jour de l'examen : d'abord le texte, son titre au-dessus, l'auteur et la source en dessous ; ensuite les questions. */}
+            <figure class="rs-atelier-texte">
+              <p class="rs-atelier-titre"><Texte text={e.titre} /></p>
+              <TexteCrayon id={`rs-atelier-${e.id}`} texte={e.texte} note={e.note} reference={e.auteur ? `${e.auteur}, ${e.source}` : e.source} />
+            </figure>
+            <p>Observe d'abord le paratexte : le titre au-dessus du texte, l'auteur, la source et la date en dessous. Fais tes suppositions, puis lis le texte crayon en main.</p>
             <Champ label="Mes suppositions" aide="« Ce texte va sans doute parler de…, et l'auteur va probablement défendre… »" lignes={3} valeur={a.hypotheses} onInput={v => maj({ hypotheses: v })} />
             <Voir><p><Texte text={e.paratexte} /></p></Voir>
-            <figure class="rs-atelier-texte"><TexteCrayon id={`rs-atelier-${e.id}`} texte={e.texte} note={e.note} reference={e.auteur ? `${e.auteur}, ${e.source}` : e.source} /></figure>
           </>}
 
           {etape === 1 && <>
