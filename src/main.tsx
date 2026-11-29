@@ -20,6 +20,7 @@ import "./styles/components.css";
 import "./styles/screens.css";
 import "./styles/theme-melange.css";
 import "./styles/formation.css";
+import "./styles/bac-blanc.css";
 // Nouvelle identité « La Synthèse » : tout est rangé sous html.identite-nouvelle (src/lib/identite-defaut.ts).
 import "./styles/theme-identite.css";
 import "./lib/install";

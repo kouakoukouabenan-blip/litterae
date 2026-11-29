@@ -20,14 +20,14 @@ import { Segments } from "../components/SujetsOnglets";
 // Exercices du résumé de texte : textes corrigés pas à pas, et atelier où l'élève fait tout le sujet, de A à Z.
 // Adresses : #/rs/sujets, #/rs/corrige/<id>, #/rs/atelier/<id>. Tout le travail de l'atelier reste sur l'appareil.
 
-const fourchette = (e: ExerciceRS) => {
+export const fourchette = (e: ExerciceRS) => {
   const cible = Math.round(e.mots / e.fraction), marge = Math.round(cible / 10);
   return { cible, min: cible - marge, max: cible + marge };
 };
-const nomFraction = (e: ExerciceRS) => e.fraction === 4 ? "au quart" : "au tiers";
+export const nomFraction = (e: ExerciceRS) => e.fraction === 4 ? "au quart" : "au tiers";
 
 /** Le texte de l'exercice, sous la forme qu'attend la carte « Texte support » (avec le crayon). */
-const texteEtudie = (e: ExerciceRS, id = `rs-ex-${e.id}`): TexteEtudie => ({
+export const texteEtudie = (e: ExerciceRS, id = `rs-ex-${e.id}`): TexteEtudie => ({
   id, titre: e.titre, auteur: e.auteur, source: e.source, prose: true, texte: e.texte, note: e.note,
   consigne: `Résumez ce texte de ${e.mots} mots ${nomFraction(e)} de son volume.`
 });

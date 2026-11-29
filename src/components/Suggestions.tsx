@@ -1,3 +1,4 @@
+import { actionBacBlanc } from "../lib/bac-blanc";
 import { Texte } from "./Texte";
 import { useEffect, useMemo } from "preact/hooks";
 import { suggestionOuverte, suggestionsVues } from "../lib/interets";
@@ -81,7 +82,8 @@ export function ProchaineAction() {
 /** Pour une autre méthode (résumé de texte) : le message mis en avant s'il y en a un, sinon sa propre « prochaine action ». */
 export function ProchaineActionMethode({ action }: { action: () => { icone: BaseName; titre: string; detail: string; lien: string } | null }) {
   const { aLaUne, clic } = useAnnonces();
-  const a = useMemo(action, []);
+  // De temps en temps (jamais en permanence), le Bac blanc prend la place de la prochaine action.
+  const a = useMemo(() => actionBacBlanc() ?? action(), []);
   if (aLaUne) return <MessageEnTete a={aLaUne} clic={clic} />;
   if (!a) return null;
   return (
@@ -99,6 +101,27 @@ export function ProchaineActionMethode({ action }: { action: () => { icone: Base
 
 /** « Ta prochaine action » : un seul gros bouton en tête de l'accueil, la chose la plus utile à faire maintenant. */
 function ActionDuJour() {
+  const bb = useMemo(actionBacBlanc, []);
+  if (bb) return <ProchaineSimple a={bb} />;
+  return <ActionDuJourDissertation />;
+}
+
+/** Une prochaine action sans suivi (Bac blanc proposé de temps en temps). */
+function ProchaineSimple({ a }: { a: { icone: BaseName; titre: string; detail: string; lien: string } }) {
+  return (
+    <a class="prochaine" href={a.lien}>
+      <span class="prochaine-icone" aria-hidden="true"><Icon name={a.icone} size={22} /></span>
+      <span class="prochaine-texte">
+        <span class="prochaine-etiquette">Ta prochaine action</span>
+        <span class="prochaine-titre"><Texte text={a.titre} /></span>
+        <span class="prochaine-detail"><Texte text={a.detail} /></span>
+      </span>
+      <Icon name="arrow_forward" size={22} />
+    </a>
+  );
+}
+
+function ActionDuJourDissertation() {
   const a = useMemo(() => prochaineAction(), []);
   const recompense = a.cle === "recompense";
   useEffect(() => { if (!recompense) montrees([a]); }, []);

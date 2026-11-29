@@ -90,7 +90,15 @@ export function ChoixMethode() {
   const tuiles = (id: string) => <TuilesMethodes matiere={id} active={active} statut={statut} onChoisir={prendre} />;
   const enPreparation = (nom: string) => <p class="matiere-attente">{nom} arrive bientôt dans Litterae.</p>;
   const noteVue = note && <p class="methode-note">{note}</p>;
-  const pied = <p class="methode-cle">Une seule clé d'accès ouvre toutes les méthodes.</p>;
+  // Le Bac blanc : entrée permanente, pour toutes les matières qui en auront un (le français pour l'instant).
+  const bacBlanc = (
+    <a class="bb-entree" href="#/bac-blanc" onClick={() => fermer()}>
+      <span class="bb-entree-icone" aria-hidden="true"><Icon name="emoji_events" size={20} /></span>
+      <span class="bb-entree-texte"><strong>Bac blanc</strong><span class="meta">Français · les 3 épreuves en 4 h, tous corrigés</span></span>
+      <Icon name="chevron_right" size={20} />
+    </a>
+  );
+  const pied = <>{bacBlanc}<p class="methode-cle">Une seule clé d'accès ouvre toutes les méthodes.</p></>;
 
   let contenu;
   if (variante === "a") {
@@ -138,6 +146,7 @@ export function ChoixMethode() {
         <p class="menu-matiere-titre">{matiere.nom}</p>
         {tuiles(matiere.id)}
         {noteVue}
+        {bacBlanc}
         <p class="menu-matiere-autres">
           <span>Autres matières, bientôt :</span> {MATIERES.filter(x => x.id !== matiere.id).map(x => x.nom === "Histoire-Géographie" ? "Histoire\u2011Géo" : x.nom).join(" · ")}
         </p>
