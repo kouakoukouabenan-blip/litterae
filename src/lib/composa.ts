@@ -52,7 +52,7 @@ const DUREE_NOTE = 7 * 864e5;
 export function lireNotes(donnees: unknown): NoteComposa[] | null {
   const liste = donnees && typeof donnees === "object" ? (donnees as { notes?: unknown }).notes : undefined;
   if (!Array.isArray(liste)) return null;
-  return liste.slice(0, 3).flatMap((d): NoteComposa[] => {
+  return liste.slice(0, 10).flatMap((d): NoteComposa[] => {
     const o = (d ?? {}) as Record<string, unknown>;
     const id = texte(o.id, 40);
     const note = Number(o.note), sur = Number(o.sur);
@@ -106,6 +106,20 @@ export function useEcouteComposa() {
 export function devoirsOuverts(memo: Memo | null, maintenant = Date.now()): DevoirComposa[] {
   return (memo?.devoirs ?? []).filter(d => Date.parse(d.fermeture_at) > maintenant)
     .map(d => d.etat === "a_venir" && Date.parse(d.ouverture_at) <= maintenant ? { ...d, etat: "en_cours" as const } : d);
+}
+
+/** Toutes les notes reçues de COMPOSA (les plus récentes d'abord). */
+export const useNotesComposa = () => useStored<NoteComposa[]>(CLE_NOTES, [])[0];
+/** Moyenne ramenée sur 20 (au moins 2 notes). */
+export function moyenneSur20(notes: NoteComposa[]): number | null {
+  const ok = notes.filter(n => n.sur > 0);
+  if (ok.length < 2) return null;
+  return Math.round(ok.reduce((t, n) => t + n.note / n.sur * 20, 0) / ok.length * 10) / 10;
+}
+/** Code tapé par l'élève : « ydu-sma » → « YDUSMA » (sinon null). */
+export function lireCode(saisie: string): string | null {
+  const c = saisie.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return CODE.test(c) ? c : null;
 }
 
 export const useDevoirsComposa = () => devoirsOuverts(useStored<Memo | null>(CLE, null)[0]);

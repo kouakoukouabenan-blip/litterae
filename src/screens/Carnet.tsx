@@ -14,6 +14,7 @@ import { useQuestions } from "../lib/contact";
 import { OeuvresOnglets } from "../components/SujetsOnglets";
 import { auteursDebloques, badgeGagne, badges } from "../lib/collection";
 import { useDevoirs } from "../lib/devoirs";
+import { moyenneSur20, noteLisible, useNotesComposa } from "../lib/composa";
 import { surAncienneAdresse } from "../lib/passage";
 import { ouvrirPassage } from "../components/Passage";
 import { useState } from "preact/hooks";
@@ -69,6 +70,23 @@ function LigneMessages() {
 }
 
 /** Les devoirs gardés depuis « J'ai un devoir ». */
+/** Devoirs en ligne du professeur (COMPOSA) : la dernière note, ou la moyenne. */
+function LigneDevoirsProf() {
+  const notes = useNotesComposa();
+  const moyenne = moyenneSur20(notes);
+  return (
+    <a class="row access-row" href="#/composa">
+      <Icon name="fact_check" size={20} />
+      <span class="row-body">
+        <span class="row-title">Devoirs du professeur</span>
+        <span class="meta">{moyenne !== null ? `Moyenne ${moyenne.toLocaleString("fr-FR")}/20 · dernière note ${noteLisible(notes[0])}`
+          : notes.length ? `Dernière note : ${noteLisible(notes[0])}` : "Tes devoirs en ligne et tes notes"}</span>
+      </span>
+      <Icon name="chevron_right" />
+    </a>
+  );
+}
+
 function LigneDevoirs() {
   const [devoirs] = useDevoirs();
   return (
@@ -126,6 +144,7 @@ export function CarnetScreen() {
         </span>
         <Icon name="chevron_right" />
       </a>
+      <LigneDevoirsProf />
       <LigneDevoirs />
       <LigneCollection />
       <LigneMessages />

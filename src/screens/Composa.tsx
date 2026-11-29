@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { LockPanel } from "../components/LockPanel";
 import { adresseComposa, useCodesAffiches, useLimiteDevoirs } from "../lib/composa";
+import { DevoirsProf } from "../components/DevoirsProf";
 
 /**
  * Espace « Devoirs » : COMPOSA, la plateforme de devoirs en ligne du professeur, dans Litterae.
@@ -9,6 +10,12 @@ import { adresseComposa, useCodesAffiches, useLimiteDevoirs } from "../lib/compo
  * Sans clé, un nombre limité de devoirs (réglé dans le tableau de bord) ; les devoirs déjà faits restent ouverts.
  */
 export function ComposaScreen({ params }: { params: URLSearchParams }) {
+  // Sans devoir précis : l'écran Devoirs de Litterae (à faire, code, notes). COMPOSA ne s'ouvre que pour composer ou lire.
+  if (!params.get("salle") && !params.get("code") && !params.get("vue")) return <DevoirsProf />;
+  return <CadreComposa params={params} />;
+}
+
+function CadreComposa({ params }: { params: URLSearchParams }) {
   const salle = params.get("salle"), code = params.get("code");
   const affiches = useCodesAffiches();
   const { peutOuvrir, limite, premium } = useLimiteDevoirs();
@@ -24,13 +31,13 @@ export function ComposaScreen({ params }: { params: URLSearchParams }) {
     return () => { delete document.documentElement.dataset.univers; };
   }, [ouvert]);
   if (!ouvert) return (
-    <Page title="Devoirs" back="#/accueil">
+    <Page title="Devoirs" back="#/composa">
       <LockPanel reason={limite === 0 ? "Les devoirs en ligne sont réservés à l'accès complet" : `Tu as fait tes ${limite} devoir${limite > 1 ? "s" : ""} gratuit${limite > 1 ? "s" : ""}`}
         contenu="Avec l'accès complet, tu fais tous les devoirs de ton professeur dans Litterae, et tu retrouves tes notes et tes corrections." />
     </Page>
   );
   return (
-    <Page title="Devoirs" back="#/accueil">
+    <Page title="Devoirs" back="#/composa">
       <h1 class="sr-only">Devoirs de ton professeur</h1>
       {!charge && <p class="composa-attente" role="status">Ouverture de tes devoirs…</p>}
       <EntreeSalle pret={charge} />
