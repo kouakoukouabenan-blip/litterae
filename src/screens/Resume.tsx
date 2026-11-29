@@ -79,7 +79,6 @@ export function AccueilResume() {
       </header>
       <TuileDevoirs />
       <ProchaineActionMethode action={prochaineActionRS} />
-      <TuileFormation programme={FORMATION_RS} />
       <nav class="choix" aria-label="Que veux-tu faire ?">
         <a class="choix-carte choix-methode" href={suivante && nbLues > 0 ? `#/rs/cours/${suivante.id}` : "#/rs/cours"}>
           <Icon name="menu_book" size={24} />
@@ -108,6 +107,7 @@ export function AccueilResume() {
           <span class="choix-detail">Calculateur de mots et aide-mémoire</span>
         </a>
       </nav>
+      <TuileFormation programme={FORMATION_RS} />
       <LienDevoirs />
       <Annonces />
       {RS_COMPLET && <TexteDuJourRS />}

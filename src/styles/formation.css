@@ -147,3 +147,5 @@ a.formation-etape:hover { background: var(--surface-hover); }
 .citation.formation-passage p { margin: 0 0 var(--s2); }
 .citation.formation-passage p:last-of-type { margin-bottom: 0; }
 .formation-passage .formation-auteur { display: block; margin-top: var(--s2); text-align: right; }
+/* Vers et répliques : un retour à la ligne simple dans le texte est gardé. */
+.citation.formation-passage p, .citation.formation-sujet-q { white-space: pre-line; }

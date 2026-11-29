@@ -49,6 +49,8 @@ export interface Programme {
   recu: () => boolean;
   /** Titre de la tuile d'accueil. */
   tuile: string;
+  /** Adresse de l'atelier d'un texte (défis qui renvoient à un exercice complet). */
+  atelier?: (id: string) => string;
 }
 
 export const FORMATION_DISSERTATION: Programme = {
@@ -78,7 +80,8 @@ export const FORMATION_RS: Programme = {
   verrou: `Avec ta clé d'accès, les ${ETAPES_RS.length} étapes de la formation au résumé s'ouvrent, de la structure du texte à l'épreuve complète, en plus de tout le reste de Litterae.`,
   contenuDe: e => e.contenu ?? licence()?.contenu.resume?.formation?.etapes[e.id],
   recu: () => !!licence()?.contenu.resume?.formation,
-  tuile: "Le résumé, étape par étape"
+  tuile: "Le résumé, étape par étape",
+  atelier: id => `#/rs/atelier/${id}`
 };
 
 const ProgrammeCtx = createContext<Programme>(FORMATION_DISSERTATION);
@@ -379,7 +382,7 @@ function Entrainer({ etape, c }: { etape: EtapeFormation; c: ContenuEtape }) {
         <span class="progress-bar" aria-hidden="true"><span style={{ width: `${(i / serie.length) * 100}%` }} /></span>
         <strong class="formation-points-quiz">{f.points} pts</strong>
       </div>
-      {q.sujet && <blockquote class="citation">{q.auteur ? <>« <Texte text={q.sujet} /> »<span class="formation-auteur">{q.auteur}</span></> : <Texte text={q.sujet} />}</blockquote>}
+      {q.sujet && <blockquote class="citation formation-sujet-q">{q.auteur ? <>« <Texte text={q.sujet} /> »<span class="formation-auteur">{q.auteur}</span></> : <Texte text={q.sujet} />}</blockquote>}
       <h2 class="formation-question">{q.q}</h2>
       <div class="formation-choix" role="group" aria-label="Réponses possibles">
         {propositions.map((p, k) => {
@@ -413,7 +416,7 @@ function Defi({ etape, c }: { etape: EtapeFormation; c: ContenuEtape }) {
   const d = c.defi;
   const sujets = useMemo<SujetDefi[]>(() => d.textes?.length
     ? d.textes.map((t, i) => ({
-      cle: `t${i + 1}`, nom: `texte ${i + 1} sur ${d.textes!.length}`, atelier: t.atelier ? `#/rs/atelier/${t.atelier}` : undefined,
+      cle: `t${i + 1}`, nom: `texte ${i + 1} sur ${d.textes!.length}`, atelier: t.atelier && P.atelier ? P.atelier(t.atelier) : undefined,
       vue: <blockquote class="citation formation-passage">{t.texte.split("\n\n").map((x, k) => <p key={k}><Texte text={x} /></p>)}<span class="formation-auteur">{t.source}</span></blockquote>
     }))
     : (d.sujets.map(n => BANQUE.find(s => s.num === n)).filter(Boolean) as typeof BANQUE).map(s => ({

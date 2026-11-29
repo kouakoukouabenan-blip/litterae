@@ -62,7 +62,6 @@ function AccueilDissertation() {
       </form>
       <p class="accueil-astuce">Cherche une illustration par thème, auteur, titre ou argument parmi {OEUVRES.length} fiches d'œuvres.</p>
 
-      <TuileFormation />
 
       <nav class="choix" aria-label="Que veux-tu faire ?">
         <a class="choix-carte choix-methode" href={suivante && nbLues > 0 ? `#/cours/${suivante.id}` : "#/cours"}>
@@ -88,6 +87,7 @@ function AccueilDissertation() {
           <Detail long="Dictionnaire, formules, arguments" court="Dico et formules" />
         </a>
       </nav>
+      <TuileFormation />
 
       <LienDevoirs />
       <InvitationNotifs />
