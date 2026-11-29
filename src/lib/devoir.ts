@@ -20,10 +20,10 @@ import { redresser, cle, commencePar, jetons, memeFamille, memeMot, type Jeton }
  * début de mot (par défaut), mot entier (« $ ») ou expression (avec une espace, compte double).
  */
 const INDICES: [Fonction, string[]][] = [
-  ["Engagement", ["condamner la", "condamne la", "cri de revolte", "prendre position", "prise de position", "transformer la societe", "transforme la societe", "changer la societe", "dire la verite", "indign", "fustig", "condamn", "stigmatis", "mobilis", "rebelle", "rebellion", "subversi", "contest", "sentinelle", "eclaireur", "refuser le silence", "denonc", "reside dans son message", "reside dans le message", "trahison du peuple", "trahir le peuple", "dans son message", "dans le message", "trahison", "trahir", "trahi$", "maux de la societe", "maux de notre societe", "maux$", "mettre des mots sur", "met des mots sur", "prendre parti", "parti pris", "corriger les moeurs", "corrige les moeurs", "corriger les hommes", "accus", "pistolet", "tract$", "propagande", "militer", "jours meilleurs", "aveugle", "verite", "conscientis", "engage$", "engagement", "change$", "changement", "denon", "combat", "lutt", "arme$", "militant", "changer le monde", "changer la societe", "eveill", "conscien", "revolt", "revolution", "liber", "injust", "oppress", "opprim", "servir", "au service", "peuple", "responsab", "mission", "temoign", "bataille", "battre", "porte-parole", "sans voix", "defend", "critiqu", "transform", "agir", "action", "utile$", "guide$", "eclair", "flambeau", "vocation", "croisade", "resist", "dictat", "tyran", "colonis", "esclav", "racis", "fusil", "bombe", "prophet", "un juge", "juger$", "loupe", "grossit les defauts", "grossir les defauts", "medecin", "remede", "soigne les maux", "informe$", "informer$", "informent$", "boussole", "tribunal", "corrige surtout les moeurs", "corriger les vices", "politi", "homme politique", "verite", "mensonge", "hypocris", "silenc", "devoir$", "accuse", "soumission", "bouche$", "malheur", "voix$", "echo$", "derang", "inquiet", "boulevers", "envahi", "secou", "choqu", "provoqu", "histoire$", "relecture", "relire", "memoire"]],
-  ["Sociale", ["chanter son peuple", "chante son peuple", "chanter le peuple", "chanter les siens", "vers le passe", "journal intime de l humanite", "journal de l humanite", "journal intime du peuple", "journal intime d une epoque", "bibliotheque vivante", "historien", "rendre meilleur", "rend meilleur", "rendu meilleur", "sentant meilleur", "apprendre a vivre", "apprend a vivre", "apprennent a vivre", "appren", "eduque$", "eduquer$", "sa culture", "ses racines", "histoire d un peuple", "histoire des peuples", "memoire des peuples", "memoire d un peuple", "sagesse des anciens", "transmet la sagesse", "valoriser la culture", "valorise la culture", "enseigne la morale", "enseigner la morale", "enseign", "transmet", "transmett", "valoris", "enracin", "sagesse", "ancetre", "reportage", "reporter", "instrui", "eduqu", "moraliser", "lecon de", "ce qu il voit", "ce que l on voit", "ce qu ils voient", "ecole du peuple", "ecole$", "didact", "moralis", "edifi", "tradition", "representer la vie", "represente la vie", "representation de la vie", "imiter la vie", "coutume", "vie d un peuple", "type$", "types$", "condition", "decouvr", "temoin", "temoignage", "point d optique", "realisme", "reflet", "histoire$", "memoire", "connaitre", "classe", "sociaux", "societ", "social", "miroir", "realit", "reel$", "realis", "peindre", "peint", "tableau", "reflet", "refleter", "moeurs", "epoque", "vie quotidienne", "c est la vie", "de la vie", "observ", "decri", "description", "milieu", "photograph", "document", "imiter", "imitation", "faits$", "tels qu", "telle qu", "tel qu", "empreinte", "nous vivons", "ce que nous vivons", "vivent", "information", "barometre"]],
+  ["Engagement", ["condamner la", "condamne la", "cri de revolte", "prendre position", "prise de position", "transformer la societe", "transforme la societe", "changer la societe", "dire la verite", "indign", "fustig", "condamn", "stigmatis", "mobilis", "rebelle", "rebellion", "subversi", "contest", "sentinelle", "eclaireur", "refuser le silence", "denonc", "reside dans son message", "reside dans le message", "trahison du peuple", "trahir le peuple", "dans son message", "dans le message", "trahison", "trahir", "trahi$", "maux de la societe", "maux de notre societe", "maux$", "mettre des mots sur", "met des mots sur", "prendre parti", "parti pris", "corriger les moeurs", "corrige les moeurs", "corriger les hommes", "accus", "pistolet", "tract$", "propagande", "militer", "jours meilleurs", "aveugle", "verite", "conscientis", "engage$", "engagement", "change$", "changement", "denon", "combat", "lutt", "arme$", "militant", "changer le monde", "changer la societe", "eveill", "conscien", "revolt", "revolution", "liber", "injust", "oppress", "opprim", "servir", "au service", "peuple", "responsab", "mission", "temoign", "bataille", "battre", "porte-parole", "sans voix", "defend", "critiqu", "transform", "agir", "action", "utile$", "guide$", "eclair", "flambeau", "vocation", "croisade", "resist", "dictat", "tyran", "colonis", "esclav", "racis", "fusil", "bombe", "prophet", "un juge", "juger$", "loupe", "grossit les defauts", "grossir les defauts", "medecin", "remede", "soigne les maux", "affront", "reveill", "monde meilleur", "devrait etre", "dire non", "informe$", "informer$", "informent$", "boussole", "tribunal", "corrige surtout les moeurs", "corriger les vices", "politi", "homme politique", "verite", "mensonge", "hypocris", "silenc", "devoir$", "accuse", "soumission", "bouche$", "malheur", "voix$", "echo$", "derang", "inquiet", "boulevers", "envahi", "secou", "choqu", "provoqu", "histoire$", "relecture", "relire", "memoire"]],
+  ["Sociale", ["parler des autres", "se contente de les montrer", "se contente de montrer", "chanter son peuple", "chante son peuple", "chanter le peuple", "chanter les siens", "vers le passe", "journal intime de l humanite", "journal de l humanite", "journal intime du peuple", "journal intime d une epoque", "bibliotheque vivante", "historien", "rendre meilleur", "rend meilleur", "rendu meilleur", "sentant meilleur", "apprendre a vivre", "apprend a vivre", "apprennent a vivre", "appren", "eduque$", "eduquer$", "sa culture", "ses racines", "histoire d un peuple", "histoire des peuples", "memoire des peuples", "memoire d un peuple", "sagesse des anciens", "transmet la sagesse", "valoriser la culture", "valorise la culture", "enseigne la morale", "enseigner la morale", "enseign", "transmet", "transmett", "valoris", "enracin", "sagesse", "ancetre", "reportage", "reporter", "instrui", "eduqu", "moraliser", "lecon de", "ce qu il voit", "ce que l on voit", "ce qu ils voient", "ecole du peuple", "ecole$", "didact", "moralis", "edifi", "tradition", "representer la vie", "represente la vie", "representation de la vie", "imiter la vie", "coutume", "vie d un peuple", "type$", "types$", "condition", "decouvr", "temoin", "temoignage", "point d optique", "realisme", "reflet", "histoire$", "memoire", "connaitre", "classe", "sociaux", "societ", "social", "miroir", "realit", "reel$", "realis", "peindre", "peint", "tableau", "reflet", "refleter", "moeurs", "epoque", "vie quotidienne", "c est la vie", "de la vie", "observ", "decri", "description", "milieu", "photograph", "document", "imiter", "imitation", "faits$", "tels qu", "telle qu", "tel qu", "empreinte", "nous vivons", "ce que nous vivons", "vivent", "information", "barometre"]],
   ["Esthétique", ["magie des mots", "jeu sur les mots", "par sa forme", "sa forme", "elegan", "embelli", "alchimi", "maniere", "bien ecrire", "bien ecrit", "langue$", "mots$", "technique", "enchant", "vocabulaire", "dictionnaire", "clairement", "partition", "danse", "grandeur", "peintre", "sonor", "vers$", "ecriture$", "travail", "ciseler", "beau$", "beaute", "belle$", "art$", "l art pour l art", "artist", "forme$", "style", "langage", "poesie pure", "createur", "creation", "creat", "gratuit", "musique", "musical", "harmon", "rime", "rythme", "image$", "verbe$", "perfection", "esthet", "inutile", "elle meme", "symbole", "parole artistique", "orfevre", "sculpt", "spectacle"]],
-  ["Évasion", ["enchante la vie", "passer le temps", "fait passer le temps", "tapis volant", "belle histoire", "belles histoires", "raconter une histoire", "refuge", "hors de ce monde", "n importe ou", "menteur", "emport", "loin", "rire$", "comique", "humour", "plaire", "suffit pas", "chambre", "voyager", "fable", "conte$", "contes$", "legende", "aventure", "evasion", "evad", "reve$", "rever$", "reveur", "imagin", "divert", "distrai", "distrac", "fuir", "fuite", "ailleurs", "plaisir", "amus", "oubli", "fiction", "invent", "ennui", "ennuy", "loisir", "detente", "voyag", "aventur", "merveill", "emerveill", "fantast", "fantaisie", "magie", "echapp", "arracher", "consol", "baume", "un baume pour", "coeurs blesses", "apaise", "panse les", "endorm", "opium", "drogue", "somnif", "chimere", "illusion", "raconter des histoires", "spectacle", "partir$", "lointain", "endroits"]],
+  ["Évasion", ["enchante la vie", "reenchant", "reinvent", "reve le monde", "le reve$", "se refugi", "passer le temps", "fait passer le temps", "tapis volant", "belle histoire", "belles histoires", "raconter une histoire", "refuge", "hors de ce monde", "n importe ou", "menteur", "emport", "loin", "rire$", "comique", "humour", "plaire", "suffit pas", "chambre", "voyager", "fable", "conte$", "contes$", "legende", "aventure", "evasion", "evad", "reve$", "rever$", "reveur", "imagin", "divert", "distrai", "distrac", "fuir", "fuite", "ailleurs", "plaisir", "amus", "oubli", "fiction", "invent", "ennui", "ennuy", "loisir", "detente", "voyag", "aventur", "merveill", "emerveill", "fantast", "fantaisie", "magie", "echapp", "arracher", "consol", "baume", "un baume pour", "coeurs blesses", "apaise", "panse les", "endorm", "opium", "drogue", "somnif", "chimere", "illusion", "raconter des histoires", "spectacle", "partir$", "lointain", "endroits"]],
   ["Lyrique", ["se ressent", "se ressentent", "se mettre a nu", "se met a nu", "mettre son coeur a nu", "biograph", "ses souvenirs", "se raconte", "se devoile", "se confie", "se confier", "parler de soi", "devoil", "epanch", "etat d ame", "etats d ame", "vie de son auteur", "vie de l auteur", "sa propre vie", "propre vie", "nu$", "lui meme", "soi meme", "moi meme", "se chercher", "autobiograph", "confession", "sincer", "temperament", "vecu", "experience", "coeur", "cri$", "souvenir", "nostalg", "aveu", "sentiment", "emotion", "coeur", "ame$", "moi$", "intime", "souffr", "douleur", "douloureu", "amour", "joie", "tristesse", "triste", "confid", "emouv", "emu$", "toucher le coeur", "touche le coeur", "tourment", "sourire", "souri$", "malheureu", "ressen", "sensib", "larme", "pleur", "chagrin", "melancol", "desesper", "nostalg", "passion", "solitude", "sanglot", "plainte", "lament", "gemi", "chant", "personnel$"]]
 ];
 
@@ -207,6 +207,8 @@ export interface Analyse {
   devalorise: boolean;
   /** « Doit-elle plaire ou instruire ? » : le sujet oppose deux fonctions (la première, puis la seconde). */
   deuxReponses: boolean;
+  /** Une lecture prudente, montrée dans le guide quand l'auteur écarte une idée sans dire ce qu'il défend. */
+  prudence: string | null;
   /** La fonction de la partie 2 (la nuance), telle que le plan la donne. */
   partie2: Fonction | null;
   /** Plan sans fonction, pour un sujet qui parle d'autre chose : ce qui donne raison à l'auteur, puis ses limites. */
@@ -510,6 +512,9 @@ function compare(p: string): { garde: string; laisse: string; seconde: boolean; 
   if (m) return { garde: m[1], laisse: m[2], seconde: false, tout: m[0] };
   m = p.match(/^\s*plus (?:que|qu)\s+((?:[a-z]+\s+){1,6}?),\s*(.*)$/);
   if (m) return { laisse: m[1], garde: m[2], seconde: true, tout: m[0] };
+  // « Écrire, ce n'est pas raconter sa vie, c'est parler des autres » : X est écarté, Y défendu.
+  m = p.match(/\bce n est pas\s+((?:[a-z]+\s+){1,7}?),?\s*c est\s+((?:[a-z]+\s*){1,7})/);
+  if (m) return { laisse: m[1], garde: m[2], seconde: false, tout: m[0], quitte: true };
   // « Au lieu de pleurer sur lui-même, le poète doit chanter son peuple » : X est écarté, Y défendu (même un sentiment).
   m = p.match(/^\s*au lieu (?:de|d)\s+((?:[a-z]+\s+){1,6}?),\s*(.*)$/);
   if (m) return { laisse: m[1], garde: m[2], seconde: false, tout: m[0], quitte: true };
@@ -520,6 +525,26 @@ function compare(p: string): { garde: string; laisse: string; seconde: boolean; 
   if (m) return { laisse: m[1], garde: m[2], seconde: true, tout: m[0] };
   return null;
 }
+/**
+ * Verbes qui disent le contraire de ce qu'ils nomment (test d'Atikan, 29 novembre 2026 : « écrire, c'est refuser de regarder
+ * le monde tel qu'il est » recevait « un miroir qui montre la société telle qu'elle est »).
+ * `refus` : l'auteur écarte X (mais refuser l'injustice, c'est s'engager) ; `fuite` : on s'éloigne du réel (évasion) ;
+ * `loin` : « loin de X, … » écarte X sans rien dire de plus.
+ */
+const INVERSES: [RegExp, "refus" | "fuite" | "loin"][] = [
+  [/\b(?:refus\w*|rejet\w*|repousse\w*|dire non a|disent non a|dit non a)\s+(?:(?:de|d|a|au|aux)\s+)?((?:[a-z]+\s*){1,7})/, "refus"],
+  [/\b(?:(?:se|s)\s+)?(?:detourn\w*|eloign\w*|echapp\w*|liber\w*|moqu\w*)\s+(?:de|du|des|d|a|au|aux|dans)\s+((?:[a-z]+\s*){1,6})/, "fuite"],
+  [/\b(?:tourn\w* le dos|ferm\w* les yeux)\s+(?:a|au|aux|sur)\s+((?:[a-z]+\s*){1,6})/, "fuite"],
+  [/\b(?:fui[rt]|fuient|fuyant|ignor\w*|mepris\w*)\s+((?:[a-z]+\s*){1,6})/, "fuite"],
+  [/^\s*loin (?:de|d|du|des)\s+((?:[a-z]+\s*){1,6})/, "loin"]
+];
+/** Ce qu'on refuse et qui est un mal (l'injustice, le silence…) : le refuser, c'est s'engager. */
+const MAUX_REFUSES = /\b(injust|ment(?:ir|ent|eur)|oppress|opprim|mensong|misere|tyran|dictat|racis|colonis|esclav|puissants|silence|se taire|taire|violence|corruption|haine|guerre|soumission|servitude|censure|problemes|maux|mal)/;
+/** Ce qu'on fuit ou refuse et qui est le réel : la fonction sociale (le miroir) est écartée. */
+const LE_REEL = /\b(reel|realite|realites|monde|societe|vie|tel qu|telle qu|tels qu|telles qu)\b/;
+/** Ce qu'on garde avant la négation, pour ne pas lire « ne doit jamais fermer les yeux » comme une fuite. */
+const NIE_AVANT = /\b(?:ne|n)\s+(?:[a-z]+\s+){0,3}(?:jamais|pas|plus|point)\s+(?:[a-z]+\s+){0,1}$/;
+
 /** Tournures par lesquelles un auteur écarte une idée. */
 const REJETTE = /\b(n est pas|ne sont pas|n est plus|ne crois pas|ne lis pas|n ecris pas|ne raconte pas|ne chante pas|ne doit pas|n a pas pour|pas pour|non pas|pas fait|(?:ne|n) (?:[a-z]+ ){1,2}?(?:pas|jamais|rien|point|guere))\b/;
 /** En dessous, presque aucun indice : la fonction proposée est un simple pari. */
@@ -1259,7 +1284,7 @@ export function horsCadreDu(citation: string): HorsCadre | null {
 }
 
 /** L'auteur dit que la littérature ne sert à rien, est inutile ou fait perdre son temps. */
-const DEVALORISE = /^(?:\w+ ){0,2}?(?:la |le |l |les )?(?:litterature|poesie|lecture|lire|ecrire|roman|theatre|art|livres?|poemes?|poetes?|ecrivains?|oeuvres? litteraires?)(?: \w+){0,4} (?:ne (?:sert|servent|servira) (?:plus )?a rien|(?:est|sont) (?:totalement |completement |vraiment )?inutiles?|(?:est|sont) une perte de temps|fait perdre (?:son|du|notre|leur) temps|ne vaut rien|ne change rien|n a aucune utilite|n (?:a|ont) jamais (?:empeche|change|arrete|sauve|nourri|gueri)|ne (?:peut|peuvent) rien (?:contre|changer|pour)|(?:est|sont) (?:un|des) luxes?|eloignen?t? (?:\w+ ){0,3}(?:de la |des |du )(?:realit|reel|vie))/;
+const DEVALORISE = /^(?:\w+ ){0,2}?(?:la |le |l |les )?(?:litterature|poesie|lecture|lire|ecrire|roman|theatre|art|livres?|poemes?|poetes?|ecrivains?|oeuvres? litteraires?)(?: \w+){0,4} (?:ne (?:sert|servent|servira) (?:plus )?a rien|(?:est|sont) (?:totalement |completement |vraiment )?inutiles?|(?:est|sont) une perte de temps|fait perdre (?:son|du|notre|leur) temps|ne vaut rien|ne change rien|n a aucune utilite|n (?:a|ont) jamais (?:empeche|change|arrete|sauve|nourri|gueri)|ne (?:peut|peuvent) rien (?:contre|changer|pour)|(?:est|sont) (?:un|des) luxes?|(?<!\bs )eloignen?t? (?:\w+ ){0,3}(?:de la |des |du )(?:realit|reel|vie)(?! \w+ mieux))/;
 
 /** Ce qui peut donner raison à un auteur qui doute de la littérature, d'après ce qu'il lui reproche. */
 function raisonDeDouter(citation: string) {
@@ -1482,7 +1507,44 @@ export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction
   // « Plus qu'un témoin, l'écrivain est un juge » : ce que l'auteur défend dans une comparaison qui admet l'autre idée.
   let defendu: Fonction | null = null;
   const ajoute = (m: Map<Fonction, number>, f: Fonction, n: number) => m.set(f, (m.get(f) ?? 0) + n);
-  for (const brute of normalize(citation).replace(/,/g, " , ").replace(/[^a-z.;!?,]+/g, " ").split(/[.;!?]/)) {
+  // « écrire, c'est refuser de regarder le monde tel qu'il est » : on ne sait pas ce que l'auteur défend (transformer ? rêver ?).
+  let refusDuReel = false;
+  // « … ne reflète pas le monde : elle le rêve » : après les deux-points, une nouvelle phrase (pas la suite de la négation).
+  for (const brute0 of normalize(citation).replace(/:\s*(?=(?:elle|il|ils|elles|c est|c|on)\b)/g, " , ").replace(/,/g, " , ").replace(/[^a-z.;!?,]+/g, " ").split(/[.;!?]/)) {
+    // « n'oublie jamais la réalité », « ne doit jamais fermer les yeux sur » : deux négations, l'auteur affirme.
+    let brute = brute0.replace(/\b(?:ne|n)\s+(?:oublie|oublient|neglige|negligent|ignore|ignorent)\s+(?:jamais|pas|point)\b/g, "regarde")
+      // « ne doit pas fuir (ignorer, fermer les yeux sur…) les réalités » : l'auteur veut qu'on les regarde en face.
+      .replace(/\b(?:ne|n)\s+(?:[a-z]+\s+){0,2}(?:jamais|pas|point)\s+(?:fermer les yeux\s+(?:sur|devant)|fuir|ignorer|oublier|negliger|(?:se|s)\s+detourner\s+(?:de|des|du|d)|tourner le dos\s+(?:a|au|aux))\b/g, "doit regarder en face et denoncer")
+      .replace(/\btel(?:le)?s? qu (?:il|elle|ils|elles) (?:devrai(?:t|ent)|doi(?:t|vent)|pourrai(?:t|ent)) etre\b/g, "devrait etre")
+      .replace(/\brefuser? (?:d|de) oublier\b|\brefuse(?:nt)? l oubli\b/g, "garder la memoire");
+    for (const [re, sorte] of INVERSES) {
+      const x = brute.match(re);
+      if (!x || NIE_AVANT.test(brute.slice(0, x.index))) continue;
+      const objet = x[1].split(/\s(?:pour|mais|au lieu|c est|il|elle|ils|elles|et se|et la|et le)\b/)[0];
+      const trouves = indices(objet);
+      // « Un roman doit-il ouvrir les yeux…, ou lui permettre d'échapper à la réalité ? » : une des deux réponses, pas un rejet.
+      if (/\bou\b/.test(brute) && sorte === "fuite") continue;
+      // « il refuse d'écrire sur lui-même » : le moi reste le sujet (comme pour les négations).
+      if (trouves.every(([f, n]) => !n || f === "Lyrique") && trouves.some(([, n]) => n) && !MAUX_REFUSES.test(x[1])) continue;
+      if (sorte === "refus" && /\blaid/.test(objet)) {
+        // Rejeter la laideur du monde : chercher la beauté.
+        plus("Esthétique", 2); ajoute(affirmes, "Esthétique", 1);
+      } else if (sorte === "refus" && MAUX_REFUSES.test(x[1])) {
+        // Refuser l'injustice, le silence, les puissants : c'est l'engagement ; refuser la laideur : la beauté.
+        plus("Engagement", 2); ajoute(affirmes, "Engagement", 1);
+      } else {
+        // « se libérer de sa douleur » : un sentiment qu'on fuit reste un sentiment (on l'exprime pour s'en délivrer).
+        for (const [f, n] of trouves) if (n && !(sorte === "fuite" && f === "Lyrique")) { ajoute(rejets, f, n * 2); plus(f, -2 * n); }
+        if (sorte === "fuite" && LE_REEL.test(objet)) { plus("Évasion", 2); ajoute(affirmes, "Évasion", 1); }
+        // « La poésie ignore les problèmes du peuple » : l'auteur reproche une fuite ; ce qu'il défend n'est pas dit.
+        if (sorte === "fuite" && MAUX_REFUSES.test(objet)) quitteVide = true;
+        if (sorte === "refus" && LE_REEL.test(objet)) {
+          if (!trouves.some(([f, n]) => f === "Sociale" && n)) { ajoute(rejets, "Sociale", 2); plus("Sociale", -1); }
+          refusDuReel = true;
+        }
+      }
+      brute = brute.replace(x[0].slice(0, x[0].length - x[1].length + objet.length), " ");
+    }
     // « au lieu de s'évader par une œuvre » : ce qui suit est écarté par l'auteur.
     const lieu = /^\s*au lieu d/.test(brute) ? null : brute.match(/\b(?:au lieu d|plutot que d)[a-z]*\s+((?:[a-z]+\s*){1,5})/);
     // « Le roman ne doit pas seulement distraire, il doit instruire » : distraire est admis, mais c'est la Partie 2.
@@ -1597,15 +1659,20 @@ export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction
   const second = classes[1];
   // Un sujet qui dit lui-même ce qui va en Partie 2 (« pas seulement… », une comparaison) ne laisse pas de doute.
   const doute = !imposee && !rejet && !seconde && !comp && !alt && !nommee && second && second[1] >= meilleur * SEUIL_DOUTE ? second[0] : null;
-  const faible = !imposee && !nommee && meilleur < SEUIL_FAIBLE && !trouves.length;
+  // Un rejet net et une idée défendue (« Loin d'être un divertissement, le théâtre est une arme ») : ce n'est pas « peu d'indices ».
+  const faible = !imposee && !nommee && meilleur < SEUIL_FAIBLE && !trouves.length && !([...rejets.values()].some(n => n >= 2) && [...affirmes.values()].some(n => n > 0));
   // La fonction de la partie 1 (jamais celle que l'auteur rejette) doit s'appuyer sur un vrai mot du sujet :
   // choisie seulement par les thèmes ou le modèle, elle reste une hypothèse, et l'élève passe par le guide.
   const fPlan = rejet && fonctions[0] === rejet ? (fonctions[1] && fonctions[1] !== rejet ? fonctions[1] : OPPOSE[rejet]) : fonctions[0];
-  const appuyee = !!imposee || !!nommee || !!comp || !!alt || !!seconde || (!!fPlan && (affirmes.get(fPlan) ?? 0) > 0) || (!!rejet && rejet !== fPlan && !quitteVide)
+  // Refuser le monde tel qu'il est sans dire pour quoi faire : l'élève choisit sa piste dans le guide.
+  const refusFlou = !imposee && refusDuReel && !((affirmes.get(fPlan!) ?? 0) > 0);
+  // Les pistes du guide : ce que l'auteur peut défendre à la place du miroir (jamais la fonction qu'il écarte).
+  if (refusFlou) fonctions = ["Engagement", "Évasion"];
+  const appuyee = !refusFlou && (!!imposee || !!nommee || !!comp || !!alt || !!seconde || (!!fPlan && (affirmes.get(fPlan) ?? 0) > 0) || (!!rejet && rejet !== fPlan && !quitteVide)
     // Le modèle appris (qui connaît « insurrection », « censure »…) la place lui aussi en tête.
     || (!quitteVide && !!fPlan && [...appris].sort((x, y) => y[1] - x[1])[0]?.[0] === fPlan)
     // Aucun mot des listes dans le sujet : le modèle appris décide seul, comme avant (il connaît bien plus de mots).
-    || (!quitteVide && ![...affirmes.values(), ...rejets.values()].some(n => n > 0));
+    || (!quitteVide && ![...affirmes.values(), ...rejets.values()].some(n => n > 0)));
 
   // Mots du dictionnaire présents dans l'énoncé (« ENGAGEMENT (ENGAGÉ) » : chaque forme compte), sans faute ou presque.
   const dico = motsPublics().filter(e => {
@@ -1657,7 +1724,8 @@ export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction
     themes, fonctions, mots: dico, discussion, arguments: argumentsTrouves, travail: TRAVAIL[type], auteur, plan, oeuvres,
     proches: corrige ? proches.filter(x => x.num !== corrige.num) : proches,
     // « La littérature est un luxe » : le plan suit la critique de l'auteur, pas une autre fonction possible.
-    genres, doute: devalorise ? null : doute, faible, rejet, corrige, objet, objetSur,
+    genres, doute: devalorise ? null : refusFlou ? "Esthétique" : doute,
+    prudence: refusFlou ? `L'auteur écarte l'idée d'${OBJETS[objet].personne ? "un écrivain" : "une œuvre"} qui montre seulement le monde tel qu'il est. Mais il ne dit pas ce qu'${OBJETS[objet].personne ? "il" : "elle"} fait à la place : le transformer (fonction d'engagement), en inventer un autre (fonction d'évasion) ou le rendre plus beau (fonction esthétique) ? C'est à toi de trancher.` : null, faible, rejet, corrige, objet, objetSur,
     // Plan montré d'emblée seulement si la lecture est sûre ; sinon l'élève choisit sa piste dans le guide.
     sure: !!corrige?.ouvert || !!imposee || (!horsCadre && !inconnue && ((!doute && !faible && appuyee && fonctions.length > 0) || devalorise)),
     horsCadre, devalorise: devalorise && !corrige, deuxReponses: !!alt && fonctions.length === 2,

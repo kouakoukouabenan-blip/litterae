@@ -380,6 +380,7 @@ export function DevoirScreen() {
               <h2 class="section-title">Comprends ton sujet</h2>
               <p class="small">{analyse.horsCadre
                 ? <>Ton sujet ne porte pas d'abord sur les fonctions de la littérature, mais sur <strong>{analyse.horsCadre.nom}</strong>. Prends le temps de répondre à ces trois questions.</>
+                : analyse.prudence ? <>{analyse.prudence} Réponds à ces trois questions pour choisir ta piste.</>
                 : <>L'appli n'est pas sûre de bien lire ce sujet. Plutôt que de te proposer un plan qui pourrait être faux, elle te guide : réponds à ces trois questions.</>}</p>
               <ol class="devoir-etapes">
                 <li>
@@ -411,7 +412,7 @@ export function DevoirScreen() {
                         <em>C'est la piste la plus probable pour ce sujet.</em>
                       </button>
                     )}
-                    {[...analyse.fonctions, ...(analyse.doute && !analyse.fonctions.includes(analyse.doute) ? [analyse.doute] : [])].map(f => (
+                    {[...analyse.fonctions, ...(analyse.doute && !analyse.fonctions.includes(analyse.doute) ? [analyse.doute] : [])].filter(f => f !== analyse.rejet).map(f => (
                       <button key={f} type="button" class={`devoir-piste ${fnClass(f)}`} onClick={() => choisir(f)}>
                         <strong>Fonction {NOM[f]}{analyse.precision && f === analyse.fonctions[0] ? ` (${analyse.precision})` : ""}</strong>
                         <span>{pisteDe(f, analyse.objet)}</span>
