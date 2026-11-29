@@ -6,7 +6,8 @@ import { Texte } from "../components/Texte";
 import { InstallBanner } from "../components/Install";
 import { Annonces } from "../components/Annonces";
 import { LienDevoirs, TuileDevoirs } from "../components/TuileDevoirs";
-import { MessageALaUne } from "../components/Suggestions";
+import { ProchaineActionMethode } from "../components/Suggestions";
+import { prochaineActionRS } from "../lib/suggestions-rs";
 import { useStored } from "../lib/storage";
 import { useMethode } from "../lib/methodes";
 import { marquer } from "../lib/progres";
@@ -76,7 +77,7 @@ export function AccueilResume() {
         <h1 class="home-title">Que veux-tu faire ?</h1>
       </header>
       <TuileDevoirs />
-      <MessageALaUne />
+      <ProchaineActionMethode action={prochaineActionRS} />
       <nav class="choix" aria-label="Que veux-tu faire ?">
         <a class="choix-carte choix-methode" href={suivante && nbLues > 0 ? `#/rs/cours/${suivante.id}` : "#/rs/cours"}>
           <Icon name="menu_book" size={24} />

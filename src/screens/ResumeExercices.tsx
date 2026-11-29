@@ -5,7 +5,7 @@ import { Icon } from "../components/Icon";
 import { Texte } from "../components/Texte";
 import { TexteCrayon } from "../components/Crayon";
 import { NotFound } from "./NotFound";
-import { useStored, read } from "../lib/storage";
+import { useStored, read, write } from "../lib/storage";
 import { compterMots } from "../lib/mots";
 import { NOMS_VERBES, phrasesEssentielles, type ExerciceRS } from "../data/resume-types";
 import { EXERCICES_RS, RS_COMPLET, exerciceRS } from "../data/resume-donnees";
@@ -231,6 +231,8 @@ function CorrigeRS({ id }: { id: string }) {
   if (!RS_COMPLET) return <ExerciceVerrouille e={e} titre="Corrigé" />;
   const { phrases } = phrasesEssentielles(e);
   const f = fourchette(e);
+  const vus = read<string[]>("rs-corriges-vus", []);
+  if (!vus.includes(e.id)) write("rs-corriges-vus", [...vus, e.id]);
   return (
     <Page title="Corrigé" back={e.bac ? "#/rs/bac" : "#/rs/sujets"}>
       <article class="reading">

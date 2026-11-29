@@ -16,7 +16,7 @@ function ouverte(s: Suggestion) {
 import { prochaineAction } from "../lib/suggestions";
 import { marquerLue, ouvrirMessages, useAnnonces, type Annonce } from "../lib/annonces";
 import { Fil } from "./Fil";
-import { Icon } from "./Icon";
+import { Icon, type BaseName } from "./Icon";
 import { Flamme } from "./Flamme";
 import { OBJECTIF_DU_JOUR, recompenseVue, useBilan } from "../lib/progres";
 
@@ -76,6 +76,25 @@ export function MessageALaUne() {
 export function ProchaineAction() {
   const { aLaUne, clic } = useAnnonces();
   return aLaUne ? <MessageEnTete a={aLaUne} clic={clic} /> : <ActionDuJour />;
+}
+
+/** Pour une autre méthode (résumé de texte) : le message mis en avant s'il y en a un, sinon sa propre « prochaine action ». */
+export function ProchaineActionMethode({ action }: { action: () => { icone: BaseName; titre: string; detail: string; lien: string } | null }) {
+  const { aLaUne, clic } = useAnnonces();
+  const a = useMemo(action, []);
+  if (aLaUne) return <MessageEnTete a={aLaUne} clic={clic} />;
+  if (!a) return null;
+  return (
+    <a class="prochaine" href={a.lien}>
+      <span class="prochaine-icone" aria-hidden="true"><Icon name={a.icone} size={22} /></span>
+      <span class="prochaine-texte">
+        <span class="prochaine-etiquette">Ta prochaine action</span>
+        <span class="prochaine-titre"><Texte text={a.titre} /></span>
+        <span class="prochaine-detail"><Texte text={a.detail} /></span>
+      </span>
+      <Icon name="arrow_forward" size={22} />
+    </a>
+  );
 }
 
 /** « Ta prochaine action » : un seul gros bouton en tête de l'accueil, la chose la plus utile à faire maintenant. */
