@@ -11,11 +11,12 @@ import { useStored } from "../lib/storage";
 import { useAccess } from "../lib/access";
 import { BANQUE, numero } from "../lib/entrainement";
 import { ETAPES_RS } from "../data/formation-rs";
+import { ETAPES_CC } from "../data/formation-cc";
 import { ETAPES, type BlocFormation, type ContenuEtape, type EtapeFormation, type QuestionFormation } from "../data/formation";
 import { licence, rechargerContenu } from "../lib/licence";
 import {
   COUT_INDICE, GAIN_DEFI, GAIN_PREMIER, GAIN_SECOND, PERTE_ERREUR, POINTS_DEPART, POINTS_REPRISE, SEUIL,
-  PROGRESSION_DISSERTATION, PROGRESSION_RS, rang, type EtatFormation, type Progression
+  PROGRESSION_DISSERTATION, PROGRESSION_RS, PROGRESSION_CC, rang, type EtatFormation, type Progression
 } from "../lib/formation";
 
 // Formations (dissertation : #/formation ; résumé de texte : #/rs/formation) : entrée, puis parcours, …/regles,
@@ -82,6 +83,22 @@ export const FORMATION_RS: Programme = {
   recu: () => !!licence()?.contenu.resume?.formation,
   tuile: "Le résumé, étape par étape",
   atelier: id => `#/rs/atelier/${id}`
+};
+
+export const FORMATION_CC: Programme = {
+  etapes: ETAPES_CC,
+  prog: PROGRESSION_CC,
+  racine: ["cc", "formation"],
+  nom: "Formation au commentaire",
+  titreEntree: "Formation au commentaire composé",
+  ledeEntree: `Un cours complet en ${ETAPES_CC.length} étapes, pour celui qui part de zéro : de petits poèmes et extraits, des astuces, des interdits et des exercices, de la consigne jusqu'à la copie entière. Chaque étape t'apprend une seule chose : une leçon, des exemples, des exercices, puis un petit défi à rédiger.`,
+  objectif: "Savoir commenter seul un texte du bac, de la consigne à la conclusion.",
+  deLaFormation: "de la formation au commentaire composé",
+  verrou: `Avec ta clé d'accès, les ${ETAPES_CC.length} étapes de la formation au commentaire s'ouvrent, des figures de style au commentaire complet, en plus de tout le reste de Litterae.`,
+  contenuDe: e => e.contenu ?? licence()?.contenu.commentaire?.formation?.etapes[e.id],
+  recu: () => !!licence()?.contenu.commentaire?.formation,
+  tuile: "Le commentaire, étape par étape",
+  atelier: id => `#/cc/atelier/${id}`
 };
 
 const ProgrammeCtx = createContext<Programme>(FORMATION_DISSERTATION);

@@ -21,7 +21,9 @@ import { ETUDES_CC, type EtudeCC } from "../data/commentaire-etudes";
 import { AtelierCC } from "./AtelierCC";
 import { QUIZ_CC } from "../data/quiz-cc";
 import { PourToiCC } from "../components/PourToiCC";
-import { MessageALaUne } from "../components/Suggestions";
+import { ProchaineActionMethode } from "../components/Suggestions";
+import { prochaineActionCC } from "../lib/suggestions-cc";
+import { FORMATION_CC, FormationScreen, TuileFormation } from "./Formation";
 import type { QuestionQuiz } from "../data/types";
 import { ajouterCarte, cleQuiz } from "../lib/revisions";
 import { marquer } from "../lib/progres";
@@ -93,7 +95,7 @@ export function AccueilCommentaire() {
         <h1 class="home-title">Que veux-tu faire ?</h1>
       </header>
       <TuileDevoirs />
-      <MessageALaUne />
+      <ProchaineActionMethode action={prochaineActionCC} />
       {!premium && licence() && <MiseAJourCC />}
       {!premium && !licence() && <p class="quota cc-quota"><span class="muted quota-texte">Réservé à l'accès complet</span><AchatLien label="Débloquer" /></p>}
       <nav class="choix" aria-label="Que veux-tu faire ?">
@@ -129,6 +131,7 @@ export function AccueilCommentaire() {
           <span class="choix-detail">Formules pour ta copie</span>
         </a>
       </nav>
+      <TuileFormation programme={FORMATION_CC} />
       <LienDevoirs />
       <Annonces />
       {premium && <PourToiCC />}
@@ -463,6 +466,9 @@ function CorrigeCC({ id }: { id: string }) {
   const c = CORRIGES_CC.find(x => x.id === id);
   const { premium } = useAccess();
   const [etape, setEtape] = useState(0);
+  const [vus, setVus] = useStored<string[]>("cc-corriges-vus", []);
+  // Corrigé ouvert avec le contenu complet : « Ta prochaine action » passe à la suite.
+  useEffect(() => { if (c && premium && !vus.includes(c.id)) setVus([...vus, c.id]); }, [id]);
   if (!c) return <NotFound what="Cet exercice n'existe pas." back="#/cc/corriges" />;
   const e = ETUDES_CC[c.id];
   const aller = (k: number) => { setEtape(k); scrollTo({ top: 0 }); };
@@ -673,7 +679,7 @@ function SujetCC({ id }: { id: string }) {
 /** Ce que l'élève ouvre dans le commentaire composé, compté sans savoir qui (tableau de bord › Chiffres). */
 const STAT_CC: Record<string, string> = { cours: "lecon", corriges: "corrige", entrainement: "texte", figures: "figures", genres: "genre", tonalites: "tonalite" };
 
-export function CommentaireScreen({ path }: { path: string[] }) {
+export function CommentaireScreen({ path, params }: { path: string[]; params: URLSearchParams }) {
   const [, partie, id] = path;
   const [methode, choisir] = useMethode();
   useEffect(() => {
@@ -690,6 +696,7 @@ export function CommentaireScreen({ path }: { path: string[] }) {
     case "figures": return id ? <FamilleCC id={id} /> : <FiguresCC />;
     case "entrainement": return id ? <SujetCC id={id} /> : <EntrainementCC />;
     case "atelier": return id ? <AtelierCC id={id} /> : <EntrainementCC />;
+    case "formation": return <FormationScreen path={path.slice(1)} params={params} programme={FORMATION_CC} />;
     case "genres": return id ? <GenreDetailCC id={id} /> : <GenresCC />;
     case "tonalites": return id === "test" ? <TestTonalitesCC /> : id ? <TonaliteDetailCC id={id} /> : <TonalitesCC />;
     default: return <AccueilCommentaire />;

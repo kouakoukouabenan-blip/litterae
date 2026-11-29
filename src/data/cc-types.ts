@@ -1,3 +1,4 @@
+import type { ContenuEtape } from "./formation";
 // Commentaire composé : types et parties visibles sans clé (définitions, sources).
 // Le contenu payant (leçons, corrigés, textes, figures, tonalités, genres, quiz) vient du serveur avec la clé : voir cc-donnees.ts.
 import type { BlocLecon, QuestionQuiz } from "./types";
@@ -205,4 +206,6 @@ export interface DonneesCC {
   testTonalites: QuestionTonalite[];
   genres: GenreLitteraire[];
   quiz: Record<string, QuestionQuiz[]>;
+  /** Contenu payant de la formation au commentaire (étapes 4 à 13), avec la clé d'accès. */
+  formation?: { etapes: Record<string, ContenuEtape> };
 }

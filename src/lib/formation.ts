@@ -30,7 +30,7 @@ export interface EtatFormation {
 
 const VIDE: EtatFormation = { points: POINTS_DEPART, etapes: {}, commencee: false };
 
-/** Progression d'une formation, rangée sous sa propre clé (« formation » pour la dissertation, « formation-rs » pour le résumé). */
+/** Progression d'une formation, rangée sous sa propre clé (« formation » pour la dissertation, « formation-rs » pour le résumé, « formation-cc » pour le commentaire). */
 export function progression(cle: string) {
   const etat = () => read<EtatFormation>(cle, VIDE);
   const modifier = (fn: (e: EtatFormation) => EtatFormation) => write(cle, fn(etat()));
@@ -68,6 +68,7 @@ export const etatFormation = DISSERTATION.etat;
 export const useFormation = DISSERTATION.use;
 export const PROGRESSION_DISSERTATION = DISSERTATION;
 export const PROGRESSION_RS = progression("formation-rs");
+export const PROGRESSION_CC = progression("formation-cc");
 
 /** Rang selon le nombre d'étapes réussies. */
 export function rang(reussies: number): string {
