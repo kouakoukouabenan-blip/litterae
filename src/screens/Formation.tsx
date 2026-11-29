@@ -161,7 +161,10 @@ function Etape({ etape, partie }: { etape: EtapeFormation; partie: Partie }) {
   if (!c) return <Page title={etape.titre} back="#/formation">{tete}<RecevoirFormation /></Page>;
   const reussie = !!f.etapes[etape.id]?.reussie;
   return (
-    <Page title={etape.titre} back="#/formation">
+    <Page title={etape.titre} back="#/formation" partage={{
+      type: "lecon", cle: `formation:${etape.id}`, titre: etape.titre, chemin: "#/formation",
+      texte: `Étape ${etape.num} sur ${ETAPES.length} de la formation à la dissertation : « ${etape.titre} ».\n\nUne leçon, des exemples corrigés et des exercices, sur Litterae :`
+    }}>
       {tete}
       <Segments groupe="formation" label="Parties de l'étape" items={PARTIES.map(p => ({
         label: p.id === "defi" && !reussie ? <><Icon name="lock" size={14} /> {p.label}</> : p.label,

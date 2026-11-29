@@ -517,3 +517,10 @@
 .appareil-nom { font-weight: 600; }
 .appareil-confirmer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); width: 100%; }
 .mes-appareils .btn-small { min-height: 36px; padding: 0 var(--s3); font-size: var(--text-sm); }
+
+/* Partager l'application à un ami (Mon espace) */
+.partage-appli-choix { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s4); }
+.partage-appli-appareil { width: 100%; text-align: left; background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); }
+.partage-appli-appareil > .icon:first-child { color: var(--green); }
+.partage-appli-message { margin: var(--s3) 0 0; padding: var(--s3) var(--s4); white-space: pre-line; font-size: .9375rem; line-height: 1.5; background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); }
+.partage-appli .sheet-foot .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

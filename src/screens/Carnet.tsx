@@ -18,6 +18,7 @@ import { surAncienneAdresse } from "../lib/passage";
 import { ouvrirPassage } from "../components/Passage";
 import { useState } from "preact/hooks";
 import { ESSAI } from "../lib/site";
+import { PartagerAppli } from "../components/PartagerAppli";
 import { varianteMatiere } from "../components/ChoixMethode";
 import { choisirIdentite, identiteActive, identiteChoisieIci, type Identite } from "../lib/identite";
 
@@ -128,6 +129,7 @@ export function CarnetScreen() {
       <LigneDevoirs />
       <LigneCollection />
       <LigneMessages />
+      <PartagerAppli />
       {surAncienneAdresse() && (
         <button type="button" class="row access-row" onClick={ouvrirPassage}>
           <Icon name="arrow_forward" size={20} />
