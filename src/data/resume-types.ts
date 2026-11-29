@@ -53,6 +53,8 @@ export interface ExerciceRS {
   corrige: boolean;
   /** « debut » : texte court de niveau 3e, pour apprendre la méthode (rangé en tête de liste). */
   niveau?: "debut";
+  /** Année du bac, pour un sujet tombé à l'examen en Côte d'Ivoire. */
+  bac?: number;
   paratexte: string;
   theme: string;
   these: string;

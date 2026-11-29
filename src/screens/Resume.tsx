@@ -17,7 +17,8 @@ import type { EchecLecon } from "../lib/lecons-libres";
 import { Segments } from "../components/SujetsOnglets";
 import { TexteCrayon } from "../components/Crayon";
 import { PARTIES_RS, type BlocRS } from "../data/resume-types";
-import { LECONS_RS, QUIZ_RS, RS_COMPLET } from "../data/resume-donnees";
+import { EXERCICES_RS, LECONS_RS, QUIZ_RS, RS_COMPLET } from "../data/resume-donnees";
+import { TexteDuJourRS } from "../components/TexteDuJourRS";
 import { LockPanel } from "../components/LockPanel";
 import { AchatLien } from "../components/Achat";
 import { Cadenas } from "./Commentaire";
@@ -33,7 +34,7 @@ function DefListe({ lignes }: { lignes: [string, string][] }) {
 import type { QuestionQuiz } from "../data/types";
 
 // Résumé de texte argumentatif (contraction de texte) : cours, puis exercices.
-// Adresses : #/rs/cours[/id], #/rs/sujets, #/rs/entrainement, #/rs/corrige/<id>, #/rs/atelier/<id>, #/rs/outils, #/rs/aide.
+// Adresses : #/rs/cours[/id], #/rs/sujets, #/rs/bac, #/rs/entrainement, #/rs/corrige/<id>, #/rs/atelier/<id>, #/rs/outils, #/rs/aide.
 // Les leçons, les exercices et l'atelier s'ouvrent avec la clé d'accès ; le calculateur de mots et l'aide-mémoire restent ouverts à tous.
 
 const pretes = () => LECONS_RS.filter(l => l.blocs.length);
@@ -66,6 +67,8 @@ export function AccueilResume() {
   const [lues] = useStored<string[]>("rs-lecons-lues", []);
   const suivante = pretes().find(l => !lues.includes(l.id));
   const nbLues = LECONS_RS.filter(l => lues.includes(l.id)).length;
+  const annees = EXERCICES_RS.flatMap(e => e.bac ? [e.bac] : []).sort((x, y) => x - y);
+  const nbCorriges = EXERCICES_RS.filter(e => e.corrige && !e.bac).length, nbEntrainement = EXERCICES_RS.filter(e => !e.corrige).length;
   return (
     <Page>
       <header class="home-header">
@@ -78,22 +81,33 @@ export function AccueilResume() {
         <a class="choix-carte choix-methode" href={suivante && nbLues > 0 ? `#/rs/cours/${suivante.id}` : "#/rs/cours"}>
           <Icon name="menu_book" size={24} />
           <span class="choix-titre">{nbLues === 0 ? "Les cours" : suivante ? "Continuer les cours" : "Revoir les cours"}</span>
-          <span class="choix-detail">Questions, résumé, production écrite</span>
+          <span class="choix-detail">{nbLues === 0 ? `${LECONS_RS.length} leçons, du texte à la copie` : suivante ? `Leçon ${LECONS_RS.indexOf(suivante) + 1} à lire` : "Tout est lu"}</span>
           {nbLues > 0 && <span class="progress-bar" aria-hidden="true"><span style={{ width: `${(nbLues / LECONS_RS.length) * 100}%` }} /></span>}
         </a>
+        {annees.length > 0 && <a class="choix-carte choix-bac" href="#/rs/bac">
+          <Icon name="emoji_events" size={24} />
+          <span class="choix-titre">Sujets du bac</span>
+          <span class="choix-detail">{annees.length} sujets corrigés, de {annees[0]} à {annees[annees.length - 1]}</span>
+        </a>}
         <a class="choix-carte choix-corriges" href="#/rs/sujets">
           <Icon name="history_edu" size={24} />
-          <span class="choix-titre">Exercices</span>
-          <span class="choix-detail">Textes corrigés et entraînement</span>
+          <span class="choix-titre">Textes corrigés</span>
+          <span class="choix-detail">{nbCorriges} textes expliqués pas à pas</span>
+        </a>
+        <a class="choix-carte choix-entrainer" href="#/rs/entrainement">
+          <Icon name="edit" size={24} />
+          <span class="choix-titre">M'entraîner</span>
+          <span class="choix-detail">{nbEntrainement} textes, les plus courts d'abord</span>
         </a>
         <a class="choix-carte choix-outils" href="#/rs/outils">
           <Icon name="inventory_2" size={24} />
-          <span class="choix-titre">Calculateur de mots</span>
-          <span class="choix-detail">La fourchette de mots et le compte de ton résumé</span>
+          <span class="choix-titre">Outils</span>
+          <span class="choix-detail">Calculateur de mots et aide-mémoire</span>
         </a>
       </nav>
       <LienDevoirs />
       <Annonces />
+      {RS_COMPLET && <TexteDuJourRS />}
       <InstallBanner />
     </Page>
   );
@@ -410,6 +424,7 @@ export function ResumeScreen({ path }: { path: string[] }) {
     case "cours": return id ? <LeconRS id={id} /> : <CoursRS />;
     case "sujets": return <SujetsRS />;
     case "entrainement": return <SujetsRS vue="entrainement" />;
+    case "bac": return <SujetsRS vue="bac" />;
     case "aide": return <OutilsRS vue="aide" />;
     case "corrige": return id ? <CorrigeRS id={id} /> : <SujetsRS />;
     case "atelier": return id ? <AtelierRS id={id} /> : <SujetsRS />;

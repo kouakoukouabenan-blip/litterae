@@ -162,8 +162,8 @@
 
 /* Tuiles de l'accueil : aplats calmes, une seule touche terracotta (le bouton du haut) */
 :root.identite-nouvelle .choix-carte { box-shadow: none !important; }
-:root.identite-nouvelle :is(.choix-methode, .choix-entrainer, .choix-corriges, .choix-outils) { background: var(--surface); border: 1px solid var(--line) !important; }
-:root.identite-nouvelle :is(.choix-methode, .choix-entrainer, .choix-corriges, .choix-outils) .icon { color: var(--green); }
+:root.identite-nouvelle :is(.choix-methode, .choix-entrainer, .choix-corriges, .choix-bac, .choix-outils) { background: var(--surface); border: 1px solid var(--line) !important; }
+:root.identite-nouvelle :is(.choix-methode, .choix-entrainer, .choix-corriges, .choix-bac, .choix-outils) .icon { color: var(--green); }
 :root.identite-nouvelle .choix-oeuvres { background: var(--green); border-color: var(--green); }
 :root.identite-nouvelle .choix-oeuvres .icon { color: var(--accent-sur-sombre); }
 

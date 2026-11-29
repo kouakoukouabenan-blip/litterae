@@ -119,8 +119,9 @@ export function progressionAtelier(e: ExerciceRS) {
 
 // ——— Liste des exercices ———
 
-export function SujetsRS({ vue }: { vue?: string }) {
-  const corriges = EXERCICES_RS.filter(e => e.corrige), entrainement = EXERCICES_RS.filter(e => !e.corrige);
+export function SujetsRS({ vue }: { vue?: "bac" | "entrainement" }) {
+  const sujetsBac = EXERCICES_RS.filter(e => e.bac).sort((a, b) => (b.bac ?? 0) - (a.bac ?? 0));
+  const corriges = EXERCICES_RS.filter(e => e.corrige && !e.bac), entrainement = EXERCICES_RS.filter(e => !e.corrige);
   const ligne = (e: ExerciceRS, href: string) => {
     const p = RS_COMPLET ? progressionAtelier(e) : 0;
     return (
@@ -128,28 +129,35 @@ export function SujetsRS({ vue }: { vue?: string }) {
         <a class="row" href={href}>
           <span class="row-body">
             <span class="row-title">{e.titre}</span>
-            <span class="meta">{[e.auteur, NOMS_VERBES[e.pe.verbe], `${e.mots} mots`].filter(Boolean).join(" · ")}{p ? ` · atelier ${p} %` : ""}</span>
+            <span class="meta">{[e.bac && `Bac ${e.bac}`, e.auteur, NOMS_VERBES[e.pe.verbe], `${e.mots} mots`].filter(Boolean).join(" · ")}{p ? ` · atelier ${p} %` : ""}</span>
           </span>
           {RS_COMPLET ? <Icon name="chevron_right" /> : <Cadenas />}
         </a>
       </li>
     );
   };
-  const corrige = vue !== "entrainement";
+  const onglet = vue ?? "corriges";
+  const titres = { bac: "Sujets du bac", corriges: "Textes corrigés", entrainement: "Entraînement" };
+  const ledes = {
+    bac: "Les vrais sujets tombés au bac, corrigés pas à pas. Puis refais-les dans l'atelier.",
+    corriges: "Tout le sujet pas à pas, de la lecture à la production écrite. Puis refais-le dans l'atelier.",
+    entrainement: "L'atelier te guide étape par étape, et te montre ce que tu as oublié."
+  };
   return (
     <Page>
       <Segments groupe="rs-exercices" label="Exercices" items={[
-        { label: "Corrigés", href: "#/rs/sujets", actif: corrige },
-        { label: "Entraînement", href: "#/rs/entrainement", actif: !corrige }
+        { label: "Bac", href: "#/rs/bac", actif: onglet === "bac" },
+        { label: "Corrigés", href: "#/rs/sujets", actif: onglet === "corriges" },
+        { label: "Entraînement", href: "#/rs/entrainement", actif: onglet === "entrainement" }
       ]} />
       <header class="page-header">
-        <h1 class="page-title">{corrige ? "Textes corrigés" : "Entraînement"}</h1>
-        <p class="lede">{corrige
-          ? "Tout le sujet pas à pas, de la lecture à la production écrite. Puis refais-le dans l'atelier."
-          : "L'atelier te guide étape par étape, et te montre ce que tu as oublié."}</p>
+        <h1 class="page-title">{titres[onglet]}</h1>
+        <p class="lede">{ledes[onglet]}</p>
       </header>
       {!RS_COMPLET && !licence() && <p class="quota cc-quota"><span class="muted quota-texte">Réservé à l'accès complet</span><AchatLien label="Débloquer" /></p>}
       {(() => {
+        if (onglet === "bac") return <ol class="list">{sujetsBac.map(e => ligne(e, `#/rs/corrige/${e.id}`))}</ol>;
+        const corrige = onglet === "corriges";
         const liste = corrige ? corriges : entrainement, lien = (e: ExerciceRS) => corrige ? `#/rs/corrige/${e.id}` : `#/rs/atelier/${e.id}`;
         const debut = liste.filter(e => e.niveau === "debut"), bac = liste.filter(e => e.niveau !== "debut");
         // Textes courts de niveau 3e d'abord, pour apprendre la méthode ; puis les sujets du niveau bac.
@@ -205,10 +213,10 @@ function ProductionRedigee({ e }: { e: ExerciceRS }) {
 /** Sans le contenu complet : le titre de l'exercice, puis le cadenas. */
 function ExerciceVerrouille({ e, titre }: { e: ExerciceRS; titre: string }) {
   return (
-    <Page title={titre} back="#/rs/sujets">
+    <Page title={titre} back={e.bac ? "#/rs/bac" : e.corrige ? "#/rs/sujets" : "#/rs/entrainement"}>
       <article class="reading">
         <header class="page-header">
-          <p class="eyebrow">{titre} · {NOMS_VERBES[e.pe.verbe]}</p>
+          <p class="eyebrow">{e.bac ? `Bac ${e.bac} · ` : ""}{titre} · {NOMS_VERBES[e.pe.verbe]}</p>
           <h1 class="page-title"><Texte text={e.titre} /></h1>
         </header>
         <VerrouRS />
@@ -224,10 +232,10 @@ function CorrigeRS({ id }: { id: string }) {
   const { phrases } = phrasesEssentielles(e);
   const f = fourchette(e);
   return (
-    <Page title="Corrigé" back="#/rs/sujets">
+    <Page title="Corrigé" back={e.bac ? "#/rs/bac" : "#/rs/sujets"}>
       <article class="reading">
         <header class="page-header">
-          <p class="eyebrow">Corrigé · {NOMS_VERBES[e.pe.verbe]}</p>
+          <p class="eyebrow">{e.bac ? `Bac ${e.bac} · ` : ""}Corrigé · {NOMS_VERBES[e.pe.verbe]}</p>
           <h1 class="page-title"><Texte text={e.titre} /></h1>
         </header>
         <CarteTexte t={texteEtudie(e)} />

@@ -1249,3 +1249,10 @@ html[data-univers="composa"] .bandeau-essai { display: none; }
 
 /* Résumé : titres des groupes de la liste d'exercices (textes courts, niveau bac). */
 .rs-liste-titre { font-size: 1rem; font-weight: 700; margin: 1.25rem 0 .5rem; color: var(--muted); }
+
+/* Résumé : case « Sujets du bac » et « Le texte du jour » de l'accueil. */
+.choix-bac { background: var(--green-pale); border-color: var(--green-pale); }
+.choix-bac .icon { color: var(--green); }
+.rs-jour-titre { margin: 0 0 var(--s2); font: 600 16px/1.35 var(--font-title, inherit); color: var(--green); }
+.rs-jour-champ { width: 100%; min-height: 84px; resize: vertical; text-transform: none; font: 400 16px/1.5 var(--font-text, inherit); }
+.rs-jour-trop { color: var(--orange-text); }

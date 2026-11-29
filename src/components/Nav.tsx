@@ -42,7 +42,7 @@ function useDerniersOnglets() {
   }
   // Résumé de texte : ses propres onglets Cours, Exercices et Outils.
   if (path[0] === "rs" && path.length === 2) {
-    const partieRS = ["sujets", "entrainement"].includes(path[1]) ? "sujets" : ["outils", "aide"].includes(path[1]) ? "outils" : "";
+    const partieRS = ["sujets", "entrainement", "bac"].includes(path[1]) ? "sujets" : ["outils", "aide"].includes(path[1]) ? "outils" : "";
     if (partieRS && read(`onglet-rs-${partieRS}`, "") !== path[1]) write(`onglet-rs-${partieRS}`, path[1]);
   }
   if (methode.id === "resume") return (i: (typeof ITEMS)[number]) =>
@@ -64,7 +64,7 @@ function useLibelle() {
 function useSection() {
   const [premier, second] = useRoute().path;
   // Commentaire composé : les leçons et outils vont avec Cours, les corrigés et l'entraînement avec Sujets.
-  if (premier === "rs") return second === "cours" || second === "texte" ? "cours" : second === "sujets" || second === "entrainement" || second === "corrige" || second === "atelier" ? "sujets" : second === "outils" || second === "aide" ? "oeuvres" : "accueil";
+  if (premier === "rs") return second === "cours" || second === "texte" ? "cours" : second === "sujets" || second === "entrainement" || second === "bac" || second === "corrige" || second === "atelier" ? "sujets" : second === "outils" || second === "aide" ? "oeuvres" : "accueil";
   if (premier === "cc") return second === "cours" || second === "outils" || second === "figures" ? "cours" : second === "corriges" || second === "entrainement" || second === "atelier" ? "sujets" : second === "genres" || second === "tonalites" ? "oeuvres" : "accueil";
   const section = premier ?? "accueil";
   // Les sujets d'entraînement et « J'ai un devoir » sont des onglets de Sujets ; la boîte à outils se range avec le cours.
