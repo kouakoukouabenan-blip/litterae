@@ -42,6 +42,8 @@ export interface ContenuLibre {
   renvois?: { oeuvres: Record<string, string>; dico: Record<string, string> };
   /** Formules pour la copie modifiées, ajoutées (ids « ajout-… ») ou retirées (null) depuis le tableau de bord. */
   formules?: Record<string, { id: string; cat: string; nom: string; texte: string; exemple: string; conseil?: string } | null>;
+  /** J'ai un devoir : sujets dont l'éditeur a validé la lecture (fonction de la partie 1, ou « libre », et de la partie 2). */
+  devoirValides?: { s: string; p1: Fonction | "libre"; p2: Fonction | null }[];
   /** Commentaire composé : titres des leçons, corrigés et textes modifiés ou ajoutés dans le tableau de bord (sans leur contenu). */
   commentaire?: { lecons: LeconCC[]; corriges: CorrigeCC[]; sujets: SujetCC[] };
 }

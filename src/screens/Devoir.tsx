@@ -17,13 +17,15 @@ import { jourLocal } from "../lib/progres";
 import { EmptyState } from "../components/EmptyState";
 import { toast } from "../components/Toast";
 import { SujetsOnglets } from "../components/SujetsOnglets";
+import { lectureValidee, signalerLecture } from "../lib/signaler";
 
 /** J'ai un devoir : l'élève colle son sujet, l'appli propose un plan, des œuvres, des mots et des sujets corrigés proches. */
 export function DevoirScreen() {
   const [texte, setTexte] = useStored<string>("devoir-texte", "");
   const [auteur, setAuteur] = useStored<string>("devoir-auteur", "");
   const [lu, setLu] = useState(() => texte.trim().length >= 20);
-  // Fonction corrigée par l'élève, gardée sur le téléphone pour ce sujet (rien n'est envoyé).
+  // Fonction corrigée par l'élève, gardée sur le téléphone pour ce sujet. Quand l'appli était sûre d'elle, le sujet
+  // et la correction partent aussi (sans rien sur l'élève) vers le tableau de bord, où l'éditeur valide la bonne lecture.
   const [choisies, setChoisies] = useStored<Record<string, Fonction>>("devoir-fonctions", {});
   const cleSujet = normalize(texte);
   const choisie = choisies[cleSujet];
@@ -32,9 +34,12 @@ export function DevoirScreen() {
   const [objetsChoisis, setObjetsChoisis] = useStored<Record<string, Objet>>("devoir-objets", {});
   const objetChoisi = objetsChoisis[cleSujet];
   const [, setCorrigerObjet] = useState(false);
-  // L'élève a choisi la piste « mon sujet parle d'autre chose que les fonctions » : gardé sur le téléphone, rien n'est envoyé.
+  // Lecture validée par l'éditeur pour ce sujet (après des corrections d'élèves) : elle passe avant celle de l'appli.
+  const valide = useMemo(() => (lu ? lectureValidee(texte) : null), [lu, texte]);
+  const fValidee = valide && valide.p1 !== "libre" ? valide.p1 : undefined;
+  // L'élève a choisi la piste « mon sujet parle d'autre chose que les fonctions » : gardé sur le téléphone.
   const [libres, setLibres] = useStored<Record<string, boolean>>("devoir-libres", {});
-  const libre = !!libres[cleSujet];
+  const libre = libres[cleSujet] ?? valide?.p1 === "libre";
   // Les réponses de l'élève aux questions du guide, gardées sur le téléphone et reprises dans l'atelier.
   const [reponses, setReponses] = useStored<Record<string, { idee: string; question: string }>>("devoir-guide", {});
   const reponse = reponses[cleSujet] ?? { idee: "", question: "" };
@@ -45,7 +50,7 @@ export function DevoirScreen() {
   const [quandMeme, setQuandMeme] = useState(false);
   // L'élève confirme que ce n'est pas une dissertation littéraire : la question disparaît.
   const [confirme, setConfirme] = useState(false);
-  const analyse = useMemo(() => (lu ? analyserSujet(texte, 6, choisie, objetChoisi) : null), [lu, texte, choisie, objetChoisi]);
+  const analyse = useMemo(() => (lu ? analyserSujet(texte, 6, choisie ?? fValidee, objetChoisi, choisie ? undefined : valide?.p2 ?? undefined) : null), [lu, texte, choisie, objetChoisi, valide]);
   // Le parcours en conversation : l'appli lit le sujet, dit ce qu'elle a compris, puis répond à chaque demande de l'élève, à la suite.
   const [fil, setFil] = useState<Tour[]>([]);
   const [ecrit, setEcrit] = useState(false);
@@ -83,15 +88,25 @@ export function DevoirScreen() {
   // Le parcours en questions quand l'appli a compris le sujet ; sinon le guide, ou la piste « autre chose », comme avant.
   const parcours = !!analyse && !autreExercice && !guide && !(libre && !choisie);
   const lecture = useMemo(() => analyse ? lectureDuSujet(decouperSujet(texte).citation, analyse.objet) : { motsCles: [], debut: "" }, [analyse, texte]);
+  /** L'élève corrige une lecture dont l'appli était sûre (ou choisit une fonction qu'elle ne proposait pas) : on le signale, une fois par sujet. */
+  function signaler(c: Fonction | "libre") {
+    if (!analyse || choisie || valide || c === analyse.fonctions[0]) return;
+    if (!analyse.sure && (c === "libre" || analyse.fonctions.includes(c) || c === analyse.doute)) return;
+    if (signalerLecture(texte, { f1: analyse.fonctions[0], f2: analyse.fonctions[1], sure: analyse.sure, rejet: analyse.rejet, objet: analyse.objet }, c))
+      toast("Merci : ta correction aidera l'appli à mieux lire ce sujet.");
+  }
   function choisirLibre(oui: boolean) {
+    if (oui) signaler("libre");
     const suite = { ...libres };
     delete suite[cleSujet];
-    if (oui) suite[cleSujet] = true;
+    // « Non » est gardé aussi : il passe avant une lecture « autre chose » validée par l'éditeur.
+    suite[cleSujet] = oui;
     setLibres(Object.fromEntries(Object.entries(suite).slice(-50)));
     if (oui && choisie) choisir(null);
     setTimeout(() => document.querySelector(".devoir-pistes")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
   function choisir(f: Fonction | null) {
+    if (f) signaler(f);
     const suite = { ...choisies };
     delete suite[cleSujet];
     if (f) suite[cleSujet] = f;

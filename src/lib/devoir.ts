@@ -658,6 +658,11 @@ export function traits(citation: string): string[] {
 const ORDRE: Fonction[] = ["Engagement", "Sociale", "Esthétique", "Évasion", "Lyrique"];
 const POIDS = (MODELE as { poids: Record<string, number[]> }).poids;
 const ECHELLE = (MODELE as { echelle?: number }).echelle ?? 0;
+/**
+ * Filet de sécurité : la fonction lue dans les mots doit être dans les 2 premières du modèle appris.
+ * (Mesuré le 29 novembre 2026 : exiger la 1re place envoyait un quart des vrais sujets au guide pour très peu d'erreurs en moins.)
+ */
+const ACCORD_RANG = 2;
 let vocabulaire: string[] | null = null;
 function scoresAppris(citation: string): Map<Fonction, number> {
   const total = new Map<Fonction, number>();
@@ -1471,8 +1476,11 @@ function comparaison(citation: string, indices: (b: string) => [Fonction, number
   return f1 && f2 && f1 !== f2 ? [f1, f2] : null;
 }
 
-/** `imposee` : la fonction choisie par l'élève quand celle proposée ne lui convient pas ; le plan et les œuvres la suivent. */
-export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction, objetChoisi?: Objet): Analyse {
+/**
+ * `imposee` : la fonction choisie par l'élève quand celle proposée ne lui convient pas, ou validée par Atikan pour ce sujet ;
+ * le plan et les œuvres la suivent. `imposee2` : la fonction de la partie 2 validée par Atikan.
+ */
+export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction, objetChoisi?: Objet, imposee2?: Fonction): Analyse {
   // Écriture SMS et mots courts écrits au son (« ds », « ki », « doi », « na pa ») remis en toutes lettres.
   // Le découpage garde le texte tapé (majuscules et guillemets aident à trouver l'auteur et la consigne).
   const { citation: brute, consigne, auteur } = decouperSujet(texteTape);
@@ -1618,8 +1626,9 @@ export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction
   }
   const classes = [...scores].sort((a, b) => b[1] - a[1]);
   const meilleur = classes[0]?.[1] ?? 0;
-  let fonctions = imposee ? [imposee] : classes.filter(([, n], i) => n >= 0.3 && (i === 0 || n >= meilleur * 0.45)).map(([f]) => f).slice(0, 2);
-  let p2: Fonction | null = null;
+  if (imposee2 === imposee) imposee2 = undefined;
+  let fonctions = imposee ? (imposee2 ? [imposee, imposee2] : [imposee]) : classes.filter(([, n], i) => n >= 0.3 && (i === 0 || n >= meilleur * 0.45)).map(([f]) => f).slice(0, 2);
+  let p2: Fonction | null = imposee2 ?? null;
   // « … pas seulement X » : X va en Partie 2, la Partie 1 défend autre chose (instruire, le plus souvent).
   // Ce que l'auteur défend lui-même ne part pas en partie 2 (« témoin » compte aussi un peu pour l'engagement).
   const seconde = [...secondes].sort((a, b) => b[1] - a[1]).find(([f]) => f !== defendu)?.[0] ?? [...secondes][0]?.[0];
@@ -1668,7 +1677,13 @@ export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction
   const refusFlou = !imposee && refusDuReel && !((affirmes.get(fPlan!) ?? 0) > 0);
   // Les pistes du guide : ce que l'auteur peut défendre à la place du miroir (jamais la fonction qu'il écarte).
   if (refusFlou) fonctions = ["Engagement", "Évasion"];
-  const appuyee = !refusFlou && (!!imposee || !!nommee || !!comp || !!alt || !!seconde || (!!fPlan && (affirmes.get(fPlan) ?? 0) > 0) || (!!rejet && rejet !== fPlan && !quitteVide)
+  // Filet de sécurité (Atikan, 29 novembre 2026) : le plan n'est montré d'emblée que si deux lectures du sujet sont d'accord :
+  // les mots du sujet (indices) et le modèle appris sur plus de 1 000 sujets : si le modèle place la fonction lue loin derrière, l'élève passe par le guide.
+  const deuxiemeAppris = [...appris].sort((x, y) => y[1] - x[1]).slice(0, ACCORD_RANG).map(([f]) => f);
+  const structure = !!imposee || !!nommee || !!comp || !!alt || !!seconde;
+  const accord = structure || !fPlan || (!!rejet && rejet !== fPlan && (affirmes.get(fPlan) ?? 0) > 0)
+    || deuxiemeAppris.includes(fPlan);
+  const appuyee = accord && !refusFlou && (!!imposee || !!nommee || !!comp || !!alt || !!seconde || (!!fPlan && (affirmes.get(fPlan) ?? 0) > 0) || (!!rejet && rejet !== fPlan && !quitteVide)
     // Le modèle appris (qui connaît « insurrection », « censure »…) la place lui aussi en tête.
     || (!quitteVide && !!fPlan && [...appris].sort((x, y) => y[1] - x[1])[0]?.[0] === fPlan)
     // Aucun mot des listes dans le sujet : le modèle appris décide seul, comme avant (il connaît bien plus de mots).
@@ -1707,7 +1722,7 @@ export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction
   // Sujet presque identique à un sujet corrigé : le plan du professeur passe avant le plan automatique.
   const corrigeProche = sujetCorrigeProche(c0);
   const plan = corrigeProche && "axe1" in corrigeProche ? planDuCorrige(corrigeProche)
-    : planDuSujet({ citation: brute, f, f2: fonctions[1], consigne: type, discussion, themes, annonces: argumentsTrouves, oeuvres, genres, rejet, liste: enumeration(brute), objet, sur: !!objetChoisi || objetSur, devalorise: devalorise && !imposee, p2: imposee ? null : p2, precision: precisionDe(f, c0), auteur: ecrivain ? ecrivain.cle : auteur });
+    : planDuSujet({ citation: brute, f, f2: fonctions[1], consigne: type, discussion, themes, annonces: argumentsTrouves, oeuvres, genres, rejet, liste: enumeration(brute), objet, sur: !!objetChoisi || objetSur, devalorise: devalorise && !imposee, p2: imposee && !imposee2 ? null : p2, precision: precisionDe(f, c0), auteur: ecrivain ? ecrivain.cle : auteur });
   const corrige = corrigeProche ? { num: corrigeProche.num, ouvert: "axe1" in corrigeProche } : null;
   // Un sujet corrigé reconnu ne sort jamais du cadre : son plan est celui du professeur.
   const horsCadre = corrige ? null : horsCadreDu(c0);

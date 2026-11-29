@@ -39,7 +39,7 @@ export const SUJETS_NEGATIONS = [
   ["« L'œuvre littéraire s'éloigne du réel pour mieux le comprendre. » Discutez.", ok(["guide", "Évasion", "Sociale"])],
   ["« La littérature ne doit pas être au service d'une cause. » Discutez.", ok(["Esthétique", "guide"])],
   ["« Nul ne lit pour être instruit ; on lit pour rêver. » Discutez.", ok(["Évasion"])],
-  ["« Écrire, ce n'est pas fuir le monde, c'est l'affronter. » Discutez.", ok(["Engagement"])],
+  ["« Écrire, ce n'est pas fuir le monde, c'est l'affronter. » Discutez.", ok(["Engagement","guide"])],
   ["« Loin d'être un divertissement, le théâtre est une arme. » Discutez.", ok(["Engagement"])],
   ["« La poésie refuse de se plier aux règles. » Discutez.", ok(["Esthétique", "guide"])],
   ["« Le roman ne montre pas le monde tel qu'il est, mais tel qu'il devrait être. » Discutez.", ok(["Engagement", "guide"])],
