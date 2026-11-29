@@ -4,6 +4,7 @@ import { read, write } from "./storage";
 import { normalize } from "./text";
 import { decouperSujet } from "./devoir";
 import type { Fonction } from "../data/types";
+import VALIDES from "../data/devoir-valides.json";
 
 /**
  * J'ai un devoir : quand l'élève corrige une lecture dont l'appli était sûre, le sujet part (sans rien d'autre sur l'élève)
@@ -27,11 +28,14 @@ export function signalerLecture(sujet: string, lu: { f1?: Fonction; f2?: Fonctio
   return true;
 }
 
-/** La lecture qu'Atikan a validée pour ce sujet, s'il y en a une. */
+/**
+ * La lecture validée pour ce sujet, s'il y en a une : d'abord celles du tableau de bord,
+ * puis les sujets du bac validés le 29 novembre 2026 (src/data/devoir-valides.json).
+ */
 export function lectureValidee(sujet: string): LectureValidee | null {
-  const liste = contenuLibre()?.devoirValides;
-  if (!liste?.length || sujet.trim().length < 20) return null;
+  if (sujet.trim().length < 20) return null;
   const k = cle(sujet);
-  const v = liste.find(x => cle(x.s) === k);
+  const v = (contenuLibre()?.devoirValides ?? []).find(x => cle(x.s) === k)
+    ?? (VALIDES as { s: string; p1: Fonction | "libre"; p2: Fonction | null }[]).find(x => cle(x.s) === k);
   return v ? { p1: v.p1, p2: v.p2 } : null;
 }

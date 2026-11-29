@@ -1,0 +1,222 @@
+[
+ {
+  "s": "Un livre a toujours été pour moi un ami, un conseiller, un consolateur éloquent et calme.",
+  "p1": "Évasion",
+  "p2": "Sociale"
+ },
+ {
+  "s": "Le rôle de l'écrivain ne se sépare pas de devoirs difficiles. Il est au service de ceux qui subissent l'histoire.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "La littérature négro-africaine est une littérature de remise en cause et de remise en place.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "La première fonction de l'artiste, c'est de distraire les gens, de les sortir de leur quotidien.",
+  "p1": "Évasion",
+  "p2": "Engagement"
+ },
+ {
+  "s": "Dans nos pays en développement, le théâtre apparaît comme une alternative crédible de communication interactive au profit de l'éveil des consciences.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "La poésie est la seule manière pour moi de ressentir les vibrations intenses d'être intensément vivant.",
+  "p1": "Lyrique",
+  "p2": "Sociale"
+ },
+ {
+  "s": "Je ne conçois la littérature que comme l'énoncé de la vérité. Au prix de la vie. Sinon ce n'est pas la peine d'écrire.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Le poète en des jours impies / Vient préparer des jours meilleurs. / Il est l'homme des utopies, / Les pieds ici, les yeux ailleurs.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Il n'y a de vraiment beau que ce qui ne peut servir à rien ; tout ce qui est utile est laid.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "s": "L'écrivain engagé sait que la parole est action : il sait que dévoiler c'est changer et qu'on ne peut dévoiler qu'en projetant de changer.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "L'art n'est pas à mes yeux une réjouissance solitaire. Il est un moyen d'émouvoir le plus grand nombre d'hommes en leur offrant une image privilégiée des souffrances et des joies communes.",
+  "p1": "Sociale",
+  "p2": "Esthétique"
+ },
+ {
+  "s": "Ma bouche sera la bouche des malheurs qui n'ont point de bouche, ma voix, la liberté de celles qui s'affaissent au cachot du désespoir.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Un roman est un miroir qui se promène sur une grande route.",
+  "p1": "Sociale",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Le devoir de la comédie étant de corriger les hommes en les divertissant, j'ai cru que je n'avais rien de mieux à faire que d'attaquer par des peintures ridicules les vices de mon siècle.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Je me sers d'animaux pour instruire les hommes.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Les plus désespérés sont les chants les plus beaux, / Et j'en sais d'immortels qui sont de purs sanglots.",
+  "p1": "Lyrique",
+  "p2": "Esthétique"
+ },
+ {
+  "s": "La poésie n'a pas d'autre but qu'elle-même.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "s": "La poésie doit avoir pour but la vérité pratique.",
+  "p1": "Engagement",
+  "p2": "Esthétique"
+ },
+ {
+  "s": "Une œuvre d'art est un coin de la création vu à travers un tempérament.",
+  "p1": "Sociale",
+  "p2": "Lyrique"
+ },
+ {
+  "s": "Quand je vous parle de moi, je vous parle de vous. Comment ne le sentez-vous pas ? Ah ! insensé, qui crois que je ne suis pas toi !",
+  "p1": "Lyrique",
+  "p2": "Sociale"
+ },
+ {
+  "s": "La poésie ne doit pas périr. Car alors, où serait l'espoir du monde ?",
+  "p1": "Engagement",
+  "p2": "Esthétique"
+ },
+ {
+  "s": "Un livre doit être la hache qui brise la mer gelée en nous.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Aimez donc la raison : que toujours vos écrits / Empruntent d'elle seule et leur lustre et leur prix.",
+  "p1": "Esthétique",
+  "p2": "Lyrique"
+ },
+ {
+  "s": "Il remporte tous les suffrages, celui qui mêle l'utile à l'agréable, en charmant le lecteur et en l'instruisant à la fois.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Je dis qu'il faut être voyant, se faire voyant. Le poète se fait voyant par un long, immense et raisonné dérèglement de tous les sens.",
+  "p1": "Esthétique",
+  "p2": "Lyrique"
+ },
+ {
+  "s": "La fonction de l'écrivain est de faire en sorte que nul ne puisse ignorer le monde et que nul ne s'en puisse dire innocent.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Tant qu'il existera, par le fait des lois et des mœurs, une damnation sociale, des livres de la nature de celui-ci pourront ne pas être inutiles.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "L'émotion est nègre, comme la raison hellène.",
+  "p1": "libre",
+  "p2": null
+ },
+ {
+  "s": "En Afrique, quand un vieillard meurt, c'est une bibliothèque qui brûle.",
+  "p1": "Sociale",
+  "p2": "Évasion"
+ },
+ {
+  "s": "L'art est un anti-destin.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "s": "Nous avons l'art pour ne point mourir de la vérité.",
+  "p1": "Évasion",
+  "p2": "Engagement"
+ },
+ {
+  "s": "Écrire, c'est donc à la fois dévoiler le monde et le proposer comme une tâche à la générosité du lecteur.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "La poésie est cette démarche qui par le mot, l'image, le mythe, l'amour et l'humour m'installe au cœur vivant de moi-même et du monde.",
+  "p1": "Lyrique",
+  "p2": "Sociale"
+ },
+ {
+  "s": "La poésie est indispensable, mais je voudrais bien savoir à quoi.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "s": "C'est avec les beaux sentiments qu'on fait de la mauvaise littérature.",
+  "p1": "Esthétique",
+  "p2": "Lyrique"
+ },
+ {
+  "s": "Ah ! frappe-toi le cœur, c'est là qu'est le génie.",
+  "p1": "Lyrique",
+  "p2": "Esthétique"
+ },
+ {
+  "s": "Créer, c'est vivre deux fois.",
+  "p1": "Évasion",
+  "p2": "Engagement"
+ },
+ {
+  "s": "Le tigre ne proclame pas sa tigritude, il bondit sur sa proie et la dévore.",
+  "p1": "libre",
+  "p2": null
+ },
+ {
+  "s": "La principale règle est de plaire et de toucher. Toutes les autres ne sont faites que pour parvenir à cette première.",
+  "p1": "Évasion",
+  "p2": "Engagement"
+ },
+ {
+  "s": "Il n'est point de serpent ni de monstre odieux / Qui, par l'art imité, ne puisse plaire aux yeux.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "s": "Ce qui me semble beau, ce que je voudrais faire, c'est un livre sur rien.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "s": "Le poète doit marcher devant les peuples comme une lumière et leur montrer le chemin.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Les mots sont des pistolets chargés.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "s": "Le monde d'aujourd'hui ne peut être décrit aux hommes d'aujourd'hui que s'il est décrit comme un monde transformable.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ }
+]

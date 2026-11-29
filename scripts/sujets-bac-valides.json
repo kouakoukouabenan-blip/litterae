@@ -1,0 +1,266 @@
+[
+ {
+  "id": "b01",
+  "texte": "« Un livre a toujours été pour moi un ami, un conseiller, un consolateur éloquent et calme. » (George Sand). Expliquez et discutez cette affirmation.",
+  "p1": "Évasion",
+  "p2": "Sociale"
+ },
+ {
+  "id": "b02",
+  "texte": "« Le rôle de l'écrivain ne se sépare pas de devoirs difficiles. Il est au service de ceux qui subissent l'histoire. » (Albert Camus). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b03",
+  "texte": "« La littérature négro-africaine est une littérature de remise en cause et de remise en place. » (Emmanuel Dongala). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b04",
+  "texte": "« La première fonction de l'artiste, c'est de distraire les gens, de les sortir de leur quotidien. » (un chanteur cité par Lucien Rioux). Discutez cette conception du rôle de l'artiste en vous appuyant sur des exemples précis.",
+  "p1": "Évasion",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b05",
+  "texte": "« Dans nos pays en développement, le théâtre apparaît comme une alternative crédible de communication interactive au profit de l'éveil des consciences. » (Prosper Kompaoré). À partir de votre connaissance des œuvres théâtrales et de votre expérience, commentez ces propos.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b06",
+  "texte": "« La poésie est la seule manière pour moi de ressentir les vibrations intenses d'être intensément vivant. » (Émile Lalsaga). Commentez cette affirmation en vous appuyant sur des exemples tirés de vos lectures et connaissances personnelles.",
+  "p1": "Lyrique",
+  "p2": "Sociale"
+ },
+ {
+  "id": "b07",
+  "texte": "« Je ne conçois la littérature que comme l'énoncé de la vérité. Au prix de la vie. Sinon ce n'est pas la peine d'écrire. » (Catherine Cusset). Partagez-vous ce point de vue ?",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b08",
+  "texte": "« Le poète en des jours impies / Vient préparer des jours meilleurs. / Il est l'homme des utopies, / Les pieds ici, les yeux ailleurs. » (Victor Hugo). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b09",
+  "texte": "« Il n'y a de vraiment beau que ce qui ne peut servir à rien ; tout ce qui est utile est laid. » (Théophile Gautier). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b10",
+  "texte": "« L'écrivain engagé sait que la parole est action : il sait que dévoiler c'est changer et qu'on ne peut dévoiler qu'en projetant de changer. » (Jean-Paul Sartre). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b11",
+  "texte": "« L'art n'est pas à mes yeux une réjouissance solitaire. Il est un moyen d'émouvoir le plus grand nombre d'hommes en leur offrant une image privilégiée des souffrances et des joies communes. » (Albert Camus). Expliquez et discutez cette affirmation.",
+  "p1": "Sociale",
+  "p2": "Esthétique"
+ },
+ {
+  "id": "b12",
+  "texte": "« Ma bouche sera la bouche des malheurs qui n'ont point de bouche, ma voix, la liberté de celles qui s'affaissent au cachot du désespoir. » (Aimé Césaire). Commentez et discutez ce propos en vous appuyant sur des exemples précis.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b13",
+  "texte": "« Un roman est un miroir qui se promène sur une grande route. » (Stendhal). Expliquez et discutez cette affirmation.",
+  "p1": "Sociale",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b14",
+  "texte": "« Le devoir de la comédie étant de corriger les hommes en les divertissant, j'ai cru que je n'avais rien de mieux à faire que d'attaquer par des peintures ridicules les vices de mon siècle. » (Molière). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b15",
+  "texte": "« Je me sers d'animaux pour instruire les hommes. » (Jean de La Fontaine). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b16",
+  "texte": "« Les plus désespérés sont les chants les plus beaux, / Et j'en sais d'immortels qui sont de purs sanglots. » (Alfred de Musset). Expliquez et discutez cette affirmation.",
+  "p1": "Lyrique",
+  "p2": "Esthétique"
+ },
+ {
+  "id": "b17",
+  "texte": "« La poésie n'a pas d'autre but qu'elle-même. » (Charles Baudelaire). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b18",
+  "texte": "« La poésie doit avoir pour but la vérité pratique. » (Lautréamont). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Esthétique"
+ },
+ {
+  "id": "b19",
+  "texte": "« Une œuvre d'art est un coin de la création vu à travers un tempérament. » (Émile Zola). Expliquez et discutez cette affirmation.",
+  "p1": "Sociale",
+  "p2": "Lyrique"
+ },
+ {
+  "id": "b20",
+  "texte": "« Quand je vous parle de moi, je vous parle de vous. Comment ne le sentez-vous pas ? Ah ! insensé, qui crois que je ne suis pas toi ! » (Victor Hugo). Expliquez et discutez cette affirmation.",
+  "p1": "Lyrique",
+  "p2": "Sociale"
+ },
+ {
+  "id": "b21",
+  "texte": "« La poésie ne doit pas périr. Car alors, où serait l'espoir du monde ? » (Léopold Sédar Senghor). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Esthétique"
+ },
+ {
+  "id": "b22",
+  "texte": "« Un livre doit être la hache qui brise la mer gelée en nous. » (Franz Kafka). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b25",
+  "texte": "« Aimez donc la raison : que toujours vos écrits / Empruntent d'elle seule et leur lustre et leur prix. » (Nicolas Boileau). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Lyrique"
+ },
+ {
+  "id": "b26",
+  "texte": "« Il remporte tous les suffrages, celui qui mêle l'utile à l'agréable, en charmant le lecteur et en l'instruisant à la fois. » (Horace). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b27",
+  "texte": "« Je dis qu'il faut être voyant, se faire voyant. Le poète se fait voyant par un long, immense et raisonné dérèglement de tous les sens. » (Arthur Rimbaud). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Lyrique"
+ },
+ {
+  "id": "b28",
+  "texte": "« La fonction de l'écrivain est de faire en sorte que nul ne puisse ignorer le monde et que nul ne s'en puisse dire innocent. » (Jean-Paul Sartre). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b29",
+  "texte": "« Tant qu'il existera, par le fait des lois et des mœurs, une damnation sociale, des livres de la nature de celui-ci pourront ne pas être inutiles. » (Victor Hugo). Expliquez et discutez ce propos de Victor Hugo, dans la préface des Misérables.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b30",
+  "texte": "« L'émotion est nègre, comme la raison hellène. » (Léopold Sédar Senghor). Expliquez et discutez cette affirmation.",
+  "p1": "libre",
+  "p2": null
+ },
+ {
+  "id": "b31",
+  "texte": "« En Afrique, quand un vieillard meurt, c'est une bibliothèque qui brûle. » (Amadou Hampâté Bâ). En quoi la littérature permet-elle de garder la mémoire d'un peuple ? Vous répondrez en vous appuyant sur ce propos et sur des exemples précis.",
+  "p1": "Sociale",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b32",
+  "texte": "« L'art est un anti-destin. » (André Malraux). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b33",
+  "texte": "« Nous avons l'art pour ne point mourir de la vérité. » (Friedrich Nietzsche). Expliquez et discutez cette affirmation.",
+  "p1": "Évasion",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b34",
+  "texte": "« Écrire, c'est donc à la fois dévoiler le monde et le proposer comme une tâche à la générosité du lecteur. » (Jean-Paul Sartre). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b35",
+  "texte": "« La poésie est cette démarche qui par le mot, l'image, le mythe, l'amour et l'humour m'installe au cœur vivant de moi-même et du monde. » (Aimé Césaire). Expliquez et discutez cette affirmation.",
+  "p1": "Lyrique",
+  "p2": "Sociale"
+ },
+ {
+  "id": "b36",
+  "texte": "« La poésie est indispensable, mais je voudrais bien savoir à quoi. » (Jean Cocteau). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b37",
+  "texte": "« C'est avec les beaux sentiments qu'on fait de la mauvaise littérature. » (André Gide). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Lyrique"
+ },
+ {
+  "id": "b38",
+  "texte": "« Ah ! frappe-toi le cœur, c'est là qu'est le génie. » (Alfred de Musset). Expliquez et discutez cette affirmation.",
+  "p1": "Lyrique",
+  "p2": "Esthétique"
+ },
+ {
+  "id": "b39",
+  "texte": "« Créer, c'est vivre deux fois. » (Albert Camus). Expliquez et discutez cette affirmation.",
+  "p1": "Évasion",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b40",
+  "texte": "« Le tigre ne proclame pas sa tigritude, il bondit sur sa proie et la dévore. » (Wole Soyinka). Expliquez et discutez cette affirmation.",
+  "p1": "libre",
+  "p2": null
+ },
+ {
+  "id": "b41",
+  "texte": "« La principale règle est de plaire et de toucher. Toutes les autres ne sont faites que pour parvenir à cette première. » (Jean Racine). Expliquez et discutez cette affirmation.",
+  "p1": "Évasion",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b42",
+  "texte": "« Il n'est point de serpent ni de monstre odieux / Qui, par l'art imité, ne puisse plaire aux yeux. » (Nicolas Boileau). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b43",
+  "texte": "« Ce qui me semble beau, ce que je voudrais faire, c'est un livre sur rien. » (Gustave Flaubert). Expliquez et discutez cette affirmation.",
+  "p1": "Esthétique",
+  "p2": "Engagement"
+ },
+ {
+  "id": "b44",
+  "texte": "« Le poète doit marcher devant les peuples comme une lumière et leur montrer le chemin. » (Victor Hugo). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b45",
+  "texte": "« Les mots sont des pistolets chargés. » (Brice Parain, cité par Sartre). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ },
+ {
+  "id": "b46",
+  "texte": "« Le monde d'aujourd'hui ne peut être décrit aux hommes d'aujourd'hui que s'il est décrit comme un monde transformable. » (Bertolt Brecht). Expliquez et discutez cette affirmation.",
+  "p1": "Engagement",
+  "p2": "Évasion"
+ }
+]
