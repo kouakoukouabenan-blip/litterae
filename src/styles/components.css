@@ -524,3 +524,7 @@
 .partage-appli-appareil > .icon:first-child { color: var(--green); }
 .partage-appli-message { margin: var(--s3) 0 0; padding: var(--s3) var(--s4); white-space: pre-line; font-size: .9375rem; line-height: 1.5; background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); }
 .partage-appli .sheet-foot .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Lien écrit dans une leçon : le texte peut être long, il passe à la ligne au lieu d'élargir la page. */
+.lien-lecon { white-space: normal; max-width: 100%; text-align: left; justify-content: flex-start; padding-block: var(--s2); }
+.lien-lecon > .icon { flex-shrink: 0; }

@@ -37,7 +37,7 @@ export function Bloc({ b }: { b: BlocLecon }) {
   if ("modele" in b) return <figure class="model"><figcaption>Exemple rédigé</figcaption><p><Texte text={b.modele} /></p></figure>;
   if ("plan" in b) return <ol class="outline">{b.plan.map(x => <li key={x}><Texte text={x} /></li>)}</ol>;
   // Lien venu du serveur : seulement vers une page de l'appli ou un site https.
-  if ("lien" in b) return /^(https:\/\/|#\/)/.test(b.lien.href) && <a class="btn btn-secondary align-start" href={b.lien.href}><Icon name="local_library" size={20} />{b.lien.texte}</a>;
+  if ("lien" in b) return /^(https:\/\/|#\/)/.test(b.lien.href) && <a class="btn btn-secondary align-start lien-lecon" href={b.lien.href}><Icon name="local_library" size={20} />{b.lien.texte}</a>;
   return null;
 }
 
