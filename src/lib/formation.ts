@@ -28,42 +28,46 @@ export interface EtatFormation {
   commencee: boolean;
 }
 
-const CLE = "formation";
 const VIDE: EtatFormation = { points: POINTS_DEPART, etapes: {}, commencee: false };
 
-export const etatFormation = () => read<EtatFormation>(CLE, VIDE);
-export const useFormation = () => useStored<EtatFormation>(CLE, VIDE);
-
-function modifier(fn: (e: EtatFormation) => EtatFormation) {
-  write(CLE, fn(etatFormation()));
+/** Progression d'une formation, rangée sous sa propre clé (« formation » pour la dissertation, « formation-rs » pour le résumé). */
+export function progression(cle: string) {
+  const etat = () => read<EtatFormation>(cle, VIDE);
+  const modifier = (fn: (e: EtatFormation) => EtatFormation) => write(cle, fn(etat()));
+  return {
+    etat,
+    use: () => useStored<EtatFormation>(cle, VIDE),
+    commencer: () => modifier(e => ({ ...e, commencee: true })),
+    /** Ajoute (ou retire) des points ; jamais sous 0. Renvoie le nouveau total. */
+    ajouterPoints(n: number): number {
+      let total = 0;
+      modifier(e => { total = Math.max(0, e.points + n); return { ...e, points: total }; });
+      return total;
+    },
+    reprendreAvecPoints: () => modifier(e => ({ ...e, points: Math.max(e.points, POINTS_REPRISE) })),
+    /** Enregistre la fin d'une série ; la meilleure maîtrise est gardée. */
+    finirSerie(id: string, maitrise: number) {
+      modifier(e => {
+        const avant = e.etapes[id];
+        const meilleure = Math.max(avant?.maitrise ?? 0, maitrise);
+        return { ...e, etapes: { ...e.etapes, [id]: { ...avant, maitrise: meilleure, reussie: meilleure >= SEUIL } } };
+      });
+    },
+    /** Défi rédigé : les points ne sont donnés qu'une fois par étape. */
+    validerDefi(id: string): boolean {
+      const deja = !!etat().etapes[id]?.defi;
+      if (!deja) modifier(e => ({ ...e, points: e.points + GAIN_DEFI, etapes: { ...e.etapes, [id]: { ...e.etapes[id], defi: true } } }));
+      return !deja;
+    }
+  };
 }
+export type Progression = ReturnType<typeof progression>;
 
-export const commencerFormation = () => modifier(e => ({ ...e, commencee: true }));
-
-/** Ajoute (ou retire) des points ; jamais sous 0. Renvoie le nouveau total. */
-export function ajouterPoints(n: number): number {
-  let total = 0;
-  modifier(e => { total = Math.max(0, e.points + n); return { ...e, points: total }; });
-  return total;
-}
-
-export const reprendreAvecPoints = () => modifier(e => ({ ...e, points: Math.max(e.points, POINTS_REPRISE) }));
-
-/** Enregistre la fin d'une série ; la meilleure maîtrise est gardée. */
-export function finirSerie(id: string, maitrise: number) {
-  modifier(e => {
-    const avant = e.etapes[id];
-    const meilleure = Math.max(avant?.maitrise ?? 0, maitrise);
-    return { ...e, etapes: { ...e.etapes, [id]: { ...avant, maitrise: meilleure, reussie: meilleure >= SEUIL } } };
-  });
-}
-
-/** Défi rédigé : les points ne sont donnés qu'une fois par étape. */
-export function validerDefi(id: string): boolean {
-  const deja = !!etatFormation().etapes[id]?.defi;
-  if (!deja) modifier(e => ({ ...e, points: e.points + GAIN_DEFI, etapes: { ...e.etapes, [id]: { ...e.etapes[id], defi: true } } }));
-  return !deja;
-}
+const DISSERTATION = progression("formation");
+export const etatFormation = DISSERTATION.etat;
+export const useFormation = DISSERTATION.use;
+export const PROGRESSION_DISSERTATION = DISSERTATION;
+export const PROGRESSION_RS = progression("formation-rs");
 
 /** Rang selon le nombre d'étapes réussies. */
 export function rang(reussies: number): string {

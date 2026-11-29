@@ -12,11 +12,16 @@ export type BlocFormation =
   | { etapes: [string, string][] }
   | { def: [string, string][] }
   | { regle: string }
-  | { piege: string };
+  | { piege: string }
+  | { astuce: string }
+  /** Petit texte d'exemple, paragraphes séparés par une ligne vide. */
+  | { texte: string; source?: string };
 
 /** Exemple travaillé à partir d'un sujet corrigé. */
 export interface ExempleFormation {
   sujet: string;
+  /** Le sujet est un petit texte (résumé) et non une citation : pas de guillemets. */
+  passage?: boolean;
   auteur: string;
   /** Raisonnement, dans l'ordre. */
   demarche: string[];
@@ -45,7 +50,8 @@ export interface EtapeFormation {
     explication: BlocFormation[];
     exemples: ExempleFormation[];
     questions: QuestionFormation[];
-    defi: { consigne: string; sujets: string[]; grille: string[] };
+    /** Dissertation : numéros de sujets de la banque ; résumé : petits textes (atelier = exercice lié). */
+    defi: { consigne: string; sujets: string[]; grille: string[]; textes?: { texte: string; source: string; atelier?: string }[] };
     bilan: { appris: string; importance: string };
   };
 }

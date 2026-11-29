@@ -1,3 +1,4 @@
+import { FORMATION_RS, FormationScreen, TuileFormation } from "./Formation";
 import { extrait } from "../components/Partager";
 import { useEffect, useState } from "preact/hooks";
 import { Page } from "../components/Page";
@@ -78,6 +79,7 @@ export function AccueilResume() {
       </header>
       <TuileDevoirs />
       <ProchaineActionMethode action={prochaineActionRS} />
+      <TuileFormation programme={FORMATION_RS} />
       <nav class="choix" aria-label="Que veux-tu faire ?">
         <a class="choix-carte choix-methode" href={suivante && nbLues > 0 ? `#/rs/cours/${suivante.id}` : "#/rs/cours"}>
           <Icon name="menu_book" size={24} />
@@ -414,7 +416,7 @@ function OutilsRS({ vue }: { vue?: string }) {
 }
 
 /** Toutes les pages du résumé de texte, selon l'adresse #/rs/… */
-export function ResumeScreen({ path }: { path: string[] }) {
+export function ResumeScreen({ path, params }: { path: string[]; params: URLSearchParams }) {
   const [, partie, id] = path;
   const [methode, choisir] = useMethode();
   useEffect(() => {
@@ -430,6 +432,7 @@ export function ResumeScreen({ path }: { path: string[] }) {
     case "corrige": return id ? <CorrigeRS id={id} /> : <SujetsRS />;
     case "atelier": return id ? <AtelierRS id={id} /> : <SujetsRS />;
     case "outils": return <OutilsRS />;
+    case "formation": return <FormationScreen path={path.slice(1)} params={params} programme={FORMATION_RS} />;
     case "texte": return id ? <TexteSupportRS id={id} /> : <CoursRS />;
     default: return <AccueilResume />;
   }

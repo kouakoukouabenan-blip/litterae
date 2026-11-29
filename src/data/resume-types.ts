@@ -1,3 +1,4 @@
+import type { ContenuEtape } from "./formation";
 // Résumé de texte : types et règles partagés. Le contenu (leçons, quiz, exercices) est payant :
 // il arrive du serveur avec la clé d'accès (voir resume-donnees.ts). Ses sources sont dans le dépôt privé.
 import type { BlocLecon, QuestionQuiz } from "./types";
@@ -71,7 +72,11 @@ export interface ExerciceRS {
 export const NOMS_VERBES: Record<Verbe, string> = { "étayer": "Étayer", "réfuter": "Réfuter", "discuter": "Discuter" };
 
 /** Tout le résumé de texte, tel que le serveur l'envoie. */
-export interface DonneesRS { lecons: LeconRS[]; quiz: Record<string, QuestionQuiz[]>; exercices: ExerciceRS[] }
+export interface DonneesRS {
+  lecons: LeconRS[]; quiz: Record<string, QuestionQuiz[]>; exercices: ExerciceRS[];
+  /** Contenu payant de la formation au résumé (étapes 4 à 13), avec la clé d'accès. */
+  formation?: { etapes: Record<string, ContenuEtape> };
+}
 
 /** Découpe un paragraphe en phrases (point, point d'exclamation ou d'interrogation, puis majuscule). */
 export function phrasesDe(texte: string): { par: number; phrase: string }[] {

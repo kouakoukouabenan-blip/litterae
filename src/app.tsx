@@ -131,7 +131,7 @@ export function App() {
     case "progres": screen = <ProgresScreen />; break;
     case "collection": screen = <CollectionScreen />; break;
     case "cc": screen = <CommentaireScreen path={path} />; break;
-    case "rs": screen = <ResumeScreen path={path} />; break;
+    case "rs": screen = <ResumeScreen path={path} params={params} />; break;
     case "formation": screen = <FormationScreen path={path} params={params} />; break;
     case "duel": screen = <DuelScreen params={params} />; break;
     case "composa": screen = <ComposaScreen params={params} />; break;
