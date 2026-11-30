@@ -24,6 +24,7 @@ import { DemandeNotifs } from "./components/DemandeNotifs";
 import { DemandeAchat } from "./components/DemandeAchat";
 import { Bienvenue } from "./components/Bienvenue";
 import { PremierChoix, RepereMethode } from "./components/DecouverteMethodes";
+import { RelancePaiement } from "./components/RelancePaiement";
 import { FinAcces } from "./components/FinAcces";
 import { AvantPayer, preparerAvantPaiement } from "./components/AvantPayer";
 import { CommentPayer } from "./components/CommentPayer";
@@ -155,6 +156,7 @@ export function App() {
       <AvantPayer />
       <PanneauMessages />
       <RepereMethode />
+      <RelancePaiement />
       <PremierChoix />
       <CommentPayer />
       <InstallGate />

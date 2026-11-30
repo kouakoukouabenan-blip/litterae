@@ -65,7 +65,7 @@ export function PremierChoix() {
 }
 
 /** Quelque chose occupe déjà l'écran : le repère attend. */
-const occupe = () => !!document.querySelector("#splash, .install-gate, .premier-choix, dialog[open], .transition-methode, .salle-entree, .menu-matiere-fond");
+export const occupe = () => !!document.querySelector("#splash, .install-gate, .premier-choix, dialog[open], .transition-methode, .salle-entree, .menu-matiere-fond, .repere-methode, .relance-paiement");
 
 interface Position { top: number; left: number; largeur: number; fleche: number }
 

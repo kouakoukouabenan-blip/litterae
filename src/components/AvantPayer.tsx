@@ -5,6 +5,8 @@ import { PAYE, PRICE, PRIX_NORMAL, PRIX_AVANT, finPromo } from "../lib/access";
 import { ACHAT_URL } from "../lib/site";
 import { OEUVRES, SUJETS } from "../lib/data";
 import { noter } from "../lib/stats";
+import { noterToucherAchat } from "../lib/relance";
+import { preparerRappel } from "../lib/rappels";
 
 let ouvrir: () => void = () => {};
 
@@ -41,6 +43,9 @@ export function AvantPayer() {
     const d = ref.current;
     if (!d) return;
     noter({ t: "progres", ref: "paiement-vue" });
+    noterToucherAchat();
+    // Le texte de la notification de demain tient compte de ce toucher.
+    preparerRappel();
     if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
   };
   const fermer = () => { const d = ref.current; if (d) { if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); } };

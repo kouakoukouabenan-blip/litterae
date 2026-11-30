@@ -7,6 +7,7 @@ import { bilan, heureHabituelle, jourLocal } from "./progres";
 import { carteNotification, paysDecouverts, TOUS_LES_PAYS } from "./fil";
 import { badgeProche } from "./collection";
 import { sujetDuJour } from "./defi";
+import { notifRelance } from "./relance";
 
 /**
  * Notifications du jour : au plus une par jour, à l'heure où l'élève vient d'habitude (18 h tant qu'on ne la connaît pas),
@@ -68,6 +69,9 @@ export function texteDuJour(apres: number, maintenant = Date.now()): TexteNotif 
   const jour = jourLocal(t);
   const devoir = devoirDuJour(t);
   if (devoir) return { ...devoir.notif, lien: devoir.lien, type: "devoir" };
+  // Achat commencé sans aller au bout : relance discrète le lendemain, puis 3 jours après.
+  const relance = notifRelance(t);
+  if (relance) return relance;
   const b = bilan(undefined, maintenant);
   // Série : le lendemain, dernier jour pour la garder si la protection de la semaine a déjà servi.
   const lundi = new Date(t).getDay() === 1;

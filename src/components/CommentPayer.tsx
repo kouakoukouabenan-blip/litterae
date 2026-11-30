@@ -27,6 +27,8 @@ const DEBUT = 300, ECART = 550;
 const image = (i: number) => `comment-payer/paiement-${String(i + 1).padStart(2, "0")}.webp`;
 
 let ouvrir = () => {};
+/** Ouvre la démonstration depuis ailleurs (relance de paiement). */
+export const ouvrirCommentPayer = () => ouvrir();
 
 /** Bouton qui ouvre la démonstration de l'achat. */
 export function CommentPayerBouton({ class: cls = "demo-lien" }: { class?: string }) {
