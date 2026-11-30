@@ -174,26 +174,33 @@ function Depart({ s, demarrer }: { s: SerieBac; demarrer: (m: Mode) => void }) {
   );
 }
 
-/** Le chrono tourne tant que l'écran est ouvert ; quitter l'appli ou l'écran met en pause. */
-function useChrono(etat: EtatBac, setEtat: (e: EtatBac) => void) {
+/**
+ * Le chrono tourne tant que l'écran est ouvert ; quitter l'appli ou l'écran met en pause.
+ * Renvoie aussi `changer`, à utiliser pour tout changement de l'épreuve : il garde le dernier état en mémoire,
+ * pour que la mise en pause au départ de l'écran n'efface pas une copie qu'on vient de rendre.
+ */
+function useChrono(etat: EtatBac, setEtat: (e: EtatBac) => void): [number, (e: EtatBac) => void] {
   const ref = useRef(etat);
   ref.current = etat;
   const [, tic] = useState(0);
+  const changer = (e: EtatBac) => { ref.current = e; setEtat(e); };
   useEffect(() => {
-    if (!ref.current.depuis && !ref.current.enPauseVoulue) setEtat(reprendre(ref.current));
+    if (!ref.current.depuis && !ref.current.enPauseVoulue) changer(reprendre(ref.current));
     const t = setInterval(() => tic(x => x + 1), 1000);
     const vis = () => {
-      if (document.visibilityState === "hidden") setEtat(pause(ref.current));
-      else if (!ref.current.enPauseVoulue) setEtat(reprendre(ref.current));
+      if (ref.current.fini) return;
+      if (document.visibilityState === "hidden") changer(pause(ref.current));
+      else if (!ref.current.enPauseVoulue) changer(reprendre(ref.current));
     };
     document.addEventListener("visibilitychange", vis);
-    return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); setEtat(pause(ref.current)); };
+    // Copie rendue : rien à mettre en pause (sinon l'ancien état, sans « fini », reviendrait à l'écran).
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); if (!ref.current.fini) setEtat(pause(ref.current)); };
   }, []);
-  return tempsPasse(etat);
+  return [tempsPasse(etat), changer];
 }
 
-function Epreuve({ s, su, etat, setEtat }: { s: SerieBac; su: Sujets; etat: EtatBac; setEtat: (e: EtatBac) => void }) {
-  const passe = useChrono(etat, setEtat);
+function Epreuve({ s, su, etat, setEtat: enregistrer }: { s: SerieBac; su: Sujets; etat: EtatBac; setEtat: (e: EtatBac) => void }) {
+  const [passe, setEtat] = useChrono(etat, enregistrer);
   const total = DUREE[etat.mode];
   const min = passe / 60000;
   const enPause = !etat.depuis;
