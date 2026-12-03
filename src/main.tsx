@@ -24,7 +24,7 @@ import "./styles/bac-blanc.css";
 // Nouvelle identité « La Synthèse » : tout est rangé sous html.identite-nouvelle (src/lib/identite-defaut.ts).
 import "./styles/theme-identite.css";
 import "./lib/install";
-import { App } from "./app";
+import { preparerLicence } from "./lib/licence";
 import { conserverDonnees } from "./lib/storage";
 import { appliquerIdentite } from "./lib/identite";
 import { typographieFrancaise } from "./lib/typo";
@@ -52,12 +52,13 @@ registerSW({
 const racine = document.getElementById("app")!;
 if (cleRecue() && navigator.onLine) render(<PassageArrivee />, racine);
 else if (demoPassage() && !location.hash.includes("rappel")) { document.getElementById("splash")?.remove(); render(<PassageDepart />, racine); }
-else {
+// Le contenu payant est chargé avant l'appli : ses écrans le lisent dès leur chargement.
+else preparerLicence().catch(() => {}).then(() => import("./app")).then(({ App }) => {
   render(<App />, racine);
   // Ancienne adresse : l'appli marche comme avant. Le passage est dans Mon espace, et un petit rappel
   // (une fois par semaine au plus) propose la nouvelle adresse dès qu'elle répond.
   if ((surAncienneAdresse() && rappelDu()) || (demoPassage() && location.hash.includes("rappel"))) nouvelleAdressePrete().then(ok => { if (ok || demoPassage()) afficherRappel(); });
-}
+});
 
 // Retire l'écran d'ouverture : 3 secondes à la première ouverture de la journée (le temps de son animation,
 // demande d'Atikan), 1 seconde ensuite (classe posée par index.html), jamais plus.

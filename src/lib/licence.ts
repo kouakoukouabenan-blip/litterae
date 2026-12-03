@@ -2,6 +2,7 @@ import type { ContenuPayant } from "../data/types";
 import { read, write } from "./storage";
 import { SERVEUR_URL } from "./site";
 import { contenuLibre } from "./libre";
+import { ecrireCoffre, effacerCoffre, lireCoffre } from "./coffre";
 
 /**
  * Accès complet par clé de licence Chariow.
@@ -33,22 +34,73 @@ const lireTitulaire = (t: unknown): Titulaire | null =>
     ? { prenom: String((t as Titulaire).prenom || (t as Titulaire).nom.split(" ")[0]), nom: (t as Titulaire).nom } : null;
 
 const KEY = "licence";
+/** Nom du contenu payant dans le grand rangement de l'appareil (coffre.ts). */
+const CONTENU = "contenu-payant";
 const REVERIFIER_APRES = 864e5;
+
+/**
+ * La clé (petite) est gardée dans le stockage du navigateur ; le contenu payant (près de 3 millions de caractères)
+ * dans le grand rangement de l'appareil. Avant, les deux étaient ensemble : sur iPhone, trop gros, rien n'était
+ * enregistré et la clé disparaissait dès la fermeture de l'appli.
+ */
+type Fiche = Omit<Licence, "contenu">;
+
+/** Contenu payant chargé à l'ouverture (preparerLicence) ou reçu du serveur. */
+let contenu: ContenuPayant | null = null;
 
 // Gardée en mémoire : le contenu payant pèse plus d'un mégaoctet, et le relire à chaque appel
 // (des centaines de fois en ouvrant l'accueil) bloquait les téléphones modestes plusieurs secondes.
 let enMemoire: { l: Licence | null } | null = null;
 export const licence = () => (enMemoire ??= { l: lireLicence() }).l;
 
+/** Clé gardée sur l'appareil, sans le contenu. */
+const lireFiche = () => read<(Fiche & { contenu?: ContenuPayant }) | null>(KEY, null);
+
 /** Lit la clé gardée ; si son année est passée (même hors connexion), l'appli repasse en version gratuite. */
 function lireLicence(): Licence | null {
-  const l = read<Licence | null>(KEY, null);
-  if (l?.fin && Date.now() > l.fin) {
-    write(TERMINE, { cle: l.cle, fin: l.fin, titulaire: l.titulaire ?? null } satisfies Termine);
+  const f = lireFiche();
+  if (f?.fin && Date.now() > f.fin) {
+    write(TERMINE, { cle: f.cle, fin: f.fin, titulaire: f.titulaire ?? null } satisfies Termine);
     write(KEY, null);
+    contenu = null;
+    effacerCoffre(CONTENU);
     return null;
   }
-  return l;
+  const c = contenu ?? f?.contenu ?? null;
+  return f && c ? { ...f, contenu: c } : null;
+}
+
+/** Clé de l'appareil, même quand son contenu n'est pas encore rechargé. */
+const cleGardee = () => lireFiche()?.cle ?? null;
+
+/**
+ * À l'ouverture, avant d'afficher l'appli : charge le contenu payant depuis le grand rangement.
+ * Ancien format (contenu avec la clé) : il est déplacé. Contenu absent (rangement vidé ou indisponible) :
+ * la clé reste, et le contenu est redemandé au serveur (même appareil : aucune place utilisée).
+ */
+export async function preparerLicence() {
+  const f = lireFiche();
+  if (!f?.cle) return;
+  if (f.contenu) {
+    contenu = f.contenu;
+    if (await ecrireCoffre(CONTENU, f.contenu)) {
+      const { contenu: _retire, ...seule } = f;
+      write(KEY, seule);
+    }
+  } else contenu = await lireCoffre<ContenuPayant>(CONTENU);
+  enMemoire = null;
+  if (!contenu) rattraper(f.cle);
+}
+
+/** Contenu perdu sur l'appareil : redemandé en arrière-plan, puis l'appli se relance pour l'afficher. */
+async function rattraper(cle: string) {
+  if (!navigator.onLine) {
+    window.addEventListener("online", () => rattraper(cle), { once: true });
+    return;
+  }
+  const e = await activer(cle);
+  // Relancée seulement si le contenu est bien rangé : sinon on le garde en mémoire, sans relancer en boucle.
+  if (!e && (await lireCoffre(CONTENU))) location.reload();
 }
 
 /** Date de fin de l'accès sur cet appareil (null : sans limite ou pas de clé). */
@@ -60,10 +112,20 @@ export const accesTermine = () => (licence() ? null : read<Termine | null>(TERMI
 /** Nom de l'élève qui a acheté la clé, pour l'accueillir par son prénom. */
 export const titulaire = () => licence()?.titulaire ?? null;
 
-function enregistrer(l: Licence | null) {
+async function enregistrer(l: Licence | null) {
   const avant = !!licence();
+  const nouveau = !!l && l.contenu !== contenu;
+  contenu = l?.contenu ?? null;
   enMemoire = null;
-  write(KEY, l);
+  if (l) {
+    const { contenu: c, ...fiche } = l;
+    // Contenu rangé d'abord : la clé enregistrée ensuite a toujours son contenu (sinon il est redemandé à l'ouverture).
+    if (nouveau) await ecrireCoffre(CONTENU, c);
+    write(KEY, fiche);
+  } else {
+    write(KEY, null);
+    await effacerCoffre(CONTENU);
+  }
   // Clé activée ou retirée : les messages et notifications « ont payé / n'ont pas payé » suivent.
   if (avant !== !!l) window.dispatchEvent(new Event("acces-change"));
 }
@@ -72,7 +134,12 @@ function enregistrer(l: Licence | null) {
 export const acces = (): "paye" | "gratuit" => (licence() ? "paye" : "gratuit");
 
 // Clé ajoutée ou retirée depuis un autre onglet : on relira la valeur enregistrée.
-window.addEventListener("storage", e => { if (e.key === null || e.key.endsWith(KEY)) enMemoire = null; });
+window.addEventListener("storage", e => {
+  if (e.key !== null && !e.key.endsWith(KEY)) return;
+  enMemoire = null;
+  // Clé activée dans un autre onglet : son contenu est dans le grand rangement.
+  if (!contenu && cleGardee()) lireCoffre<ContenuPayant>(CONTENU).then(c => { if (c) { contenu = c; enMemoire = null; } });
+});
 
 /** Identifiant anonyme de l'appareil, pour que Chariow compte les appareils d'une clé. */
 export function appareil() {
@@ -101,7 +168,7 @@ export async function activer(cle: string): Promise<ErreurActivation | null> {
   let res: Response;
   try {
     // Clé précédente de cet appareil : si elle courait encore, ses jours restants s'ajoutent à la nouvelle.
-    const ancienne = licence()?.cle ?? read<Termine | null>(TERMINE, null)?.cle ?? null;
+    const ancienne = cleGardee() ?? read<Termine | null>(TERMINE, null)?.cle ?? null;
     res = await appel("/activer", { cle: cle.trim(), appareil: appareil(), ancienne });
   } catch {
     return { message: "Impossible de joindre le serveur. Vérifie ta connexion et réessaie." };
@@ -109,13 +176,13 @@ export async function activer(cle: string): Promise<ErreurActivation | null> {
   const data = await res.json().catch(() => null);
   if (!res.ok || !data?.contenu) return { message: data?.message ?? "La clé n'a pas pu être validée. Réessaie dans quelques minutes.", code: typeof data?.erreur === "string" ? data.erreur : undefined };
   // Le serveur renvoie la clé exacte (tiret invisible retiré, O remplacé par 0…) : c'est elle qu'on garde.
-  enregistrer({ cle: typeof data.cle === "string" ? data.cle : cle.trim().toUpperCase(), contenu: data.contenu, verifieeLe: Date.now(), titulaire: lireTitulaire(data.titulaire), fin: typeof data.fin === "number" ? data.fin : null, duree: dureeActuelle() } satisfies Licence);
+  await enregistrer({ cle: typeof data.cle === "string" ? data.cle : cle.trim().toUpperCase(), contenu: data.contenu, verifieeLe: Date.now(), titulaire: lireTitulaire(data.titulaire), fin: typeof data.fin === "number" ? data.fin : null, duree: dureeActuelle() } satisfies Licence);
   write(TERMINE, null);
   return null;
 }
 
 export function retirer() {
-  enregistrer(null);
+  void enregistrer(null);
   write("mes-questions", []);
 }
 
@@ -140,7 +207,7 @@ export async function reverifier() {
     const res = await appel("/verifier", { cle: l.cle, appareil: appareil() });
     if (res.ok) {
       const data = await res.json().catch(() => null);
-      enregistrer({ ...l, verifieeLe: Date.now(), titulaire: data && "titulaire" in data ? lireTitulaire(data.titulaire) : l.titulaire ?? null,
+      await enregistrer({ ...l, verifieeLe: Date.now(), titulaire: data && "titulaire" in data ? lireTitulaire(data.titulaire) : l.titulaire ?? null,
         // Fin changée par l'éditeur (geste, erreur) ou fixée à la première vérification après la mise en place de la durée.
         fin: data && "fin" in data ? (typeof data.fin === "number" ? data.fin : null) : l.fin ?? null, duree: dureeActuelle() });
       if (typeof data?.version === "number" && data.version !== l.contenu.version) await activer(l.cle); // pris en compte à la prochaine ouverture
@@ -150,13 +217,14 @@ export async function reverifier() {
       // Année d'accès terminée : l'appli repasse en version gratuite et propose de renouveler (les questions restent).
       if (data?.erreur === "terminee") {
         write(TERMINE, { cle: l.cle, fin: typeof data.fin === "number" ? data.fin : Date.now(), titulaire: l.titulaire ?? null } satisfies Termine);
-        enregistrer(null);
+        await enregistrer(null);
         location.reload();
         return;
       }
       // « appareil-libere » : l'éditeur a retiré cet appareil de la clé (téléphone perdu ou changé).
       if (["revoquee", "cle-invalide", "expiree", "appareil-libere"].includes(data?.erreur)) {
-        retirer();
+        await enregistrer(null);
+        write("mes-questions", []);
         location.reload();
       }
     }
