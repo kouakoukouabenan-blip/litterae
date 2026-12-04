@@ -15,6 +15,8 @@ function ouverte(s: Suggestion) {
   if (s.type) noter({ t: "suggestion", ref: `clic:${s.type}` });
 }
 import { prochaineAction } from "../lib/suggestions";
+import { actionToutesMethodes } from "../lib/actions-methodes";
+import { useMethode } from "../lib/methodes";
 import { marquerLue, ouvrirMessages, useAnnonces, type Annonce } from "../lib/annonces";
 import { Fil } from "./Fil";
 import { Icon, type BaseName } from "./Icon";
@@ -79,59 +81,49 @@ export function ProchaineAction() {
   return aLaUne ? <MessageEnTete a={aLaUne} clic={clic} /> : <ActionDuJour />;
 }
 
-/** Pour une autre méthode (résumé de texte) : le message mis en avant s'il y en a un, sinon sa propre « prochaine action ». */
-export function ProchaineActionMethode({ action }: { action: () => { icone: BaseName; titre: string; detail: string; lien: string } | null }) {
-  const { aLaUne, clic } = useAnnonces();
-  // De temps en temps (jamais en permanence), le Bac blanc prend la place de la prochaine action.
-  const a = useMemo(() => actionBacBlanc() ?? action(), []);
-  if (aLaUne) return <MessageEnTete a={aLaUne} clic={clic} />;
-  if (!a) return null;
-  return (
-    <a class="prochaine" href={a.lien}>
-      <span class="prochaine-icone" aria-hidden="true"><Icon name={a.icone} size={22} /></span>
-      <span class="prochaine-texte">
-        <span class="prochaine-etiquette">Ta prochaine action</span>
-        <span class="prochaine-titre"><Texte text={a.titre} /></span>
-        <span class="prochaine-detail"><Texte text={a.detail} /></span>
-      </span>
-      <Icon name="arrow_forward" size={22} />
-    </a>
-  );
+/** Dans les autres méthodes : exactement la même carte que sur l'accueil de la dissertation. */
+export function ProchaineActionMethode(_: { action?: unknown }) {
+  return <ProchaineAction />;
 }
 
 /** « Ta prochaine action » : un seul gros bouton en tête de l'accueil, la chose la plus utile à faire maintenant. */
 function ActionDuJour() {
   const bb = useMemo(actionBacBlanc, []);
+  const choix = useMemo(actionToutesMethodes, []);
   if (bb) return <ProchaineSimple a={bb} />;
-  return <ActionDuJourDissertation />;
+  if (choix.m.id === "dissertation") return <ActionDuJourDissertation nom={choix.m.court} />;
+  return <ProchaineSimple a={choix.a} nom={choix.m.court} methode={choix.m.id} />;
 }
 
 /** Une prochaine action sans suivi (Bac blanc proposé de temps en temps). */
-function ProchaineSimple({ a }: { a: { icone: BaseName; titre: string; detail: string; lien: string } }) {
+function ProchaineSimple({ a, nom, methode }: { a: { icone: BaseName; titre: string; detail: string; lien: string }; nom?: string; methode?: string }) {
+  const [active, choisir] = useMethode();
   return (
-    <a class="prochaine" href={a.lien}>
+    // L'action d'une autre méthode y fait passer l'élève : en revenant à l'accueil, il la retrouve.
+    <a class="prochaine" href={a.lien} onClick={() => { if (methode && methode !== active.id) choisir(methode); }}>
       <span class="prochaine-icone" aria-hidden="true"><Icon name={a.icone} size={22} /></span>
       <span class="prochaine-texte">
         <span class="prochaine-etiquette">Ta prochaine action</span>
         <span class="prochaine-titre"><Texte text={a.titre} /></span>
-        <span class="prochaine-detail"><Texte text={a.detail} /></span>
+        <span class="prochaine-detail">{nom && <b class="prochaine-methode">{nom}</b>}<Texte text={a.detail} /></span>
       </span>
       <Icon name="arrow_forward" size={22} />
     </a>
   );
 }
 
-function ActionDuJourDissertation() {
+function ActionDuJourDissertation({ nom }: { nom?: string }) {
+  const [active, choisir] = useMethode();
   const a = useMemo(() => prochaineAction(), []);
   const recompense = a.cle === "recompense";
   useEffect(() => { if (!recompense) montrees([a]); }, []);
   return (
-    <a class={`prochaine${recompense ? " prochaine-recompense" : ""}`} href={a.lien} onClick={() => { if (recompense) recompenseVue(); else ouverte(a); }}>
+    <a class={`prochaine${recompense ? " prochaine-recompense" : ""}`} href={a.lien} onClick={() => { if (active.id !== "dissertation" && !recompense) choisir("dissertation"); if (recompense) recompenseVue(); else ouverte(a); }}>
       <span class="prochaine-icone" aria-hidden="true">{recompense ? <Flamme taille={22} /> : <Icon name={a.icone} size={22} />}</span>
       <span class="prochaine-texte">
         <span class="prochaine-etiquette">Ta prochaine action</span>
         <span class="prochaine-titre"><Texte text={a.titre} /></span>
-        <span class="prochaine-detail"><Texte text={a.detail} /></span>
+        <span class="prochaine-detail">{nom && !recompense && <b class="prochaine-methode">{nom}</b>}<Texte text={a.detail} /></span>
       </span>
       <Icon name="arrow_forward" size={22} />
     </a>
