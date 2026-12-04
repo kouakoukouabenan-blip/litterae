@@ -42,7 +42,7 @@ function CadreComposa({ params }: { params: URLSearchParams }) {
       {!charge && <p class="composa-attente" role="status">Ouverture de tes devoirs…</p>}
       <EntreeSalle pret={charge} />
       <iframe class="composa-cadre" src={src} title="Devoirs de ton professeur (COMPOSA)"
-        allow="fullscreen; clipboard-write" referrerpolicy="strict-origin" onLoad={() => setCharge(true)} />
+        allow="fullscreen; clipboard-write; microphone; autoplay" referrerpolicy="strict-origin" onLoad={() => setCharge(true)} />
     </Page>
   );
 }
