@@ -528,3 +528,6 @@
 /* Lien écrit dans une leçon : le texte peut être long, il passe à la ligne au lieu d'élargir la page. */
 .lien-lecon { white-space: normal; max-width: 100%; text-align: left; justify-content: flex-start; padding-block: var(--s2); }
 .lien-lecon > .icon { flex-shrink: 0; }
+/* Écran d'installation ouvert sur la page de la clé (iPhone) : où coller la clé une fois l'appli installée. */
+.install-gate-cle { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); font-size: 0.9375rem; text-align: left; }
+.install-gate-cle .icon { flex-shrink: 0; margin-top: 3px; }

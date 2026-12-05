@@ -3,6 +3,7 @@ import { confirmerInstallation, debutDeLInstallation, dejaInstallee, installatio
 import { TuileAppli } from "./Marque";
 import { read, write } from "../lib/storage";
 import { BoutonVideo } from "./VideoInstallation";
+import { licence } from "../lib/licence";
 import { Icon } from "./Icon";
 
 let openGuide = () => {};
@@ -169,6 +170,8 @@ export function InstallButton() {
 }
 
 const PASSE = "litterae.navigateur";
+/** Moment où l'écran d'installation a caché la page de la clé (l'appli installée y retourne à sa première ouverture). */
+const CLE_A_VALIDER = "cle-a-valider";
 
 /**
  * Petit écran d'accueil dessiné : l'icône Litterae flotte au-dessus de sa place pendant l'installation,
@@ -209,18 +212,37 @@ function ScèneInstallation({ etat }: { etat: "en-cours" | "faite" }) {
  */
 export function InstallGate() {
   const { installed, canPrompt, prompt, installation } = useInstall();
+  // Arrivée sur la page de la clé (lien envoyé sur WhatsApp, retour de Chariow après le paiement) sans accès complet.
+  const surCle = /^#\/acces/.test(location.hash) && !licence();
   // Lien d'un devoir reçu sur WhatsApp (#/composa?code=…) : l'élève vient composer tout de suite,
   // on ne lui barre pas la route avec l'écran d'installation.
+  // Clé à valider sur Android (Chrome, Samsung…) : la clé validée ici sert aussi dans l'appli installée
+  // (même rangement). Sinon l'élève installait, l'appli s'ouvrait sur l'accueil, et la clé n'était jamais entrée.
+  // Pas dans Facebook, TikTok… : leur rangement est à part, la clé y prendrait une place pour rien.
   const [passe, setPasse] = useState(() => {
     if (/^#\/composa\?(.*&)?code=/.test(location.hash)) return true;
+    if (surCle && platform() === "android" && navigateurAndroid() !== "integre") return true;
     try { return !!sessionStorage.getItem(PASSE); } catch { return false; }
   });
+  // Appli ouverte depuis l'icône après une installation faite sur la page de la clé : on y retourne.
+  useEffect(() => {
+    if (!installed) return;
+    const t = read<number>(CLE_A_VALIDER, 0);
+    if (!t) return;
+    write(CLE_A_VALIDER, 0);
+    if (!licence() && Date.now() - t < 7 * 864e5 && !/^#\/acces/.test(location.hash)) location.hash = "#/acces";
+  }, [installed]);
   const [etapes, setEtapes] = useState(false);
   const [dejaLa, setDejaLa] = useState(false);
   const [attente, setAttente] = useState(false);
   useEffect(() => { if (!installed && platform() !== "desktop") dejaInstallee().then(setDejaLa); }, [installed]);
   if (installed || passe || platform() === "desktop") return null;
   const ios = platform() === "ios";
+  if (surCle) write(CLE_A_VALIDER, Date.now());
+  // Sur iPhone, l'appli installée ne voit pas ce qui est fait dans Safari : la clé se colle dans l'appli.
+  const noteCle = surCle && ios
+    ? <p class="install-gate-texte install-gate-cle"><Icon name="lock" size={18} /> Ta clé : colle-la dans l'appli installée, en touchant l'icône <strong>personne</strong> en haut, puis <strong>Accès complet</strong>.</p>
+    : null;
 
   const continuer = () => {
     try { sessionStorage.setItem(PASSE, "1"); } catch { /* sans stockage, l'écran reviendra au prochain chargement */ }
@@ -277,6 +299,7 @@ export function InstallGate() {
         <p class="install-gate-texte">{ios
           ? <>Ferme Safari et touche l'icône <strong>Litterae</strong> sur ton écran d'accueil. Tu y retrouves tout, même sans connexion.</>
           : <>Ferme le navigateur et touche l'icône <strong>Litterae</strong> sur ton écran d'accueil ou dans tes applis. Tu y retrouves tout, même sans connexion.</>}</p>
+        {noteCle}
         <div class="install-gate-liens">
           {/* Sur iPhone, seul l'élève sait si l'icône est encore là. */}
           {ios && <button type="button" class="install-gate-skip" onClick={() => { write("installee", false); setDejaLa(false); }}>Je ne trouve plus l'icône</button>}
@@ -299,6 +322,7 @@ export function InstallGate() {
       <div class="install-gate-inner">
         <TuileAppli class="install-gate-logo" />
         <h1 id="gate-title" class="install-gate-title">Installe Litter<span>ae</span> sur ton téléphone</h1>
+        {noteCle}
         {/* Quand les étapes s'affichent, on garde l'écran court : elles passent avant les arguments. */}
         {montrerEtapes ? (
           <p class="install-gate-texte">Elle s'ouvre d'un geste et marche même sans connexion.</p>
