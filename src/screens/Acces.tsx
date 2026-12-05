@@ -1,8 +1,10 @@
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { PageHeader } from "../components/PageHeader";
 import { Icon } from "../components/Icon";
-import { accesTermine, activer, licence, retirer } from "../lib/licence";
+import { accesTermine, activer, licence, retirer, telephonePlein } from "../lib/licence";
+import { retourDePaiement } from "../lib/relance";
+import { platform } from "../lib/install";
 import { PAYE, PRICE, PRIX_AVANT, dateFin, joursAvant, DUREE } from "../lib/access";
 import { ACHAT_URL, lienAide, WHATSAPP } from "../lib/site";
 import { AchatLien } from "../components/Achat";
@@ -36,11 +38,20 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
   const [pleine, setPleine] = useState("");
   const [voirAppareils, setVoirAppareils] = useState(false);
 
-  async function valider(e?: Event) {
+  // Connexion lente : au bout de 30 secondes, l'élève peut relancer (même téléphone : aucune place de plus).
+  const [lent, setLent] = useState(false);
+  const envoi = useRef<{ ctrl?: AbortController; minuteur?: number }>({});
+  const reessayer = () => { envoi.current.ctrl?.abort(); void valider(undefined, true); };
+
+  async function valider(e?: Event, relance = false) {
     e?.preventDefault();
-    if (etat === "envoi" || !cle.trim()) return;
+    if ((etat === "envoi" && !relance) || !cle.trim()) return;
     setEtat("envoi");
     setErreur("");
+    setLent(false);
+    clearTimeout(envoi.current.minuteur);
+    const ctrl = typeof AbortController === "function" ? new AbortController() : undefined;
+    envoi.current = { ctrl, minuteur: window.setTimeout(() => setLent(true), 30000) };
     // Code de passage : la progression est rangée ici, puis la clé qu'il contient est validée (même appareil).
     let aValider = cle;
     if (estCodePassage(cle)) {
@@ -49,7 +60,11 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
       if (!recue) { setEtat("progression"); setTimeout(() => { location.hash = "#/accueil"; location.reload(); }, 3500); return; }
       aValider = recue;
     }
-    const err = await activer(aValider);
+    const err = await activer(aValider, ctrl?.signal);
+    // Relancée par « Réessayer » : c'est le nouvel envoi qui répondra.
+    if (err?.code === "annule" || envoi.current.ctrl !== ctrl) return;
+    clearTimeout(envoi.current.minuteur);
+    setLent(false);
     if (!err) oublierCleRecue();
     if (err) {
       setPleine(err.code === "limite" ? aValider : "");
@@ -59,6 +74,8 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
       setEtat("ok");
       // Première activation sur cet appareil : un message résume tout ce qui vient de s'ouvrir.
       if (!actuelle) write(BIENVENUE, true);
+      // iPhone dans Safari : l'écran d'installation revient tout de suite (Safari peut effacer la clé, l'appli installée non).
+      if (!actuelle && platform() === "ios") try { sessionStorage.removeItem("litterae.navigateur"); } catch { /* rien */ }
       // Recharge pour intégrer le contenu payant partout dans l'application.
       setTimeout(() => { location.hash = "#/accueil"; location.reload(); }, 1200);
     }
@@ -76,6 +93,7 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
             <dt>Clé</dt><dd class="mono">{actuelle.cle.replace(/.(?=.{4})/g, "•")}</dd>
             {fin ? <><dt>Valable jusqu'au</dt><dd>{dateFin(fin)}</dd></> : DUREE && <><dt>Durée</dt><dd>Sans limite</dd></>}
           </dl>
+          {telephonePlein() && <NoticePlein />}
           {reste !== null && reste <= 30 && ACHAT_URL && (
             <section class="acces-renouveler">
               <p>{reste <= 1 ? "Ton accès se termine aujourd'hui." : `Ton accès se termine dans ${reste} jours.`} Renouvelle maintenant : les jours qui te restent s'ajoutent à ta nouvelle clé.</p>
@@ -111,6 +129,13 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
           </PageHeader>
         )}
 
+        {retourDePaiement() && !actuelle && etat === "saisie" && !cle && (
+          <div class="acces-retour-paiement" role="status">
+            <p><strong>Tu viens de payer ?</strong> Ta clé arrive par e-mail dans quelques minutes, à l'adresse donnée sur Chariow. Regarde aussi dans <strong>Spam</strong> et <strong>Promotions</strong>, puis colle-la ci-dessous.</p>
+            <a class="link-strong" href={lienAide("j'ai payé Litterae mais je n'ai pas reçu ma clé")} target="_blank" rel="noopener">Pas reçue au bout de 15 minutes ? {WHATSAPP ? "Écris-nous sur WhatsApp" : "Écris-nous"}</a>
+          </div>
+        )}
+
         {etat === "ok" ? (
           <p class="notice notice-success" role="status"><Icon name="check" size={20} />Clé validée. Ouverture de l'accès complet…</p>
         ) : etat === "progression" ? (
@@ -130,6 +155,15 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
             <button type="submit" class="btn btn-primary btn-block" disabled={!cle.trim() || etat === "envoi"}>
               {etat === "envoi" ? "Vérification…" : "Valider ma clé"}
             </button>
+            {etat === "envoi" && (
+              <div class="acces-attente" role="status" aria-live="polite">
+                <div class="acces-attente-barre"><span /></div>
+                <p class="small">{lent
+                  ? "Ta connexion est lente. Tu peux attendre encore, ou réessayer : ça ne prend pas de place sur ta clé."
+                  : "On prépare toutes tes fiches pour qu'elles marchent sans connexion. Ne ferme pas cette page."}</p>
+                {lent && <button type="button" class="btn btn-secondary align-start" onClick={reessayer}>Réessayer</button>}
+              </div>
+            )}
           </form>
         )}
 
@@ -163,5 +197,12 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
         </section>
       </div>
     </Page>
+  );
+}
+
+/** Téléphone presque plein : le contenu payant ne peut pas être gardé, il serait re-téléchargé à chaque ouverture. */
+function NoticePlein() {
+  return (
+    <p class="notice notice-attention" role="status"><Icon name="error" size={20} />Ton téléphone est presque plein. Libère un peu de place (photos, vidéos WhatsApp) pour garder tes fiches sans connexion, sinon elles se re-téléchargent à chaque ouverture.</p>
   );
 }

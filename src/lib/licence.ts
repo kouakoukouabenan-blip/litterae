@@ -88,6 +88,7 @@ export async function preparerLicence() {
       write(KEY, seule);
     }
   } else contenu = await lireCoffre<ContenuPayant>(CONTENU);
+  if (contenu) write(PLEIN, false);
   enMemoire = null;
   if (!contenu) rattraper(f.cle);
 }
@@ -120,7 +121,7 @@ async function enregistrer(l: Licence | null) {
   if (l) {
     const { contenu: c, ...fiche } = l;
     // Contenu rangé d'abord : la clé enregistrée ensuite a toujours son contenu (sinon il est redemandé à l'ouverture).
-    if (nouveau) await ecrireCoffre(CONTENU, c);
+    if (nouveau) noterRangement(await ecrireCoffre(CONTENU, c));
     write(KEY, fiche);
   } else {
     write(KEY, null);
@@ -129,6 +130,20 @@ async function enregistrer(l: Licence | null) {
   // Clé activée ou retirée : les messages et notifications « ont payé / n'ont pas payé » suivent.
   if (avant !== !!l) window.dispatchEvent(new Event("acces-change"));
 }
+
+/**
+ * Téléphone presque plein : le contenu payant n'a pas pu être rangé, il serait re-téléchargé à chaque ouverture
+ * (des données consommées pour rien). On ne prévient que si le téléphone confirme qu'il manque vraiment de place.
+ */
+const PLEIN = "stockage-plein";
+async function noterRangement(ok: boolean) {
+  if (ok) { write(PLEIN, false); return; }
+  try {
+    const e = await navigator.storage?.estimate?.();
+    if (e?.quota != null && e.usage != null) write(PLEIN, e.quota - e.usage < 30e6);
+  } catch { /* on ne sait pas : rien à dire à l'élève */ }
+}
+export const telephonePlein = () => read<boolean>(PLEIN, false) && !!licence();
 
 /** Pour les messages de l'éditeur : l'élève a l'accès complet sur cet appareil, ou pas. */
 export const acces = (): "paye" | "gratuit" => (licence() ? "paye" : "gratuit");
@@ -153,27 +168,31 @@ export function appareil() {
 
 export type ErreurActivation = { message: string; code?: string };
 
-async function appel(chemin: string, corps: object): Promise<Response> {
+async function appel(chemin: string, corps: object, signal?: AbortSignal): Promise<Response> {
   if (!SERVEUR_URL) throw new Error("serveur");
   return fetch(SERVEUR_URL + chemin, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(corps)
+    body: JSON.stringify(corps),
+    signal
   });
 }
 
 /** Valide une clé ; en cas de succès, le contenu payant est enregistré sur l'appareil. */
-export async function activer(cle: string): Promise<ErreurActivation | null> {
+export async function activer(cle: string, signal?: AbortSignal): Promise<ErreurActivation | null> {
   if (!navigator.onLine) return { message: "Tu es hors connexion. Connecte-toi à Internet pour valider ta clé." };
   let res: Response;
   try {
     // Clé précédente de cet appareil : si elle courait encore, ses jours restants s'ajoutent à la nouvelle.
     const ancienne = cleGardee() ?? read<Termine | null>(TERMINE, null)?.cle ?? null;
-    res = await appel("/activer", { cle: cle.trim(), appareil: appareil(), ancienne });
+    res = await appel("/activer", { cle: cle.trim(), appareil: appareil(), ancienne }, signal);
   } catch {
+    if (signal?.aborted) return { message: "", code: "annule" };
     return { message: "Impossible de joindre le serveur. Vérifie ta connexion et réessaie." };
   }
+  // Le contenu payant arrive avec la réponse : sur une connexion lente, c'est cette lecture qui prend du temps.
   const data = await res.json().catch(() => null);
+  if (signal?.aborted) return { message: "", code: "annule" };
   if (!res.ok || !data?.contenu) return { message: data?.message ?? "La clé n'a pas pu être validée. Réessaie dans quelques minutes.", code: typeof data?.erreur === "string" ? data.erreur : undefined };
   // Le serveur renvoie la clé exacte (tiret invisible retiré, O remplacé par 0…) : c'est elle qu'on garde.
   await enregistrer({ cle: typeof data.cle === "string" ? data.cle : cle.trim().toUpperCase(), contenu: data.contenu, verifieeLe: Date.now(), titulaire: lireTitulaire(data.titulaire), fin: typeof data.fin === "number" ? data.fin : null, duree: dureeActuelle() } satisfies Licence);

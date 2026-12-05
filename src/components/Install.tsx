@@ -240,9 +240,12 @@ export function InstallGate() {
   const ios = platform() === "ios";
   if (surCle) write(CLE_A_VALIDER, Date.now());
   // Sur iPhone, l'appli installée ne voit pas ce qui est fait dans Safari : la clé se colle dans l'appli.
+  // Clé déjà validée dans Safari : Safari peut tout effacer après quelques jours sans visite, l'appli installée non.
   const noteCle = surCle && ios
     ? <p class="install-gate-texte install-gate-cle"><Icon name="lock" size={18} /><span>Ta clé : colle-la dans l'appli installée, en touchant l'icône <strong>personne</strong> en haut, puis <strong>Accès complet</strong>.</span></p>
-    : null;
+    : ios && licence()
+      ? <p class="install-gate-texte install-gate-cle"><Icon name="lock" size={18} /><span>Ton accès complet est ouvert ici, dans Safari. Installe l'appli et colles-y ta clé une fois : Safari peut tout effacer après quelques jours sans visite.</span></p>
+      : null;
 
   const continuer = () => {
     try { sessionStorage.setItem(PASSE, "1"); } catch { /* sans stockage, l'écran reviendra au prochain chargement */ }

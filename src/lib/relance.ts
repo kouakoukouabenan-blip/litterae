@@ -12,6 +12,10 @@ import { PAYE, PRICE } from "./access";
 const TOUCHE = "achat-touche";
 const VUES = "relance-vues";
 const VUE_LE = "relance-vue-le";
+const DERNIER_TOUCHER = "achat-dernier-toucher";
+/** L'élève revient sans doute de Chariow : départ vers le paiement il y a moins de 3 heures, ou page précédente chez Chariow. */
+export const retourDePaiement = () =>
+  /chariow/i.test(document.referrer) || Date.now() - read<number>(DERNIER_TOUCHER, 0) < 3 * 3600e3;
 const JOUR = 864e5;
 /** Jours après le toucher où part chaque relance. */
 export const JOURS_RELANCE = [1, 3] as const;
@@ -25,6 +29,8 @@ const ecart = (de: number, a: number) => Math.round((jourDe(a) - jourDe(de)) / J
 
 /** À chaque toucher d'un lien d'achat. */
 export function noterToucherAchat(maintenant = Date.now()) {
+  // Dernier départ vers Chariow : au retour sur la page de la clé, on rappelle que la clé arrive par e-mail.
+  write(DERNIER_TOUCHER, maintenant);
   if (licence()) return;
   const touche = read<number>(TOUCHE, 0);
   const vues = read<number>(VUES, 0);

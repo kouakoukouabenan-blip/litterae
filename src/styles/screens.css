@@ -1293,3 +1293,13 @@ html[data-univers="composa"] .bandeau-essai { display: none; }
 
 .prochaine-methode { font-weight: 700; color: var(--ochre); }
 .prochaine-methode::after { content: " · "; font-weight: 400; color: #fff; opacity: .85; }
+/* Page de la clé : retour du paiement, attente pendant la validation, téléphone plein. */
+.acces-retour-paiement > * { min-width: 0; }
+.acces-retour-paiement .link-strong { white-space: normal; }
+.acces-retour-paiement { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); margin-bottom: var(--s4); border-radius: var(--radius-sm); background: var(--ochre-pale); color: var(--ochre-text); }
+.acces-attente { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.acces-attente-barre { height: 6px; border-radius: 3px; background: var(--green-tint, #E7F0EA); overflow: hidden; }
+.acces-attente-barre span { display: block; width: 35%; height: 100%; border-radius: 3px; background: var(--green); animation: acces-attente 1.4s ease-in-out infinite; }
+@keyframes acces-attente { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) { .acces-attente-barre span { animation: none; width: 100%; opacity: .5; } }
+.notice-attention { margin-top: var(--s4); background: var(--ochre-pale); color: var(--ochre-text); align-items: flex-start; font-weight: 500; }

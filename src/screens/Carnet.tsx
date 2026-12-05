@@ -7,7 +7,7 @@ import { oeuvre } from "../lib/data";
 import { useNotes, useSaved } from "../lib/carnet";
 import type { Oeuvre } from "../data/types";
 import { Icon } from "../components/Icon";
-import { accesTermine, finAcces, licence, titulaire } from "../lib/licence";
+import { accesTermine, finAcces, licence, telephonePlein, titulaire } from "../lib/licence";
 import { AchatLien } from "../components/Achat";
 import { PRICE, dateFin, joursAvant, useAccess } from "../lib/access";
 import { useQuestions } from "../lib/contact";
@@ -129,7 +129,7 @@ export function CarnetScreen() {
         <span class="row-body">
           <span class="row-title">{licence() ? "Accès complet actif" : termine ? "Accès complet terminé" : "Accès complet"}</span>
           <span class="meta">{licence()
-            ? (bientot ? `Jusqu'au ${dateFin(fin!)}` : titulaire() ? `Au nom de ${titulaire()!.nom}` : "Voir ma clé d'accès")
+            ? telephonePlein() ? "Téléphone presque plein : libère un peu de place" : (bientot ? `Jusqu'au ${dateFin(fin!)}` : titulaire() ? `Au nom de ${titulaire()!.nom}` : "Voir ma clé d'accès")
             : termine ? `Depuis le ${dateFin(termine.fin)}` : "Saisir ma clé ou acheter l'accès"}</span>
         </span>
         <Icon name="chevron_right" />
