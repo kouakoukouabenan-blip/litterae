@@ -241,7 +241,7 @@ export function InstallGate() {
   if (surCle) write(CLE_A_VALIDER, Date.now());
   // Sur iPhone, l'appli installée ne voit pas ce qui est fait dans Safari : la clé se colle dans l'appli.
   const noteCle = surCle && ios
-    ? <p class="install-gate-texte install-gate-cle"><Icon name="lock" size={18} /> Ta clé : colle-la dans l'appli installée, en touchant l'icône <strong>personne</strong> en haut, puis <strong>Accès complet</strong>.</p>
+    ? <p class="install-gate-texte install-gate-cle"><Icon name="lock" size={18} /><span>Ta clé : colle-la dans l'appli installée, en touchant l'icône <strong>personne</strong> en haut, puis <strong>Accès complet</strong>.</span></p>
     : null;
 
   const continuer = () => {
