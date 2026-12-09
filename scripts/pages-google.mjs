@@ -2,7 +2,8 @@
 //
 // L'appli est une seule page (#/…) : Google n'y voit pas les fiches. Ce script fabrique de vraies pages HTML,
 // légères et sans JavaScript : une par œuvre (aperçu court + thèmes, JAMAIS le résumé ni les arguments rédigés),
-// une par thème, une par fonction littéraire, la liste des œuvres au programme, puis sitemap.xml et robots.txt.
+// une par thème, une par fonction littéraire, la liste des œuvres au programme, des pages « questions-réponses » sur la
+// méthode (scripts/questions-ia.mjs), puis sitemap.xml, robots.txt et llms.txt (la « carte de visite » pour les IA).
 //
 // Seules les données déjà publiques servent : src/data/oeuvres.json et, si le serveur répond,
 // les fiches ajoutées ou corrigées depuis le tableau de bord (route /contenu-libre, sans texte payant).
@@ -12,6 +13,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { AUTEUR, MAJ, METHODES_Q, QUESTIONS } from "./questions-ia.mjs";
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(RACINE, "dist");
@@ -149,7 +151,7 @@ ${[...jsonld, { "@context": "https://schema.org", "@type": "BreadcrumbList", ite
   <a class="ouvrir" href="${r}">Ouvrir l’appli</a>
 </header>
 <div class="frise"></div>
-<nav class="menu"><a href="${r}oeuvres/">Œuvres</a><a href="${r}themes/">Thèmes</a><a href="${r}programme/">Au programme</a></nav>
+<nav class="menu"><a href="${r}questions/">Méthode</a><a href="${r}oeuvres/">Œuvres</a><a href="${r}themes/">Thèmes</a><a href="${r}programme/">Au programme</a></nav>
 <main>
 <h1>${h1}</h1>
 ${chapeau}
@@ -158,7 +160,7 @@ ${corps}
 <footer>
   <p><b>Litterae</b>, la dissertation littéraire facile : le cours pas à pas, des sujets corrigés et plus de ${Math.floor(oeuvres.length / 10) * 10} fiches d’œuvres.</p>
   <a class="bouton" href="${r}">Ouvrir Litterae</a>
-  <p class="petit"><a href="${r}oeuvres/">Toutes les œuvres</a> · <a href="${r}themes/">Tous les thèmes</a> · <a href="${r}programme/">Œuvres au programme</a></p>
+  <p class="petit"><a href="${r}questions/">La méthode en questions</a> · <a href="${r}oeuvres/">Toutes les œuvres</a> · <a href="${r}themes/">Tous les thèmes</a> · <a href="${r}programme/">Œuvres au programme</a></p>
 </footer>
 </body>
 </html>
@@ -247,8 +249,11 @@ ${voisins.length ? `<h2>Œuvres proches</h2><ul class="liste">${voisins.map(x =>
     h1: `<i>${esc(o.titre)}</i><small>${esc(o.auteur)}</small>`,
     corps,
     jsonld: [{
-      "@context": "https://schema.org", "@type": "Book", name: o.titre,
+      "@context": "https://schema.org", "@type": "Book", name: o.titre, inLanguage: "fr",
       author: { "@type": "Person", name: o.auteur }, genre: o.genre,
+      description: presentation(o).replace(/<[^>]+>/g, ""),
+      ...(o.paysTexte ? { countryOfOrigin: { "@type": "Country", name: o.paysTexte } } : {}),
+      ...(o.fonctions?.length ? { about: o.fonctions.filter(f => FONCTIONS[f]).map(f => FONCTIONS[f].nom.replace(/^la /, "") + " de la littérature") } : {}),
       ...(o.annee ? { datePublished: String(o.annee) } : {}),
       ...(o.themes?.length ? { keywords: o.themes.join(", ") } : {}),
       url: `${SITE}/oeuvres/${o.id}/`
@@ -339,6 +344,93 @@ for (const [f, info] of Object.entries(FONCTIONS)) {
   }));
 }
 
+// ---------- Questions-réponses sur la méthode (pour Google et les IA) ----------
+
+const EDITEUR = { "@type": "Organization", name: "Litterae", url: SITE + "/", logo: SITE + "/icon-512.png", founder: { "@type": "Person", name: AUTEUR.nom } };
+const PERSONNE = { "@type": "Person", name: AUTEUR.nom, description: AUTEUR.titre.charAt(0).toUpperCase() + AUTEUR.titre.slice(1) };
+const methodeDe = q => q.methode ?? "dissertation";
+const parMethode = METHODES_Q.map(m => ({ ...m, questions: QUESTIONS.filter(q => methodeDe(q) === m.id) })).filter(m => m.questions.length);
+/** **gras**, *italique*, [texte](lien depuis la racine du site), sur un texte déjà échappé. */
+const md = (t, r) => esc(t)
+  .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+  .replace(/\*(.+?)\*/g, "<i>$1</i>")
+  .replace(/\[(.+?)\]\((.+?)\)/g, (_, txt, href) => `<a href="${r}${QUESTIONS.some(q => q.slug === href) ? "questions/" + href + "/" : href}">${txt}</a>`);
+const brut = t => t.replace(/\*\*|\*/g, "").replace(/\[(.+?)\]\(.+?\)/g, "$1");
+const dateFr = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** Terminale d'abord, puis les autres classes du programme. */
+const poidsProgramme = o => o.niveaux?.includes("Terminale") ? 2 : o.niveaux?.length ? 1 : 0;
+/** Quelques œuvres connues pour chaque fonction : celles au programme d'abord, la fonction principale de l'œuvre seulement. */
+/** Choix fait à la main (œuvres connues des élèves), complété au besoin par celles au programme. */
+const CHOIX_FONCTION = {
+  Engagement: ["cahier-d-un-retour-au-pays-natal", "soleils-des-independances", "pigments", "rebelle", "si-longue-lettre"],
+  Sociale: ["things-fall-apart-le-monde-s-effondre", "l-enfant-noir", "pere-goriot", "l-assommoir", "respect-des-morts"],
+  Lyrique: ["chants-d-ombre", "ronde-des-jours", "trous-de-coeur", "souffle-konink", "cahier-noir"],
+  Esthétique: ["fleurs-du-mal", "femme-noire", "calligrammes", "pagne-noir", "geste-de-breke"],
+  Évasion: ["soundjata-ou-l-epopee-mandingue", "petit-prince", "vingt-mille-lieues-sous-les-mers", "petit-bodiel", "legende-du-fils-de-la-lumiere"]
+};
+function oeuvresPour(f) {
+  const parId = new Map(oeuvres.map(o => [o.id, o]));
+  const l = (CHOIX_FONCTION[f] ?? []).map(id => parId.get(id)).filter(o => o?.fonctions?.includes(f));
+  const reste = oeuvres.filter(o => o.fonctions?.[0] === f && !l.includes(o)).sort((a, b) => poidsProgramme(b) - poidsProgramme(a) || tri(a.titre, b.titre));
+  return [...l, ...reste].slice(0, 5);
+}
+function oeuvresParFonction(r) {
+  return Object.entries(FONCTIONS).map(([f, info]) => {
+    const l = oeuvresPour(f);
+    if (!l.length) return "";
+    return `<h3>${pastilleFn(f, r)}</h3><ul class="liste">${l.map(o => ligne(o, r)).join("")}</ul><p class="petit"><a href="${r}fonctions/${info.slug}/">Toutes les œuvres pour ${esc(info.nom)}</a></p>`;
+  }).join("");
+}
+
+function blocHtml(b, r) {
+  if (b.p) return `<p>${md(b.p, r)}</p>`;
+  if (b.liste) return `<ul>${b.liste.map(x => `<li>${md(x, r)}</li>`).join("")}</ul>`;
+  if (b.etapes) return `<ol class="etapes">${b.etapes.map(([t, x]) => `<li><b>${md(t, r)}</b> : ${md(x, r)}</li>`).join("")}</ol>`;
+  if (b.exemple) return `<figure class="exemple"><blockquote>« ${esc(b.exemple.sujet)} »<cite>${esc(b.exemple.auteur)}</cite></blockquote>${b.exemple.lignes.map(x => `<p>${md(x, r)}</p>`).join("")}</figure>`;
+  if (b.piege) return `<p class="encadre piege"><b>Piège</b> ${md(b.piege, r)}</p>`;
+  if (b.astuce) return `<p class="encadre astuce"><b>Astuce</b> ${md(b.astuce, r)}</p>`;
+  if (b.oeuvresParFonction) return `<h2>Des œuvres pour chaque fonction</h2>${oeuvresParFonction(r)}`;
+  return "";
+}
+
+const qParSlug = new Map(QUESTIONS.map(q => [q.slug, q]));
+for (const q of QUESTIONS) {
+  const r = "../../";
+  const voir = (q.voir ?? []).map(s => qParSlug.get(s)).filter(Boolean);
+  ecrire(`questions/${q.slug}`, page({
+    chemin: `questions/${q.slug}/`,
+    titre: `${q.question} | Litterae`,
+    description: brut(q.court).slice(0, 300),
+    h1: esc(q.question),
+    chapeau: `<p class="reponse">${md(q.court, r)}</p><p class="maj">Par <b>${esc(AUTEUR.nom)}</b>, ${esc(AUTEUR.titre)} · Mis à jour le ${dateFr(MAJ)}</p>`,
+    corps: q.blocs.map(b => blocHtml(b, r)).join("\n")
+      + `<section class="fiche"><h2>T’entraîner sur Litterae</h2><p>Le cours pas à pas, des exercices corrigés tout de suite et un atelier pour rédiger ta copie, sur ton téléphone.</p><a class="bouton" href="${r}">Ouvrir Litterae</a><p class="petit">Gratuit pour commencer.</p></section>`
+      + (voir.length ? `<h2>Questions proches</h2><ul class="liste">${voir.map(v => `<li><a href="${r}questions/${v.slug}/">${esc(v.question)}</a></li>`).join("")}</ul>` : ""),
+    jsonld: [
+      { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "fr",
+        mainEntity: [{ "@type": "Question", name: q.question, acceptedAnswer: { "@type": "Answer", text: brut(q.court) } }] },
+      { "@context": "https://schema.org", "@type": "Article", headline: q.question, inLanguage: "fr", dateModified: MAJ,
+        author: PERSONNE, publisher: EDITEUR, mainEntityOfPage: `${SITE}/questions/${q.slug}/`,
+        educationalLevel: "Lycée (Seconde, Première, Terminale)", audience: { "@type": "EducationalAudience", educationalRole: "student" } }
+    ]
+  }));
+}
+ecrire("questions", page({
+  chemin: "questions/",
+  titre: "La méthode en questions : dissertation, commentaire composé, résumé de texte | Litterae",
+  description: "Dissertation littéraire, commentaire composé, résumé de texte argumentatif : les réponses courtes et claires aux questions des élèves, de la lecture du sujet à la conclusion.",
+  h1: "La méthode en questions",
+  chapeau: `<p class="chapeau">Les réponses courtes aux questions que tout élève se pose, par ${esc(AUTEUR.nom)}, ${esc(AUTEUR.titre)}.</p>`,
+  corps: parMethode.map(m => `<h2>${esc(m.nom)}</h2><ul class="liste">${m.questions.map(q => `<li><a href="./${q.slug}/">${esc(q.question)}</a><span class="meta">${esc(brut(q.court).split(/(?<=[.!?])\s/)[0])}</span></li>`).join("")}</ul>`).join(""),
+  jsonld: [
+    { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "fr",
+      mainEntity: QUESTIONS.map(q => ({ "@type": "Question", name: q.question, acceptedAnswer: { "@type": "Answer", text: brut(q.court), url: `${SITE}/questions/${q.slug}/` } })) },
+    { "@context": "https://schema.org", "@type": "WebSite", name: "Litterae", url: SITE + "/", inLanguage: "fr", publisher: EDITEUR,
+      description: "Application pour apprendre la dissertation littéraire, le commentaire composé et le résumé de texte argumentatif, avec plus de 400 fiches d’œuvres, pour les élèves de Côte d’Ivoire et d’Afrique de l’Ouest." }
+  ]
+}));
+
 // ---------- Style, polices, carte du site ----------
 
 mkdirSync(join(DIST, "pages"), { recursive: true });
@@ -350,7 +442,7 @@ const POLICES = [
 for (const [src, dest] of POLICES) copyFileSync(join(RACINE, "node_modules", src), join(DIST, "pages", dest));
 copyFileSync(join(RACINE, "scripts/pages-google.css"), join(DIST, "pages/site.css"));
 
-const adresses = ["", "oeuvres/", "themes/", "programme/",
+const adresses = ["", "questions/", ...QUESTIONS.map(q => `questions/${q.slug}/`), "oeuvres/", "themes/", "programme/",
   ...Object.values(FONCTIONS).map(f => `fonctions/${f.slug}/`),
   ...themesPublies.map(t => `themes/${t.slug}/`),
   ...oeuvres.map(o => `oeuvres/${o.id}/`)];
@@ -359,9 +451,66 @@ writeFileSync(join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 ${adresses.map(a => `<url><loc>${SITE}/${a}</loc><lastmod>${AUJOURDHUI}</lastmod></url>`).join("\n")}
 </urlset>
 `);
+// Robots des moteurs d'IA nommés un par un (ChatGPT, Claude, Perplexity, Gemini, Apple…) : certains hébergeurs les
+// bloquent par défaut, on dit clairement qu'ils sont les bienvenus. Le contenu payant n'est de toute façon pas dans ces pages.
+const ROBOTS_IA = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User",
+  "Google-Extended", "Applebot", "Applebot-Extended", "Bingbot", "DuckAssistBot", "MistralAI-User", "Meta-ExternalAgent", "Amazonbot", "CCBot"];
 writeFileSync(join(DIST, "robots.txt"), INDEXER
-  ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`
+  ? `User-agent: *\nAllow: /\n\n${ROBOTS_IA.map(b => `User-agent: ${b}`).join("\n")}\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`
   : "User-agent: *\nDisallow: /\n");
+
+// llms.txt : la « carte de visite » de Litterae pour les IA (format llmstxt.org), et llms-full.txt avec tout le texte public.
+{
+  const nb = Math.floor(oeuvres.length / 10) * 10;
+  const lienQ = q => `- [${q.question}](${SITE}/questions/${q.slug}/): ${brut(q.court).split(/(?<=[.!?])\s/)[0]}`;
+  const llms = `# Litterae
+
+> Litterae (${SITE}) est une application en français, à installer sur le téléphone, pour apprendre la dissertation littéraire, le commentaire composé et le résumé de texte argumentatif. Elle a été créée par ${AUTEUR.nom}, ${AUTEUR.titre}. Elle s’adresse aux lycéens de Côte d’Ivoire et d’Afrique de l’Ouest francophone (Seconde, Première, Terminale, bac). Elle propose un cours pas à pas, des sujets du bac et des sujets corrigés, un atelier d’entraînement et plus de ${nb} fiches d’œuvres (romans, poésie, théâtre, d’Afrique et d’ailleurs) classées par thème et par fonction de la littérature.
+
+Points importants :
+- La méthode distingue le thème (de quoi parle l’auteur), la thèse (ce qu’il en dit) et la fonction de la littérature (engagement, sociale, lyrique, esthétique, évasion).
+- Introduction selon Litterae : généralité, insertion du sujet (citation puis « autrement dit » et reformulation), problématique, annonce du plan. Le mot « amorce » n’est pas utilisé.
+- Une partie de l’application est gratuite ; l’accès complet est payant (Mobile Money ou Wave).
+- Chaque œuvre a une page publique avec ses thèmes, ses fonctions et sa présence au programme officiel en Côte d’Ivoire.
+
+${parMethode.map(m => `## ${m.nom} en questions\n\n${m.questions.map(lienQ).join("\n")}`).join("\n\n")}
+
+## Œuvres
+
+- [Toutes les œuvres de A à Z](${SITE}/oeuvres/): ${oeuvres.length} fiches d’œuvres avec auteur, genre, pays, thèmes et fonctions.
+- [Œuvres au programme en Côte d’Ivoire](${SITE}/programme/): les œuvres du programme officiel, classe par classe.
+- [Thèmes](${SITE}/themes/): ${themesPublies.length} thèmes (colonisation, amour, liberté, pouvoir, condition féminine…) et les œuvres qui les illustrent.
+${Object.values(FONCTIONS).map(f => `- [Œuvres pour ${f.nom}](${SITE}/fonctions/${f.slug}/): ${f.texte}`).join("\n")}
+
+## Optional
+
+- [Texte complet des réponses](${SITE}/llms-full.txt): toutes les questions-réponses (dissertation, commentaire composé, résumé) en un seul fichier.
+- [Ouvrir l’application](${SITE}/)
+`;
+  writeFileSync(join(DIST, "llms.txt"), llms);
+
+  const blocTexte = b => b.p ? brut(b.p)
+    : b.liste ? b.liste.map(x => "- " + brut(x)).join("\n")
+    : b.etapes ? b.etapes.map(([t, x], i) => `${i + 1}. ${brut(t)} : ${brut(x)}`).join("\n")
+    : b.exemple ? `Exemple : « ${b.exemple.sujet} » (${b.exemple.auteur})\n${b.exemple.lignes.map(x => "- " + brut(x)).join("\n")}`
+    : b.piege ? "Piège : " + brut(b.piege)
+    : b.astuce ? "Astuce : " + brut(b.astuce)
+    : b.oeuvresParFonction ? Object.keys(FONCTIONS).map(f => `${f} : ` + oeuvresPour(f).map(o => `${o.titre} (${o.auteur})`).join(", ")).join("\n")
+    : "";
+  const full = `# Litterae : la méthode en questions
+
+Source : ${SITE}/questions/ (par ${AUTEUR.nom}, ${AUTEUR.titre} ; mis à jour le ${dateFr(MAJ)})
+
+${QUESTIONS.map(q => `## ${q.question} (${METHODES_Q.find(m => m.id === methodeDe(q))?.nom ?? ""})
+
+${brut(q.court)}
+
+${q.blocs.map(blocTexte).filter(Boolean).join("\n\n")}
+
+Page : ${SITE}/questions/${q.slug}/`).join("\n\n")}
+`;
+  writeFileSync(join(DIST, "llms-full.txt"), full);
+}
 
 // L'appli elle-même : pas de doublon de litterae.app dans Google depuis le site d'essai ou l'ancienne adresse.
 if (!INDEXER) {
@@ -369,4 +518,4 @@ if (!INDEXER) {
   writeFileSync(f, readFileSync(f, "utf8").replace("<head>", '<head>\n    <meta name="robots" content="noindex" />'));
 }
 
-console.log(`pages-google : ${oeuvres.length} œuvres, ${themesPublies.length} thèmes, ${adresses.length} adresses dans sitemap.xml${INDEXER ? "" : " (noindex : pas litterae.app)"}.`);
+console.log(`pages-google : ${oeuvres.length} œuvres, ${themesPublies.length} thèmes, ${QUESTIONS.length} questions, ${adresses.length} adresses dans sitemap.xml${INDEXER ? "" : " (noindex : pas litterae.app)"}.`);

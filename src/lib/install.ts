@@ -82,8 +82,8 @@ export type Platform = "ios" | "android" | "desktop";
 
 export function platform(): Platform {
   const ua = navigator.userAgent;
-  // Robots de Google et des autres moteurs : pas d'écran d'installation (Google pénalise les écrans qui cachent la page).
-  if (/Googlebot|Google-InspectionTool|AdsBot-Google|bingbot|DuckDuckBot|YandexBot|Lighthouse|facebookexternalhit/i.test(ua)) return "desktop";
+  // Robots de Google, des autres moteurs et des IA : pas d'écran d'installation (Google pénalise les écrans qui cachent la page).
+  if (/Googlebot|Google-InspectionTool|AdsBot-Google|bingbot|DuckDuckBot|YandexBot|Lighthouse|facebookexternalhit|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|Applebot|DuckAssistBot|MistralAI-User/i.test(ua)) return "desktop";
   // Les iPad récents se présentent comme un Mac avec écran tactile.
   if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
   if (/Android/.test(ua)) return "android";
