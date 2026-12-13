@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { Icon } from "./Icon";
 import {
-  aDejaOuvertComposa, adresseSonde, codeLisible, marquerNoteVue, noteLisible, noterSonde, quand, sondeAFaire, useCodesAffiches, useDevoirsComposa, useLimiteDevoirs, useNoteAVoir,
+  adresseSonde, codeLisible, marquerNoteVue, noteLisible, noterSonde, quand, sondeAFaire, useCodesAffiches, useDevoirsComposa, useLimiteDevoirs, useNoteAVoir,
 } from "../lib/composa";
 
 /** Haut de l'accueil : la note publiée (si l'élève ne l'a pas encore vue), puis le devoir en cours. */
@@ -26,11 +26,11 @@ function LigneNote() {
 }
 
 /**
- * Cadre invisible vers COMPOSA, de temps en temps (élève qui a déjà ouvert l'espace Devoirs) :
+ * Cadre invisible vers COMPOSA, de temps en temps (élève qui utilise les Devoirs ; une fois pour tous) :
  * COMPOSA renvoie les devoirs et les notes, puis le cadre est retiré.
  */
 export function SondeComposa({ toujours = false }: { toujours?: boolean }) {
-  const [actif, setActif] = useState(() => toujours ? aDejaOuvertComposa() : sondeAFaire());
+  const [actif, setActif] = useState(() => toujours || sondeAFaire());
   useEffect(() => {
     if (!actif) return;
     noterSonde();

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { LockPanel } from "../components/LockPanel";
-import { adresseComposa, useCodesAffiches, useLimiteDevoirs } from "../lib/composa";
+import { adresseComposa, marquerComposaUtilise, useCodesAffiches, useLimiteDevoirs } from "../lib/composa";
 import { DevoirsProf } from "../components/DevoirsProf";
 
 /**
@@ -27,6 +27,7 @@ function CadreComposa({ params }: { params: URLSearchParams }) {
   const [charge, setCharge] = useState(false);
   useEffect(() => {
     if (!ouvert) return;
+    marquerComposaUtilise();
     document.documentElement.dataset.univers = "composa";
     return () => { delete document.documentElement.dataset.univers; };
   }, [ouvert]);

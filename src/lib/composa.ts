@@ -79,11 +79,24 @@ export const noteLisible = (n: NoteComposa) =>
 // ---------------------------------------------------------------------------
 const CLE_SONDE = "composa-sonde";
 const SONDE_TOUS_LES = 15 * 60e3;
+/** Marque « cet élève utilise les Devoirs » : posée dès qu'il ouvre un devoir, ou que COMPOSA renvoie quelque chose. */
+const CLE_UTILISE = "composa-utilise";
+/**
+ * Une sonde unique pour chaque téléphone : les élèves entrés par un code (sans passer par la liste
+ * de COMPOSA) n'étaient jamais repérés, donc leurs notes n'arrivaient pas sur l'accueil.
+ */
+const CLE_RATTRAPAGE = "composa-rattrapage-1";
 export const adresseSonde = () => `${COMPOSA_URL}/litterae/sonde?dans=litterae`;
 export function sondeAFaire() {
-  return aDejaOuvertComposa() && Date.now() - read<number>(CLE_SONDE, 0) > SONDE_TOUS_LES;
+  const aSonder = aDejaOuvertComposa() || !read<boolean>(CLE_RATTRAPAGE, false);
+  return aSonder && Date.now() - read<number>(CLE_SONDE, 0) > SONDE_TOUS_LES;
 }
 export const noterSonde = () => write(CLE_SONDE, Date.now());
+/** L'élève ouvre un devoir : il utilise les Devoirs, et l'accueil redemande les nouvelles à son retour. */
+export function marquerComposaUtilise() {
+  write(CLE_UTILISE, true);
+  write(CLE_SONDE, 0);
+}
 
 /** Écoute les nouvelles de COMPOSA (seulement de son adresse). */
 export function useEcouteComposa() {
@@ -91,11 +104,18 @@ export function useEcouteComposa() {
     const recevoir = (e: MessageEvent) => {
       if (e.origin !== ORIGINE) return;
       const devoirs = lireDevoirs(e.data);
-      if (devoirs) write<Memo>(CLE, { devoirs, maj: Date.now() });
       const notes = lireNotes(e.data);
-      if (notes) write(CLE_NOTES, notes);
-      noterFaits([...(devoirs ?? []).map(d => d.id), ...(notes ?? []).map(n => n.id), ...lireInscrits(e.data)]);
-      if (devoirs) window.dispatchEvent(new Event("composa-recu"));
+      const inscrits = lireInscrits(e.data);
+      // Quelque chose à retenir : cet élève utilise les Devoirs, la sonde repassera tous les quarts d'heure.
+      if (devoirs?.length || notes?.length || inscrits.length) write(CLE_UTILISE, true);
+      // Rien chez COMPOSA pour un élève qui n'y est jamais allé : on ne retient rien (pas de sonde inutile).
+      if (devoirs && aDejaOuvertComposa()) write<Memo>(CLE, { devoirs, maj: Date.now() });
+      if (notes && aDejaOuvertComposa()) write(CLE_NOTES, notes);
+      noterFaits([...(devoirs ?? []).map(d => d.id), ...(notes ?? []).map(n => n.id), ...inscrits]);
+      if (devoirs) {
+        write(CLE_RATTRAPAGE, true);
+        window.dispatchEvent(new Event("composa-recu"));
+      }
     };
     window.addEventListener("message", recevoir);
     return () => window.removeEventListener("message", recevoir);
@@ -123,7 +143,7 @@ export function lireCode(saisie: string): string | null {
 }
 
 export const useDevoirsComposa = () => devoirsOuverts(useStored<Memo | null>(CLE, null)[0]);
-export const aDejaOuvertComposa = () => read<Memo | null>(CLE, null) !== null;
+export const aDejaOuvertComposa = () => read<boolean>(CLE_UTILISE, false) || read<Memo | null>(CLE, null) !== null;
 
 /** Adresse à ouvrir dans le cadre : rejoindre avec un code, un devoir précis, sinon la liste des devoirs. */
 export function adresseComposa(salle?: string | null, code?: string | null, vue?: string | null) {
@@ -218,7 +238,7 @@ function lireInscrits(donnees: unknown): string[] {
 }
 function noterFaits(ids: string[]) {
   const avant = read<string[]>(CLE_FAITS, []);
-  const nouveaux = ids.filter(id => !avant.includes(id));
+  const nouveaux = [...new Set(ids)].filter(id => !avant.includes(id));
   if (nouveaux.length) write(CLE_FAITS, [...avant, ...nouveaux].slice(-200));
 }
 /** Où en est l'élève : devoirs déjà faits, limite, et s'il peut encore en commencer un nouveau. */
