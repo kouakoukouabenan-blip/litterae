@@ -30,7 +30,7 @@ export function cle(mot: string, fin = true) {
   if (fin) {
     s = s.replace(/[sx]$/, "").replace(/e$/, "");
     // Seulement si le mot finissait vraiment par t, d ou p : « bonté » garde son t, pas « faits ».
-    if (/[tdp]s?$/.test(mot)) s = s.replace(/(?<=[aeiou]n?)[tdp]$/, "");
+    if (/[tdp]s?$/.test(mot)) s = s.replace(/([aeiou]n?)[tdp]$/, "$1");
   }
   return s;
 }

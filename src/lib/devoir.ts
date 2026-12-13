@@ -1295,7 +1295,10 @@ export function horsCadreDu(citation: string): HorsCadre | null {
 }
 
 /** L'auteur dit que la littérature ne sert à rien, est inutile ou fait perdre son temps. */
-const DEVALORISE = /^(?:\w+ ){0,2}?(?:la |le |l |les )?(?:litterature|poesie|lecture|lire|ecrire|roman|theatre|art|livres?|poemes?|poetes?|ecrivains?|oeuvres? litteraires?)(?: \w+){0,4} (?:ne (?:sert|servent|servira) (?:plus )?a rien|(?:est|sont) (?:totalement |completement |vraiment )?inutiles?|(?:est|sont) une perte de temps|fait perdre (?:son|du|notre|leur) temps|ne vaut rien|ne change rien|n a aucune utilite|n (?:a|ont) jamais (?:empeche|change|arrete|sauve|nourri|gueri)|ne (?:peut|peuvent) rien (?:contre|changer|pour)|(?:est|sont) (?:un|des) luxes?|(?<!\bs )eloignen?t? (?:\w+ ){0,3}(?:de la |des |du )(?:realit|reel|vie)(?! \w+ mieux))/;
+// Sans « regard en arrière » dans les regex : les iPhone d'avant iOS 16.4 refusent cette écriture et l'appli entière restait blanche.
+// « s'éloigne » (verbe pronominal) est écarté par devaloriseTexte() ci-dessous.
+const DEVALORISE = /^(?:\w+ ){0,2}?(?:la |le |l |les )?(?:litterature|poesie|lecture|lire|ecrire|roman|theatre|art|livres?|poemes?|poetes?|ecrivains?|oeuvres? litteraires?)(?: \w+){0,4} (?:ne (?:sert|servent|servira) (?:plus )?a rien|(?:est|sont) (?:totalement |completement |vraiment )?inutiles?|(?:est|sont) une perte de temps|fait perdre (?:son|du|notre|leur) temps|ne vaut rien|ne change rien|n a aucune utilite|n (?:a|ont) jamais (?:empeche|change|arrete|sauve|nourri|gueri)|ne (?:peut|peuvent) rien (?:contre|changer|pour)|(?:est|sont) (?:un|des) luxes?|eloignen?t? (?:\w+ ){0,3}(?:de la |des |du )(?:realit|reel|vie)(?! \w+ mieux))/;
+const devaloriseTexte = (t: string) => DEVALORISE.test(t.replace(/\bs eloign/g, "s eloign_"));
 
 /** Ce qui peut donner raison à un auteur qui doute de la littérature, d'après ce qu'il lui reproche. */
 function raisonDeDouter(citation: string) {
@@ -1464,7 +1467,7 @@ function alternative(citation: string, indices: (b: string) => [Fonction, number
   if (!/\?/.test(citation)) return null;
   // « ou » seulement, jamais « où » (« le registre où s'inscrivent… »).
   const brut = sansAuteur(citation).split("?")[0].toLowerCase();
-  const bouts = brut.split(/(?<![a-zà-ÿ])ou\s+(?:bien\s+)?(?:au contraire\s+|plutôt\s+|tout au contraire\s+)?/).map(x => normalize(x).replace(/[^a-z]+/g, " "));
+  const bouts = brut.replace(/(^|[^a-zà-ÿ])(?=ou\s)/g, "$1\u0001").split(/\u0001ou\s+(?:bien\s+)?(?:au contraire\s+|plutôt\s+|tout au contraire\s+)?/).map(x => normalize(x).replace(/[^a-z]+/g, " "));
   if (bouts.length !== 2) return null;
   const tete = (x: string) => indices(x).sort((a, b) => b[1] - a[1]).find(([, n]) => n > 0)?.[0];
   const f1 = tete(bouts[0].split(/\b(?:elle|il|ils|elles|doit|doivent|faut|peut|peuvent)\b/).pop() ?? bouts[0]) ?? tete(bouts[0]), f2 = tete(bouts[1]);
@@ -1725,7 +1728,7 @@ export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction
   // « La poésie ne sert à rien » : l'auteur attaque la littérature, le plan suit sa critique puis la discute.
   const tc0 = normalize(sansAuteur(c0)).replace(/[^a-z]+/g, " ").trim();
   // « Aucun livre n'a jamais rendu un homme meilleur » : la critique commence par « aucun ».
-  const devalorise = DEVALORISE.test(tc0) || /^(?:aucun|aucune|nul|nulle|jamais) (?:\w+ )?(?:livres?|oeuvres?|poemes?|romans?|ecrivains?|poetes?|pieces?)(?: \w+){0,3} n (?:a|ont|est|sont) jamais (?!cesse)/.test(tc0);
+  const devalorise = devaloriseTexte(tc0) || /^(?:aucun|aucune|nul|nulle|jamais) (?:\w+ )?(?:livres?|oeuvres?|poemes?|romans?|ecrivains?|poetes?|pieces?)(?: \w+){0,3} n (?:a|ont|est|sont) jamais (?!cesse)/.test(tc0);
   // Sujet presque identique à un sujet corrigé : le plan du professeur passe avant le plan automatique.
   const corrigeProche = sujetCorrigeProche(c0);
   const plan = corrigeProche && "axe1" in corrigeProche ? planDuCorrige(corrigeProche)
