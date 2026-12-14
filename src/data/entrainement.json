@@ -1505,5 +1505,133 @@
   "themes": [
    "Société"
   ]
+ },
+ {
+  "num": "t127",
+  "citation": "Acquérir l'habitude de lire, c'est bâtir un refuge contre toutes les misères.",
+  "auteur": "William Somerset Maugham, Books and You (1940)",
+  "consigne": "Expliquez et discutez cette affirmation en vous appuyant sur des exemples d'œuvres littéraires lues ou étudiées.",
+  "fonctions": [
+   "Évasion"
+  ],
+  "themes": [
+   "Lecture",
+   "Misère"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t128",
+  "citation": "Un livre qu'on quitte sans en avoir extrait quelque chose est un livre qu'on n'a pas lu.",
+  "auteur": "Antoine Albalat, critique littéraire et écrivain français, L'Art d'écrire enseigné en vingt leçons",
+  "consigne": "Expliquez et discutez cette affirmation à partir d'œuvres littéraires lues ou étudiées.",
+  "fonctions": [
+   "Sociale"
+  ],
+  "themes": [
+   "Lecture",
+   "Savoir"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t129",
+  "citation": "Je sais que l'artiste est indispensable mais je ne sais à quoi il sert.",
+  "auteur": "Jean Cocteau, discours de réception à l'Académie française (20 octobre 1955)",
+  "consigne": "Expliquez et discutez cette affirmation à partir des œuvres littéraires lues ou étudiées.",
+  "fonctions": [
+   "Esthétique",
+   "Sociale"
+  ],
+  "themes": [
+   "Art"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t130",
+  "citation": "Dans la poésie, il n'y a pas de mot, il y a des vagues de sentiments.",
+  "auteur": "Un critique littéraire, parlant de la poésie",
+  "consigne": "Expliquez et discutez ces propos en vous appuyant sur des œuvres poétiques lues ou étudiées.",
+  "fonctions": [
+   "Lyrique"
+  ],
+  "themes": [
+   "Émotion"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t131",
+  "citation": "Ainsi, de quelque façon que vous y soyez venu, quelles que soient les opinions que vous avez professées, la littérature vous jette dans la bataille ; écrire est une certaine façon de vouloir la liberté ; si vous avez commencé, de gré ou de force, vous êtes engagé.",
+  "auteur": "Jean-Paul Sartre, Qu'est-ce que la littérature ? (1948, Situations II)",
+  "consigne": "Expliquez et discutez cette opinion de Jean-Paul Sartre dans un développement argumenté et illustré d'exemples tirés d'œuvres littéraires lues ou étudiées.",
+  "fonctions": [
+   "Engagement"
+  ],
+  "themes": [
+   "Liberté",
+   "Engagement"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t132",
+  "citation": "Mon écriture sera plutôt de crier que d'écrire.",
+  "auteur": "Sony Labou Tansi, entretien paru dans la revue Notre Librairie, n° 74 (1983)",
+  "consigne": "Expliquez et discutez cette affirmation en vous appuyant sur des exemples d'œuvres lues ou étudiées.",
+  "fonctions": [
+   "Engagement"
+  ],
+  "themes": [
+   "Engagement",
+   "Lutte"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t133",
+  "citation": "La littérature reste une des meilleures garanties pour espérer une sorte de progrès dans nos sociétés hypertechniques.",
+  "auteur": "Mario Vargas Llosa, écrivain péruvien, discours sur le rôle des livres face aux mutations contemporaines",
+  "consigne": "Expliquez et discutez cette affirmation.",
+  "fonctions": [
+   "Sociale",
+   "Engagement"
+  ],
+  "themes": [
+   "Progrès",
+   "Société",
+   "Modernité"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t134",
+  "citation": "Chaque lecture est un acte de résistance. Une lecture bien menée sauve de tout, y compris de soi-même.",
+  "auteur": "Daniel Pennac, écrivain français, réflexion sur le rôle de la lecture",
+  "consigne": "Expliquez et discutez cette affirmation de l'auteur, en vous appuyant sur des exemples d'œuvres lues ou étudiées en classe.",
+  "fonctions": [
+   "Engagement",
+   "Évasion"
+  ],
+  "themes": [
+   "Lecture"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t135",
+  "citation": "Écrire est, pour moi, un désir d'écarter les ténèbres, un désir d'ouvrir à chacun des fenêtres sur le monde.",
+  "auteur": "Bernard Dadié, lors de la réception du prix Jaime Torres Bodet décerné par l'UNESCO",
+  "consigne": "Expliquez et discutez cette affirmation à la lumière des œuvres littéraires que vous avez lues ou étudiées.",
+  "fonctions": [
+   "Sociale",
+   "Engagement"
+  ],
+  "themes": [
+   "Conscience",
+   "Savoir"
+  ],
+  "partiel": "déc. 2026"
  }
 ]

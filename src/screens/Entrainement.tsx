@@ -4,7 +4,7 @@ import { useRef, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { PageHeader } from "../components/PageHeader";
 import { Icon } from "../components/Icon";
-import { numero, sujetsEntrainement } from "../lib/entrainement";
+import { numero, SESSION_PARTIELS, sujetsEntrainement } from "../lib/entrainement";
 import { avancement, lireBrouillon } from "../lib/atelier";
 import { read, write } from "../lib/storage";
 import { SujetsOnglets } from "../components/SujetsOnglets";
@@ -56,7 +56,9 @@ function Guide({ dialogue, cible }: { dialogue: RefObject<HTMLDialogElement>; ci
 export function EntrainementScreen({ params }: { params: URLSearchParams }) {
   const tous = sujetsEntrainement();
   const choix = params.get("fonction") ?? "";
-  const sujets = choix ? tous.filter(s => fonctionsDuSujet(s.num).includes(choix as never)) : tous;
+  const partiels = params.get("partiels") === "1";
+  const sujets = partiels ? tous.filter(s => s.partiel === SESSION_PARTIELS)
+    : choix ? tous.filter(s => fonctionsDuSujet(s.num).includes(choix as never)) : tous;
   const dialogue = useRef<HTMLDialogElement>(null);
   const [cible, setCible] = useState<string | null>(null);
   const ouvrirGuide = (num: string | null) => {
@@ -74,7 +76,9 @@ export function EntrainementScreen({ params }: { params: URLSearchParams }) {
       </PageHeader>
       <div class="sticky-bar">
         <div class="chips" role="group" aria-label="Filtrer par fonction">
-          <button type="button" class="chip" aria-pressed={!choix} onClick={() => replaceRoute(href(["entrainement"]))}>Tous</button>
+          <button type="button" class="chip" aria-pressed={!choix && !partiels} onClick={() => replaceRoute(href(["entrainement"]))}>Tous</button>
+          <button type="button" class="chip" aria-pressed={partiels}
+            onClick={() => replaceRoute(href(["entrainement"], partiels ? undefined : { partiels: "1" }))}>Partiels {SESSION_PARTIELS}</button>
           {FONCTIONS.map(f => (
             <button key={f} type="button" class="chip" aria-pressed={choix === f}
               onClick={() => replaceRoute(href(["entrainement"], choix === f ? undefined : { fonction: f }))}>{f}</button>
@@ -94,7 +98,7 @@ export function EntrainementScreen({ params }: { params: URLSearchParams }) {
                 <span class="row-body">
                   <span class="sr-only">Sujet {numero(s.num)}</span>
                   <span class="row-quote">« <Texte text={s.citation} /> »</span>
-                  <span class="meta">{s.auteur}</span>
+                  <span class="meta">{s.partiel ? `Partiels ${s.partiel} · ` : ""}{s.auteur}</span>
                   {pct ? (
                     <span class={`entrainement-etat ${pct === 100 ? "entrainement-fini" : "entrainement-encours"}`}>
                       {pct === 100 ? "Terminé" : `Fait à ${pct} %`}{b?.envoye ? " · copie envoyée" : ""}

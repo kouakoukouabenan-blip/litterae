@@ -13,7 +13,14 @@ export interface SujetEntrainement {
   ajoute?: boolean;
   /** Sujet de devoir collé par l'élève (« J'ai un devoir »), gardé seulement sur son téléphone. */
   perso?: boolean;
+  /** Session des examens partiels où ce sujet est tombé (« déc. 2026 »). */
+  partiel?: string;
 }
+
+/** Session des partiels mise en avant dans M'entraîner. */
+export const SESSION_PARTIELS = "déc. 2026";
+/** Sujets corrigés tombés aussi aux partiels (numéro du corrigé → session). */
+const CORRIGES_PARTIELS: Record<string, string> = { "22": "déc. 2026" };
 
 const PERSO = "sujets-perso";
 type SujetPerso = { num: string; citation: string; auteur: string; consigne: string; cree: number };
@@ -36,13 +43,15 @@ export const CONSIGNE = "Expliquez et discutez.";
 export const numero = (num: string) => num.toUpperCase();
 
 /** Banque de sujets type bac relevés dans les annales et les banques de sujets ivoiriennes (T1, T2…), sans corrigé. */
-export interface SujetBanque { num: string; citation: string; auteur: string; consigne: string; fonctions: Fonction[]; themes: string[] }
+export interface SujetBanque { num: string; citation: string; auteur: string; consigne: string; fonctions: Fonction[]; themes: string[]; partiel?: string }
 export const BANQUE = banque as SujetBanque[];
 export const sujetBanque = (num: string) => num.startsWith("t") ? BANQUE.find(s => s.num === num) : undefined;
 
-/** Les sujets de devoir de l'élève, puis ceux ajoutés depuis le tableau de bord (les plus récents en tête), puis les sujets corrigés, puis la banque. */
+/** Les sujets de devoir de l'élève, puis ceux ajoutés depuis le tableau de bord (les plus récents en tête), puis les sujets des derniers partiels, puis les sujets corrigés, puis la banque. */
 export function sujetsEntrainement(): SujetEntrainement[] {
   const ajoutes = (contenuLibre()?.entrainement ?? []).map(e => ({ num: e.id, citation: e.citation, auteur: e.auteur, consigne: e.consigne || CONSIGNE, ajoute: true }));
   const perso = sujetsPerso().map(e => ({ num: e.num, citation: e.citation, auteur: e.auteur, consigne: e.consigne || CONSIGNE, perso: true }));
-  return [...perso, ...ajoutes, ...SUJETS.map(s => ({ num: s.num, citation: s.citation, auteur: s.auteur, consigne: CONSIGNE })), ...BANQUE];
+  const partiels = BANQUE.filter(s => s.partiel === SESSION_PARTIELS);
+  const corriges = SUJETS.map(s => ({ num: s.num, citation: s.citation, auteur: s.auteur, consigne: CONSIGNE, partiel: CORRIGES_PARTIELS[s.num] }));
+  return [...perso, ...ajoutes, ...partiels, ...corriges, ...BANQUE.filter(s => !partiels.includes(s))];
 }

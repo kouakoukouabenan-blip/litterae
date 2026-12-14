@@ -138,7 +138,7 @@ export function AtelierScreen({ num, params }: { num: string; params: URLSearchP
     }}>
       <article class="reading atelier">
         <header class="page-header">
-          <p class="eyebrow">Atelier · Sujet {numero(num)}</p>
+          <p class="eyebrow">Atelier · Sujet {numero(num)}{sujet.partiel ? ` · Partiels ${sujet.partiel}` : ""}</p>
           <blockquote class="citation">« {sujet.citation} »</blockquote>
           <p class="meta">{sujet.auteur}. {sujet.consigne}</p>
         </header>
