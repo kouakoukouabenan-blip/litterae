@@ -140,13 +140,17 @@
  {
   "num": "t12",
   "citation": "La littérature doit dépasser le bout de la rue, montrer ce qu'une caméra ne voit pas, illuminer les coins obscurs de la vie, insinuer des doutes dans la tête des gens",
-  "auteur": "Auteur non précisé",
-  "consigne": "Expliquez et discutez cette affirmation.",
+  "auteur": "Antonio Tabucchi, entretien accordé à Catherine Argand (été 1995)",
+  "consigne": "Expliquez et discutez cette affirmation de l'auteur en vous appuyant sur des œuvres littéraires lues ou étudiées.",
   "fonctions": [
    "Engagement",
    "Sociale"
   ],
-  "themes": []
+  "themes": [
+   "Réalité",
+   "Conscience"
+  ],
+  "partiel": "déc. 2026"
  },
  {
   "num": "t13",
@@ -1182,7 +1186,8 @@
   ],
   "themes": [
    "Morale"
-  ]
+  ],
+  "partiel": "déc. 2026"
  },
  {
   "num": "t100",
@@ -1631,6 +1636,105 @@
   "themes": [
    "Conscience",
    "Savoir"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t136",
+  "citation": "Le personnage féminin occupe malgré lui un univers de comparse, d'exclusion, d'humiliation et de soumission.",
+  "auteur": "Samia Selmani, Romans francophones et représentations du féminin (L'Harmattan, 2012)",
+  "consigne": "Expliquez et discutez cette opinion en prenant appui sur des ouvrages littéraires lus ou étudiés.",
+  "fonctions": [
+   "Sociale",
+   "Engagement"
+  ],
+  "themes": [
+   "Femme",
+   "Oppression"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t137",
+  "citation": "Une œuvre d'art est une création vue à travers le tempérament de l'écrivain.",
+  "auteur": "Émile Zola, Mes Haines (1866)",
+  "consigne": "Expliquez et discutez cette affirmation d'Émile Zola à la lumière des œuvres lues ou étudiées.",
+  "fonctions": [
+   "Esthétique",
+   "Lyrique"
+  ],
+  "themes": [
+   "Art"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t138",
+  "citation": "Le livre est une fenêtre par laquelle on s'évade.",
+  "auteur": "Julien Green, Toute ma vie : Journal intégral, tome II (1940-1945)",
+  "consigne": "Expliquez et discutez cette affirmation de Julien Green en vous appuyant sur des œuvres littéraires lues ou étudiées.",
+  "fonctions": [
+   "Évasion"
+  ],
+  "themes": [
+   "Lecture",
+   "Rêve"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t139",
+  "citation": "La littérature est un reproche qu'on adresse au monde.",
+  "auteur": "Jean-François Somain, écrivain canadien, émission La Grande Librairie (2007)",
+  "consigne": "Dans un développement argumenté et illustré d'exemples tirés d'œuvres littéraires lues ou étudiées, expliquez et discutez cette affirmation de Jean-François Somain.",
+  "fonctions": [
+   "Engagement",
+   "Sociale"
+  ],
+  "themes": [
+   "Injustice",
+   "Société"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t140",
+  "citation": "L'artiste est le créateur de belles choses.",
+  "auteur": "Oscar Wilde, préface du Portrait de Dorian Gray (1891)",
+  "consigne": "En vous appuyant sur vos connaissances de lecteur d'œuvres littéraires, expliquez et discutez ce point de vue de l'écrivain irlandais.",
+  "fonctions": [
+   "Esthétique"
+  ],
+  "themes": [
+   "Beauté",
+   "Art"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t141",
+  "citation": "Je suis moi-même la matière de mon livre.",
+  "auteur": "Michel de Montaigne, « Au lecteur », Essais (1580)",
+  "consigne": "Expliquez et discutez cette affirmation à partir d'œuvres littéraires lues ou étudiées.",
+  "fonctions": [
+   "Lyrique"
+  ],
+  "themes": [
+   "Moi"
+  ],
+  "partiel": "déc. 2026"
+ },
+ {
+  "num": "t142",
+  "citation": "Le romancier n'a pas pour mission de nous faire oublier la vie, mais au contraire de nous y plonger pour mieux la comprendre.",
+  "auteur": "Gustave Flaubert, à l'occasion de la publication de Madame Bovary",
+  "consigne": "Expliquez et discutez cette affirmation à la lumière des œuvres littéraires lues ou étudiées.",
+  "fonctions": [
+   "Sociale"
+  ],
+  "themes": [
+   "Réalité",
+   "Société"
   ],
   "partiel": "déc. 2026"
  }
