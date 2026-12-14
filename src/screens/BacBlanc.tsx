@@ -1,3 +1,4 @@
+import { introSujet } from "../components/EnonceDissertation";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { PageHeader } from "../components/PageHeader";
@@ -41,8 +42,8 @@ function titreCourt(su: Sujets, ex: Exercice) {
 function EnonceSujet({ su, ex }: { su: Sujets; ex: Exercice }) {
   if (ex === "diss") return (
     <div class="bb-enonce">
+      <p class="enonce-intro"><Texte text={introSujet(su.diss.num, su.diss.auteur)} auto={false} /></p>
       <blockquote class="bb-citation"><Texte text={`« ${su.diss.citation} »`} /></blockquote>
-      <p class="meta">{su.diss.auteur}</p>
       <p class="bb-consigne">{CONSIGNE}</p>
     </div>
   );

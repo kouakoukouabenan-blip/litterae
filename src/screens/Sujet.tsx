@@ -1,3 +1,5 @@
+import { EnonceDissertation, enonceTexte } from "../components/EnonceDissertation";
+import { CONSIGNE } from "../lib/entrainement";
 import { Icon } from "../components/Icon";
 import { Texte } from "../components/Texte";
 import type { Argument } from "../data/types";
@@ -37,13 +39,12 @@ export function SujetScreen({ num }: { num: string }) {
   return (
     <Page title={`Sujet ${s.num}`} back="#/sujets" partage={{
       type: "sujet", cle: s.num, titre: `Sujet ${s.num}`, chemin: `#/sujets/${s.num}`,
-      texte: `Sujet de dissertation ${s.num} :\n« ${s.citation} »\n${s.auteur}. Expliquez et discutez.\n\nLe corrigé (plan détaillé, introduction, conclusion) est sur Litterae :`
+      texte: `Sujet de dissertation ${s.num} :\n${enonceTexte(s.num, s.citation, s.auteur, CONSIGNE)}\n\nLe corrigé (plan détaillé, introduction, conclusion) est sur Litterae :`
     }}>
       <article class="reading">
         <header class="page-header">
           <p class="eyebrow">Sujet {s.num} · {s.orientation}</p>
-          <blockquote class="citation citation-lg">« <Texte text={s.citation} /> »</blockquote>
-          <p class="meta">{s.auteur}. Expliquez et discutez.</p>
+          <EnonceDissertation num={s.num} citation={s.citation} auteur={s.auteur} consigne={CONSIGNE} grand />
           <a class="btn btn-secondary align-start sujet-atelier" href={`#/entrainement/${s.num}`}><Icon name="edit" size={20} />M'entraîner sur ce sujet</a>
         </header>
 

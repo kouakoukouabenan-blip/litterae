@@ -17,6 +17,11 @@
 .steps span { color: var(--muted); font-size: var(--text-sm); }
 .citation { font: italic 700 var(--text-md)/1.5 var(--font-title); color: var(--ink-strong); padding-left: var(--s4); border-left: 3px solid var(--orange); }
 .citation-lg { font-size: var(--text-lg); margin-bottom: var(--s2); }
+/* Sujet de dissertation présenté comme sur la feuille d'examen. */
+.enonce-diss { display: grid; gap: var(--s2); margin-bottom: var(--s2); }
+.enonce-intro { margin: 0; color: var(--ink); line-height: 1.5; }
+.enonce-diss .citation { margin: 0; }
+.enonce-diss .enonce-consigne { margin: 0; color: var(--ink); font-weight: 600; line-height: 1.5; }
 .def { display: grid; grid-template-columns: minmax(7rem, max-content) 1fr; gap: var(--s2) var(--s4); padding: var(--s4); background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); font-size: var(--text-sm); }
 .def dt { font-weight: 700; color: var(--green); }
 .def dd { margin: 0; }

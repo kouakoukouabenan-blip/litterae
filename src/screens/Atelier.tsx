@@ -1,3 +1,4 @@
+import { EnonceDissertation, enonceTexte } from "../components/EnonceDissertation";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Page } from "../components/Page";
@@ -134,13 +135,12 @@ export function AtelierScreen({ num, params }: { num: string; params: URLSearchP
   return (
     <Page title={`Sujet ${numero(num)}`} back="#/entrainement" partage={sujet.perso ? undefined : {
       type: "entrainement", cle: num, titre: `Sujet ${numero(num)}`, chemin: `#/entrainement/${num}`,
-      texte: `Sujet d'entraînement ${numero(num)} :\n« ${sujet.citation} »\n${sujet.auteur}. ${sujet.consigne}\n\nÀ rédiger pas à pas dans l'atelier de Litterae :`
+      texte: `Sujet d'entraînement ${numero(num)} :\n${enonceTexte(num, sujet.citation, sujet.auteur, sujet.consigne)}\n\nÀ rédiger pas à pas dans l'atelier de Litterae :`
     }}>
       <article class="reading atelier">
         <header class="page-header">
           <p class="eyebrow">Atelier · Sujet {numero(num)}{sujet.partiel ? ` · Partiels ${sujet.partiel}` : ""}</p>
-          <blockquote class="citation">« {sujet.citation} »</blockquote>
-          <p class="meta">{sujet.auteur}. {sujet.consigne}</p>
+          <EnonceDissertation num={num} citation={sujet.citation} auteur={sujet.auteur} consigne={sujet.consigne} />
         </header>
 
         <nav class="atelier-etapes" aria-label="Étapes">

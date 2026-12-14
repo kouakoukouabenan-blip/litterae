@@ -1,3 +1,4 @@
+import { EnonceDissertation } from "../components/EnonceDissertation";
 import { useEffect, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { Icon } from "../components/Icon";
@@ -43,8 +44,7 @@ export function DefiScreen() {
       <article class="reading defi">
         <header class="page-header">
           <p class="eyebrow">Défi du jour · Sujet {numero(sujet.num)}</p>
-          <blockquote class="citation citation-lg">« {sujet.citation} »</blockquote>
-          <p class="small muted">{sujet.auteur}. {sujet.consigne}</p>
+          <EnonceDissertation num={sujet.num} citation={sujet.citation} auteur={sujet.auteur} consigne={sujet.consigne} grand />
         </header>
 
         {!r.fini ? (
