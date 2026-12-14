@@ -22,6 +22,29 @@ export const SESSION_PARTIELS = "déc. 2026";
 /** Sujets corrigés tombés aussi aux partiels (numéro du corrigé → session). */
 const CORRIGES_PARTIELS: Record<string, string> = { "22": "déc. 2026" };
 
+/** Villes où chaque sujet des partiels est tombé, affichées seulement jusqu'à VILLES_JUSQU_AU (inclus), puis cachées toutes seules. */
+const VILLES_PARTIELS: Record<string, string[]> = {
+  "22": ["Agboville"], t129: ["Danané"], t130: ["San Pedro"], t131: ["Soubré"], t132: ["Grand-Béréby", "Divo"],
+  t133: ["Bouaké"], t134: ["Grabo"], t135: ["Divo"], t137: ["Gagnoa"], t139: ["Yopougon"], t140: ["Yopougon"],
+  t141: ["Agboville"], t142: ["Méagui"]
+};
+const VILLES_JUSQU_AU = "2026-12-21";
+
+/** « Agboville », « Grand-Béréby et Divo »… ou rien une fois la semaine passée. */
+export function villesPartiel(num: string, maintenant = new Date()): string {
+  const fin = new Date(`${VILLES_JUSQU_AU}T23:59:59`);
+  const v = VILLES_PARTIELS[num];
+  if (!v || maintenant > fin) return "";
+  return v.length > 1 ? `${v.slice(0, -1).join(", ")} et ${v[v.length - 1]}` : v[0];
+}
+
+/** « Partiels déc. 2026 · Agboville » pour la ligne d'un sujet. */
+export function etiquettePartiel(s: { num: string; partiel?: string }): string {
+  if (!s.partiel) return "";
+  const v = villesPartiel(s.num);
+  return `Partiels ${s.partiel}${v ? ` · ${v}` : ""}`;
+}
+
 const PERSO = "sujets-perso";
 type SujetPerso = { num: string; citation: string; auteur: string; consigne: string; cree: number };
 export const sujetsPerso = () => read<SujetPerso[]>(PERSO, []);

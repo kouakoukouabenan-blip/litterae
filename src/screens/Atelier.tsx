@@ -5,7 +5,7 @@ import { Page } from "../components/Page";
 import { Icon } from "../components/Icon";
 import { AchatLien } from "../components/Achat";
 import { copyText } from "../components/Toast";
-import { numero, sujetsEntrainement } from "../lib/entrainement";
+import { etiquettePartiel, numero, sujetsEntrainement } from "../lib/entrainement";
 import { useAccess } from "../lib/access";
 import { href, replaceRoute } from "../lib/router";
 import { envoyerMessage, type EchecEnvoi } from "../lib/contact";
@@ -139,7 +139,7 @@ export function AtelierScreen({ num, params }: { num: string; params: URLSearchP
     }}>
       <article class="reading atelier">
         <header class="page-header">
-          <p class="eyebrow">Atelier · Sujet {numero(num)}{sujet.partiel ? ` · Partiels ${sujet.partiel}` : ""}</p>
+          <p class="eyebrow">Atelier · Sujet {numero(num)}{sujet.partiel ? ` · ${etiquettePartiel(sujet)}` : ""}</p>
           <EnonceDissertation num={num} citation={sujet.citation} auteur={sujet.auteur} consigne={sujet.consigne} />
         </header>
 
