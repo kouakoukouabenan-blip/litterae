@@ -4,7 +4,7 @@ import { useRef, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { PageHeader } from "../components/PageHeader";
 import { Icon } from "../components/Icon";
-import { etiquettePartiel, numero, SESSION_PARTIELS, sujetsEntrainement } from "../lib/entrainement";
+import { numero, SESSION_PARTIELS, sujetsEntrainement, villesPartiel } from "../lib/entrainement";
 import { avancement, lireBrouillon } from "../lib/atelier";
 import { read, write } from "../lib/storage";
 import { SujetsOnglets } from "../components/SujetsOnglets";
@@ -98,7 +98,8 @@ export function EntrainementScreen({ params }: { params: URLSearchParams }) {
                 <span class="row-body">
                   <span class="sr-only">Sujet {numero(s.num)}</span>
                   <span class="row-quote">« <Texte text={s.citation} /> »</span>
-                  <span class="meta">{s.partiel ? `${etiquettePartiel(s)} · ` : ""}{s.auteur}</span>
+                  {s.partiel && villesPartiel(s.num) && <span class="ville-partiel"><Icon name="location_on" size={14} />{villesPartiel(s.num)}</span>}
+                  <span class="meta">{s.partiel ? `Partiels ${s.partiel} · ` : ""}{s.auteur}</span>
                   {pct ? (
                     <span class={`entrainement-etat ${pct === 100 ? "entrainement-fini" : "entrainement-encours"}`}>
                       {pct === 100 ? "Terminé" : `Fait à ${pct} %`}{b?.envoye ? " · copie envoyée" : ""}
