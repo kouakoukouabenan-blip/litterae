@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { useRoute } from "../lib/router";
-import { guideAVoir, guideVu, repereVu } from "../lib/decouverte-methodes";
+import { guideAVoir, guideMethodeAVoir, guideMethodeVu, guideVu, repereVu } from "../lib/decouverte-methodes";
+import { useMethode } from "../lib/methodes";
 import { classe, nomClasse } from "../lib/classe";
 import { occupe } from "./DecouverteMethodes";
 
@@ -11,7 +12,7 @@ import { occupe } from "./DecouverteMethodes";
  */
 interface Etape { cible: string; titre: string; texte: () => string }
 
-const ETAPES: Etape[] = [
+const COMMUNES: Etape[] = [
   { cible: ".topbar .methode-bouton", titre: "Changer de méthode", texte: () => "Touche ici pour passer de la Dissertation au Commentaire composé ou au Résumé de texte." },
   {
     cible: ".topbar .espace-btn", titre: "Changer de classe",
@@ -21,10 +22,45 @@ const ETAPES: Etape[] = [
       return `${ici}Touche ici, puis « Ma classe », pour changer de classe ou dire ce que vous travaillez en classe.`;
     }
   },
-  { cible: ".prochaine", titre: "Ta prochaine action", texte: () => "Chaque jour, Litterae te propose ici une chose à faire." },
-  { cible: ".accueil-boutons a[href='#/devoir']", titre: "J'ai un devoir", texte: () => "Colle ton sujet pour trouver des pistes. Ce n'est pas une IA : c'est toi qui rédiges." },
-  { cible: ".choix-outils", titre: "Boîte à outils", texte: () => "Dictionnaire, formules, arguments et perfectionnement de la langue : utiles pour toutes les méthodes." }
+  { cible: ".prochaine", titre: "Ta prochaine action", texte: () => "Chaque jour, Litterae te propose ici une chose à faire." }
 ];
+
+const FORMATION: Etape = { cible: ".formation-tuile", titre: "La formation", texte: () => "13 étapes courtes, avec des points à gagner, pour apprendre la méthode en t'amusant." };
+const DEVOIRS: Etape = { cible: ".devoirs-lien", titre: "Devoirs de ton professeur", texte: () => "Ton professeur te donne un code : tu composes ici, dans l'appli, et tu reçois ta note." };
+
+/** Ce que chaque méthode offre sur son accueil (Atikan, 2026-12-16 : le guide revient à la première visite de chaque méthode). */
+const PAR_METHODE: Record<string, Etape[]> = {
+  dissertation: [
+    { cible: ".accueil-recherche .field", titre: "Chercher un livre", texte: () => "Tape un thème, un auteur ou une idée : Litterae te montre les œuvres qui peuvent illustrer tes arguments." },
+    { cible: ".accueil-boutons a[href='#/devoir']", titre: "J'ai un devoir", texte: () => "Colle ton sujet pour trouver des pistes. Ce n'est pas une IA : c'est toi qui rédiges." },
+    { cible: ".choix-methode", titre: "Apprendre la méthode", texte: () => "Des leçons courtes, chacune avec son petit quiz." },
+    { cible: ".choix-corriges", titre: "Sujets corrigés", texte: () => "Des dissertations modèles, pour voir ce qu'on attend d'une bonne copie." },
+    { cible: ".choix-entrainer", titre: "M'entraîner", texte: () => "De vrais sujets du bac à traiter pas à pas. Ton travail reste sur ton téléphone." },
+    { cible: ".choix-outils", titre: "Boîte à outils", texte: () => "Dictionnaire, formules, arguments et perfectionnement de la langue." },
+    FORMATION, DEVOIRS
+  ],
+  commentaire: [
+    { cible: ".choix-methode", titre: "Les cours", texte: () => "Toute la méthode du commentaire composé, leçon par leçon, avec des quiz." },
+    { cible: ".choix-figures", titre: "Figures de style", texte: () => "Les figures à repérer dans un texte, avec des exercices." },
+    { cible: ".choix-genres", titre: "Genres et tonalités", texte: () => "Roman, théâtre, poésie, et les tonalités qui donnent le ton d'un texte." },
+    { cible: ".choix-corriges", titre: "Exercices corrigés", texte: () => "Des commentaires modèles, du texte jusqu'à la copie." },
+    { cible: ".choix-entrainer", titre: "M'entraîner", texte: () => "Des textes à commenter toi-même." },
+    { cible: ".choix-outils", titre: "Outils", texte: () => "Des formules pour ta copie et les cours de perfectionnement de la langue." },
+    FORMATION, DEVOIRS
+  ],
+  resume: [
+    { cible: ".choix-methode", titre: "Les cours", texte: () => "Toute la méthode du résumé, leçon par leçon, avec des quiz." },
+    { cible: ".choix-bac", titre: "Sujets du bac", texte: () => "De vrais sujets de résumé tombés au bac, avec leur corrigé." },
+    { cible: ".choix-corriges", titre: "Textes corrigés", texte: () => "Des textes expliqués pas à pas, jusqu'au résumé final." },
+    { cible: ".choix-entrainer", titre: "M'entraîner", texte: () => "Des textes à résumer, des plus courts aux plus longs." },
+    { cible: ".choix-outils", titre: "Outils", texte: () => "Le calculateur de mots, un aide-mémoire et le perfectionnement de la langue." },
+    FORMATION, DEVOIRS
+  ]
+};
+
+/** Première visite d'une autre méthode : une bulle d'accueil sur le bouton de méthode, puis ce qu'elle offre. */
+const AVEC_ARTICLE: Record<string, string> = { dissertation: "la Dissertation littéraire", commentaire: "le Commentaire composé", resume: "le Résumé de texte" };
+const bienvenue = (nom: string): Etape => ({ cible: ".topbar .methode-bouton", titre: `Bienvenue dans ${nom}`, texte: () => "Voici ce que tu trouves ici. Tu peux revenir à ton autre méthode en touchant ce bouton." });
 
 interface Place { trou: { top: number; left: number; width: number; height: number }; bulle: { top?: number; bottom?: number; left: number; width: number }; fleche: number; dessous: boolean }
 
@@ -54,6 +90,8 @@ export function GuideAccueil() {
   const [etapes, setEtapes] = useState<Etape[] | null>(null);
   const [i, setI] = useState(0);
   const [place, setPlace] = useState<Place | null>(null);
+  const [active] = useMethode();
+  const [pour, setPour] = useState<string>("general");
 
   useEffect(() => {
     const fn = () => setDemande(n => n + 1);
@@ -64,19 +102,22 @@ export function GuideAccueil() {
 
   // Attend un accueil libre (fin de l'animation de méthode, pas de fenêtre ouverte), puis commence.
   useEffect(() => {
-    if (section !== "accueil" || etapes || !guideAVoir()) return;
+    const general = guideAVoir();
+    if (section !== "accueil" || etapes || !(general || guideMethodeAVoir(active.id))) return;
+    const liste = general ? [...COMMUNES, ...(PAR_METHODE[active.id] ?? [])] : [bienvenue(AVEC_ARTICLE[active.id] ?? active.nom), ...(PAR_METHODE[active.id] ?? [])];
     let essais = 0;
     const t = setInterval(() => {
       if (++essais > 60) return clearInterval(t);
       if (occupe() || document.visibilityState !== "visible") return;
-      const presentes = ETAPES.filter(e => trouver(e.cible));
+      const presentes = liste.filter(e => trouver(e.cible));
       if (!presentes.length) return;
       clearInterval(t);
       setI(0);
+      setPour(general ? "general" : active.id);
       setEtapes(presentes);
     }, 600);
     return () => clearInterval(t);
-  }, [section, demande, !!etapes]);
+  }, [section, demande, !!etapes, active.id]);
 
   // Place le trou et la bulle sur l'élément de l'étape (après l'avoir fait venir à l'écran).
   useEffect(() => {
@@ -93,7 +134,11 @@ export function GuideAccueil() {
     return () => { clearTimeout(t); removeEventListener("resize", re); };
   }, [etapes, i]);
 
-  const finir = () => { guideVu(); repereVu(); setEtapes(null); setPlace(null); };
+  const finir = () => {
+    if (pour === "general") { guideVu(); repereVu(); }
+    guideMethodeVu(active.id);
+    setEtapes(null); setPlace(null);
+  };
   function suivant() { if (!etapes || i >= etapes.length - 1) finir(); else setI(i + 1); }
 
   if (!etapes) return null;

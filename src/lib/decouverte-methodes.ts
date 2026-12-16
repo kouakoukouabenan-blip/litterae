@@ -82,3 +82,24 @@ export function demanderGuide() { write(GUIDE, "a-voir"); window.dispatchEvent(n
 export function guideVu() { write(GUIDE, "vu"); }
 /** Élèves déjà inscrits : le guide vient une fois, quand ils donnent leur classe sur l'accueil. */
 export function guideSiJamaisVu() { if (!read<string>(GUIDE, "")) demanderGuide(); }
+
+/**
+ * Guide de chaque méthode (Atikan, 2026-12-16) : la première fois qu'on passe dans une autre méthode,
+ * le guide montre ce qu'elle offre. GUIDES_VUS : méthodes déjà expliquées ; GUIDES_A_VOIR : en attente.
+ */
+const GUIDES_VUS = "guides-methodes-vus";
+const GUIDES_A_VOIR = "guides-methodes-a-voir";
+export const guideMethodeAVoir = (id: string) => read<string[]>(GUIDES_A_VOIR, []).includes(id);
+export function guideMethodeVu(id: string) {
+  const vus = read<string[]>(GUIDES_VUS, []);
+  if (!vus.includes(id)) write(GUIDES_VUS, [...vus, id]);
+  write(GUIDES_A_VOIR, read<string[]>(GUIDES_A_VOIR, []).filter(x => x !== id));
+}
+window.addEventListener("methode-change", () => {
+  const m = read<string>("methode", "dissertation");
+  // Tout premier choix : le guide général explique déjà cette méthode.
+  if (choixAFaire() || read<string[]>(GUIDES_VUS, []).includes(m)) return;
+  const attente = read<string[]>(GUIDES_A_VOIR, []);
+  if (!attente.includes(m)) write(GUIDES_A_VOIR, [...attente, m]);
+  window.dispatchEvent(new Event("guide-accueil"));
+});
