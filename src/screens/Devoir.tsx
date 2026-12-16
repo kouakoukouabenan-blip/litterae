@@ -19,6 +19,7 @@ import { toast } from "../components/Toast";
 import { SujetsOnglets } from "../components/SujetsOnglets";
 import { lectureValidee, signalerLecture } from "../lib/signaler";
 import { GuideDevoir, guideDevoirAVoir } from "../components/GuideDevoir";
+import { LogoLecture } from "../components/Marque";
 
 /** J'ai un devoir : l'élève colle son sujet, l'appli propose un plan, des œuvres, des mots et des sujets corrigés proches. */
 export function DevoirScreen() {
@@ -328,7 +329,7 @@ export function DevoirScreen() {
           return [
             <div key={`e${i}`} class="bulle bulle-eleve"><p>{t.texte || "Je ne sais pas"}</p></div>,
             <div key={`a${i}`} class={`bulle bulle-appli${enCours ? " bulle-ecrit" : ""}`}>
-              {enCours ? <span class="devoir-lecture-points" aria-label="L'appli écrit"><i /><i /><i /></span> : reponseA(t)}
+              {enCours ? <LogoLecture label="L'appli écrit" /> : reponseA(t)}
             </div>
           ];
         })}
@@ -378,7 +379,7 @@ export function DevoirScreen() {
         <div class="devoir-resultat devoir-fil" aria-live="polite">
           <div class="bulle bulle-eleve"><p>{sujetCourt(texte)}</p></div>
           <div class="bulle bulle-appli bulle-ecrit">
-            <span class="devoir-lecture-points" aria-hidden="true"><i /><i /><i /></span>
+            <LogoLecture />
             <p>{["Je lis ton sujet…", "Je cherche ce que l'auteur veut dire…", "Je choisis des œuvres pour toi…"][etapeLecture]}</p>
           </div>
         </div>

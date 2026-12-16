@@ -45,3 +45,17 @@ export function IconeMethode({ id, class: c = "" }: { id: string; class?: string
     </svg>
   );
 }
+
+/**
+ * « L'appli lit ton sujet » : le symbole du logo en petite animation (les deux L se rapprochent, le carré bat),
+ * à la place des trois points qui faisaient penser à une messagerie d'IA.
+ */
+export function LogoLecture({ label }: { label?: string }) {
+  return (
+    <svg class="logo-lecture" viewBox="0 0 256 256" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} focusable="false">
+      <path class="logo-lecture-l1" d="M40,40 H72 V184 H160 V216 H40 Z" fill="currentColor" />
+      <path class="logo-lecture-l2" d="M216,216 H184 V72 H96 V40 H216 Z" fill="currentColor" />
+      <path class="carre-synthese logo-lecture-carre" d={CARRE} fill="#D9653B" />
+    </svg>
+  );
+}
