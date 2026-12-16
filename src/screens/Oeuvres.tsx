@@ -23,7 +23,7 @@ import { OeuvresOnglets } from "../components/SujetsOnglets";
 import { useSaisieDifferee } from "../lib/saisie";
 import { analyserSujet, genreDu } from "../lib/devoir";
 import { renvoi } from "../lib/libre";
-import { write } from "../lib/storage";
+import { ouvrirDevoir } from "../lib/devoirs";
 import { noterInterets, themesTapes } from "../lib/interets";
 
 const THEMES = [...new Set(OEUVRES.flatMap(w => w.themes))];
@@ -164,7 +164,7 @@ export function OeuvresScreen({ params }: { params: URLSearchParams }) {
                 {analyse.themes.map(t => <span key={t} class="tag">{t}</span>)}
               </p>
               {analyse.genres.length > 0 && <p class="small muted">Ton sujet parle {genreDu(analyse.genres)} : seules les œuvres de {analyse.genres.length > 1 ? "ces genres" : "ce genre"} sont proposées.</p>}
-              <a class="link-strong" href="#/devoir" onClick={() => write("devoir-texte", q)}>Voir un plan et les mots du sujet</a>
+              <a class="link-strong" href="#/devoir" onClick={() => ouvrirDevoir(q)}>Voir un plan et les mots du sujet</a>
             </div>
           )}
 

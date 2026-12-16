@@ -413,7 +413,7 @@ export function decouvertes(): Suggestion[] {
   const h = historique();
   const vide = { titre: "", texte: "" };
   const out: Suggestion[] = [];
-  if (!read<string>("devoir-texte", "").trim())
+  if (!read<string>("devoir-texte", "").trim() && !read<unknown>("devoir-dernier", null))
     out.push({ cle: "decouvrir-devoir", icone: "content_paste", lien: "#/devoir", titre: "Tu as un devoir ?", detail: "Un plan, des œuvres et des mots pour démarrer", notif: vide });
   const corrige = SUJETS.slice(0, FREE_SUBJECTS).map(x => x.num).find(n => !h.some(v => v.t === "sujet" && v.id === n));
   if (corrige && !h.some(v => v.t === "sujet"))

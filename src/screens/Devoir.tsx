@@ -12,7 +12,7 @@ import { ajouterSujetPerso, CONSIGNE } from "../lib/entrainement";
 import { brouillonVide, lireBrouillon } from "../lib/atelier";
 import { marquer } from "../lib/progres";
 import { noter } from "../lib/stats";
-import { devoirDe, estGarde, garderDevoir, majDevoir, retirerDevoir, useDevoirs, type DevoirGarde } from "../lib/devoirs";
+import { devoirAuDemarrage, devoirDe, estGarde, garderDevoir, majDevoir, ouvrirDevoir, retirerDevoir, useDevoirs, type DernierDevoir, type DevoirGarde } from "../lib/devoirs";
 import { jourLocal } from "../lib/progres";
 import { EmptyState } from "../components/EmptyState";
 import { toast } from "../components/Toast";
@@ -23,6 +23,9 @@ import { LogoLecture } from "../components/Marque";
 
 /** J'ai un devoir : l'élève colle son sujet, l'appli propose un plan, des œuvres, des mots et des sujets corrigés proches. */
 export function DevoirScreen() {
+  // Avant de lire le sujet gardé : après une fermeture de l'appli, on repart d'une page vide.
+  useState(devoirAuDemarrage);
+  const [dernier] = useStored<DernierDevoir | null>("devoir-dernier", null);
   const [texte, setTexte] = useStored<string>("devoir-texte", "");
   const [auteur, setAuteur] = useStored<string>("devoir-auteur", "");
   const [lu, setLu] = useState(() => texte.trim().length >= 20);
@@ -373,6 +376,11 @@ export function DevoirScreen() {
           <input class="input input-texte" value={auteur} placeholder="Ex. : Mongo Beti" onInput={e => setAuteur((e.target as HTMLInputElement).value)} />
         </label>
         <button type="submit" class="btn btn-primary btn-block" disabled={texte.trim().length < 20}>Analyser mon sujet</button>
+        {!texte.trim() && dernier?.texte.trim() && (
+          <button type="button" class="link-btn devoir-reprendre" onClick={() => { setTexte(dernier.texte); setAuteur(dernier.auteur); setFil([]); setLu(true); }}>
+            <Icon name="history_edu" size={18} /><span>Reprendre mon dernier devoir : <em>{dernier.texte.length > 46 ? dernier.texte.slice(0, 44).trimEnd() + "…" : dernier.texte}</em></span>
+          </button>
+        )}
       </form>
 
       {analyse && lecture2 && (
@@ -673,8 +681,7 @@ function Arguments({ liste, exemples, explications }: { liste: string[]; exemple
 export function MesDevoirsScreen() {
   const [devoirs] = useDevoirs();
   function ouvrir(d: DevoirGarde) {
-    write("devoir-texte", d.texte);
-    write("devoir-auteur", d.auteur);
+    ouvrirDevoir(d.texte, d.auteur);
     location.hash = "#/devoir";
   }
   function retirer(d: DevoirGarde) {
