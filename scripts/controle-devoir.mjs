@@ -55,6 +55,11 @@ try {
     // Un message collé par erreur n'est pas un sujet (Atikan, 2026-11-02).
     ["Pour installer l'application, tu peux juste aller voir sur mon profil ou bien m'écrire en PV", a => a.nature === "pasSujet"],
     ["Salut, envoie-moi le lien WhatsApp du groupe stp", a => a.nature === "pasSujet"],
+    // L'élève écrit à l'appli comme à une IA : on lui demande de recopier seulement le sujet (Atikan, 2026-12-16).
+    ["Bonjour, aide-moi à faire le plan de ce sujet : « La littérature doit être une arme au service du peuple. » Expliquez et discutez.", a => a.nature === "demande"],
+    ["Peux-tu me donner une introduction pour le sujet « Le roman est un miroir qu'on promène le long d'un chemin » ?", a => a.nature === "demande"],
+    ["aide moi a faire mon devoir de francais sur la litterature engagee", a => a.nature === "demande"],
+    ["« Dis-moi ce que tu lis, je te dirai qui tu es. » Expliquez et discutez.", a => a.nature === "dissertation"],
     // Un texte tapé au hasard n'est jamais guidé, même si l'élève insiste (Atikan, 2026-11-08).
     ["Hajd jdka klql jdlls jdlls. Osold kzofjb kzlldj.", a => a.nature === "incomprehensible"],
     ["kfkf lele dldl fofo kdkd la le de qsdf", a => a.nature === "incomprehensible"],

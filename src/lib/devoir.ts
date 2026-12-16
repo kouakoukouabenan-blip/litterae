@@ -191,7 +191,7 @@ export interface Analyse {
   objet: Objet;
   objetSur: boolean;
   /** Ce que demande vraiment l'énoncé : une dissertation littéraire, ou autre chose. */
-  nature: "dissertation" | "commentaire" | "resume" | "generale" | "pasSujet" | "incomprehensible";
+  nature: "dissertation" | "commentaire" | "resume" | "generale" | "pasSujet" | "incomprehensible" | "demande";
   oeuvres: Oeuvre[];
   proches: (Sujet | SujetApercu)[];
   /**
@@ -633,10 +633,45 @@ function incomprehensibleSeul(texte: string, citation = false) {
   return connus < 2 || connus / mots.length < 0.35;
 }
 
+/**
+ * L'élève écrit une demande à l'appli au lieu de recopier son sujet : « Bonjour, aide-moi à faire le plan de ce sujet »,
+ * « Peux-tu me donner une introduction ? », « fais-moi la dissertation stp ». Ce qui est entre guillemets (la citation) n'est pas lu.
+ */
+const DEMANDE = new RegExp("\\b(" + [
+  "aide[sz]? moi", "aidez nous", "aid[eé] moi",
+  "(fai[st]|faites|donne[sz]?|propose[sz]?|trouve[sz]?|redige[sz]?|ecri[st]|ecrivez|explique[sz]?|corrige[sz]?|envoie[sz]?|montre[sz]?|traite[sz]?) (moi|nous)",
+  "(peux|pourrais) tu (m|me|nous)", "(pouvez|pourriez) vous (m|me|nous)", "tu peux m", "vous pouvez m", "est ce que tu", "est ce que vous pouvez", "est ce qu on peut m",
+  "s il te plait", "s il vous plait", "stp", "svp", "merci d avance", "je t en prie", "je vous en prie",
+  "j ai besoin (d aide|de ton aide|de votre aide|d un plan|du plan|d une introduction)", "je veux (le|un) plan", "je voudrais (le|un|une|des)",
+  "(fais|redige|traite) (le|un|une|la|l|mon|ma|ce|cette) (plan|introduction|intro|conclusion|dissertation|devoir|sujet|redaction)",
+  "c est quelle fonction", "quelle est la fonction (de|du) ce sujet", "quel plan (pour|faut il)", "comment (faire|traiter|reussir) (ce|mon|cette|ma) (sujet|devoir|dissertation)",
+  "mon devoir", "ma dissertation", "pour demain"
+].join("|") + ")\\b");
+/** Mots d'un devoir : une demande qui en parle n'est pas un message collé par erreur. */
+const MOTS_DEVOIR = /\b(devoir|plan|sujet|dissertation|introduction|intro|conclusion|argument|arguments|fonction|exemple|exemples|oeuvre|oeuvres|problematique|redaction|redige[rz]?)\b/;
+export function demandeALAppli(texte: string): boolean {
+  // La citation entre guillemets est l'affaire de l'auteur (« Dis-moi ce que tu lis… ») : seul le reste est lu.
+  const hors = texte.replace(/[«"“„][^«»"“”„]*[»"”“]/g, " ").replace(/<<[^>]*>>/g, " ");
+  const t = normalize(hors).replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ");
+  return DEMANDE.test(t);
+}
+
+/** Le sujet seul, sans la demande autour : « la citation » suivie de la consigne. Null si l'appli ne trouve pas de citation entre guillemets. */
+export function sujetSansDemande(texte: string): string | null {
+  if (!/[«"“„]|<</.test(texte)) return null;
+  const { citation, consigne } = decouperSujet(texte);
+  if (!citation || citation.split(/\s+/).length < 4 || normalize(citation) === normalize(nettoyer(texte))) return null;
+  const c = consigne && !demandeALAppli(consigne) ? ` ${consigne.trim().replace(/^./, m => m.toUpperCase())}` : "";
+  return `« ${citation.trim()} »${c}`;
+}
+
 /** Ce que demande vraiment l'énoncé : un commentaire, un résumé, un sujet de société, ou bien une dissertation littéraire. */
-function natureDuSujet(texte: string, citation: string, auteurCite: boolean): Analyse["nature"] {
+function natureDuSujet(texte: string, citation: string, auteurCite: boolean, tape = texte): Analyse["nature"] {
   if (incomprehensible(texte)) return "incomprehensible";
   const t = normalize(texte).replace(/[^a-z ]+/g, " ");
+  // L'élève écrit à l'appli comme à une IA (« aide-moi », « fais-moi le plan ») : on lui demande de recopier seulement le sujet.
+  // Un message collé par erreur (lien, profil, groupe…) reste « pas un sujet ».
+  if ((demandeALAppli(tape) || demandeALAppli(texte)) && !(pasUnSujet(texte) && !MOTS_DEVOIR.test(t))) return "demande";
   if (/\bcommentaire (compose|de texte|litteraire)|\b(vous ferez|faites|faire|redigez) (un|le) commentaire|\bcommentez (ce|le|cet) (texte|poeme|passage|extrait)/.test(t)) return "commentaire";
   if (pasUnSujet(texte)) return "pasSujet";
   if (/\bresum(ez|er|e) (ce|le|du) texte|\bresume de texte|\bcontraction de texte|\bvous resumerez|\bfaites le resume/.test(t)) return "resume";
@@ -1757,6 +1792,6 @@ export function analyserSujet(texteTape: string, combien = 6, imposee?: Fonction
     partie2: /\btrop (?:tourne|tournee|tournes|tournees) vers le passe/.test(normalize(citation)) ? "Sociale" : fPlan ? (rejet && rejet !== fPlan ? rejet : p2 && p2 !== fPlan ? p2 : OPPOSE[fPlan]) : null, precision: precisionDe(fonctions[0], c0), planLibre: planLibreDu(brute, discussion),
     comprendre: f && !horsCadre && !corrige?.ouvert ? comprendreDu(c0, rejet && f === rejet ? (fonctions[1] && fonctions[1] !== rejet ? fonctions[1] : OPPOSE[rejet]) : f,
       rejet && rejet !== f ? rejet : p2 && p2 !== f ? p2 : OPPOSE[f], objet, themes, rejet, devalorise, discussion, precisionDe(f, c0), plan.problematique, brute) : null,
-    nature: natureDuSujet(texte, citation, !!auteur || !!auteurConnu(texteTape) || CITE_ENTRE_PARENTHESES.test(texteTape))
+    nature: natureDuSujet(texte, citation, !!auteur || !!auteurConnu(texteTape) || CITE_ENTRE_PARENTHESES.test(texteTape), texteTape)
   };
 }

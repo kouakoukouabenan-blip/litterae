@@ -6,7 +6,7 @@ import { useStored, write } from "../lib/storage";
 import { normalize, sansEtoiles } from "../lib/text";
 import { Texte } from "../components/Texte";
 import { FONCTIONS, type Fonction } from "../data/types";
-import { analyserSujet, decouperSujet, genreDu, lectureDuSujet, OBJETS, pisteDe, type Exemple, type Objet } from "../lib/devoir";
+import { analyserSujet, decouperSujet, genreDu, sujetSansDemande, lectureDuSujet, OBJETS, pisteDe, type Exemple, type Objet } from "../lib/devoir";
 import { fnClass } from "../lib/fonctions";
 import { ajouterSujetPerso, CONSIGNE } from "../lib/entrainement";
 import { brouillonVide, lireBrouillon } from "../lib/atelier";
@@ -18,12 +18,15 @@ import { EmptyState } from "../components/EmptyState";
 import { toast } from "../components/Toast";
 import { SujetsOnglets } from "../components/SujetsOnglets";
 import { lectureValidee, signalerLecture } from "../lib/signaler";
+import { GuideDevoir, guideDevoirAVoir } from "../components/GuideDevoir";
 
 /** J'ai un devoir : l'élève colle son sujet, l'appli propose un plan, des œuvres, des mots et des sujets corrigés proches. */
 export function DevoirScreen() {
   const [texte, setTexte] = useStored<string>("devoir-texte", "");
   const [auteur, setAuteur] = useStored<string>("devoir-auteur", "");
   const [lu, setLu] = useState(() => texte.trim().length >= 20);
+  // Le guide « ce n'est pas une IA » : à la première ouverture après la mise à jour, puis sur « Comment ça marche ? ».
+  const [guideOuvert, setGuideOuvert] = useState(guideDevoirAVoir);
   // Fonction corrigée par l'élève, gardée sur le téléphone pour ce sujet. Quand l'appli était sûre d'elle, le sujet
   // et la correction partent aussi (sans rien sur l'élève) vers le tableau de bord, où l'éditeur valide la bonne lecture.
   const [choisies, setChoisies] = useStored<Record<string, Fonction>>("devoir-fonctions", {});
@@ -139,6 +142,15 @@ export function DevoirScreen() {
     setTimeout(() => { const el = document.querySelector(".devoir-resultat"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); }, 60);
     marquer("devoir");
     noter({ t: "progres", ref: "devoir" });
+  }
+
+  /** L'élève a écrit une demande autour de son sujet : on garde seulement « la citation » et la consigne, puis on relit. */
+  function garderSujetSeul(sujet: string) {
+    setTexte(sujet);
+    setQuandMeme(false);
+    setConfirme(false);
+    setFil([]);
+    setLecture2(true);
   }
 
   const [devoirs] = useDevoirs();
@@ -342,9 +354,14 @@ export function DevoirScreen() {
   return (
     <Page title="J'ai un devoir">
       <SujetsOnglets actif="devoir" />
-      <PageHeader title="J'ai un devoir" compact>Colle ton sujet : on t'aide à le comprendre et à bâtir ton plan. La rédaction, c'est toi.</PageHeader>
+      <PageHeader title="J'ai un devoir" compact>On t'aide à comprendre ton sujet et à bâtir ton plan. La rédaction, c'est toi.</PageHeader>
+      <GuideDevoir ouvert={guideOuvert} fermer={() => setGuideOuvert(false)} />
 
       <form class="devoir-form" onSubmit={analyser}>
+        <p class="devoir-bandeau"><Icon name="info" size={18} />
+          <span><strong>Ce n'est pas une IA.</strong> Colle seulement ton sujet. Les pistes peuvent contenir des erreurs : vérifie-les.{" "}
+            <button type="button" class="link-btn" onClick={() => setGuideOuvert(true)}>Comment ça marche ?</button></span>
+        </p>
         <label class="devoir-champ">
           <span class="field-label">Ton sujet</span>
           <textarea class="textarea" rows={4} value={texte} placeholder="« La littérature doit être une arme au service du peuple. » Expliquez et discutez."
@@ -369,8 +386,9 @@ export function DevoirScreen() {
 
       {analyse && !lecture2 && (
         <div class="devoir-resultat" aria-live="polite">
-          {!parcours && analyse.nature !== "incomprehensible" && <p class="devoir-avertissement"><Icon name="info" size={18} />Ce sont des propositions faites par l'appli : elles peuvent contenir des erreurs. Vérifie-les avec ton cours et ton professeur.</p>}
-          {autreExercice && (
+          {!parcours && analyse.nature !== "incomprehensible" && !(autreExercice && analyse.nature === "demande") && <p class="devoir-avertissement"><Icon name="info" size={18} />Ce sont des propositions faites par l'appli : elles peuvent contenir des erreurs. Vérifie-les avec ton cours et ton professeur.</p>}
+          {autreExercice && analyse.nature === "demande" && <DemandeAuLieuDuSujet texte={texte} garder={garderSujetSeul} recopier={autreDevoir} quandMeme={() => setQuandMeme(true)} />}
+          {autreExercice && analyse.nature !== "demande" && (
             <div class="devoir-note devoir-question">
               <p>{AUTRE_EXERCICE[analyse.nature].constat}</p>
               {confirme ? <p>{AUTRE_EXERCICE[analyse.nature].apresOui}</p> : <>
@@ -492,7 +510,7 @@ export function DevoirScreen() {
             <p class="small devoir-base"><strong>À toi de rédiger.</strong> Ces pistes t'aident à démarrer : explique chaque argument avec tes mots et vérifie tes exemples dans ton cours.</p>
           </section>}
 
-          {analyse.oeuvres.length > 0 && !guide && !parcours && !(autreExercice && (analyse.nature === "pasSujet" || analyse.nature === "incomprehensible")) && (
+          {analyse.oeuvres.length > 0 && !guide && !parcours && !(autreExercice && SANS_SUITE.has(analyse.nature)) && (
             <section>
               <h2 class="section-title">{libre && !choisie ? "Des œuvres qui peuvent t'aider" : "Des œuvres pour l'illustrer"}</h2>
               <ul class="devoir-liste">
@@ -503,7 +521,7 @@ export function DevoirScreen() {
             </section>
           )}
 
-          {analyse.mots.length > 0 && !guide && !parcours && !(autreExercice && (analyse.nature === "pasSujet" || analyse.nature === "incomprehensible")) && (
+          {analyse.mots.length > 0 && !guide && !parcours && !(autreExercice && SANS_SUITE.has(analyse.nature)) && (
             <section>
               <h2 class="section-title">Des mots à bien comprendre</h2>
               <p class="tags">{analyse.mots.map(m => <a key={m.mot} class="tag tag-link" href={`#/outils?mot=${encodeURIComponent(m.mot)}`}>{m.mot}</a>)}</p>
@@ -512,8 +530,8 @@ export function DevoirScreen() {
 
 
           {!autreExercice && !guide && (!parcours || fil.length > 0) && <button type="button" class="btn btn-primary btn-block" onClick={rediger}><Icon name="edit" size={20} />Rédiger ce sujet dans l'atelier</button>}
-          {parcours && fil.length > 0 && <p class="small muted devoir-prudence">Ce sont des propositions de l'appli : vérifie-les avec ton cours et ton professeur.</p>}
-          {(!parcours || fil.length > 0) && !(autreExercice && (analyse.nature === "pasSujet" || analyse.nature === "incomprehensible")) && analyse.proches.length > 0 && <details class="devoir-options">
+          {!autreExercice && <p class="small muted devoir-prudence">Pistes à vérifier, pas une correction.</p>}
+          {(!parcours || fil.length > 0) && !(autreExercice && SANS_SUITE.has(analyse.nature)) && analyse.proches.length > 0 && <details class="devoir-options">
             <summary>Des sujets corrigés proches</summary>
             <ul class="devoir-liste">
               {analyse.proches.map(s => (
@@ -535,6 +553,38 @@ export function DevoirScreen() {
         </div>
       )}
     </Page>
+  );
+}
+
+/** Ce qui n'est pas un sujet : ni œuvres, ni mots, ni sujets proches. */
+const SANS_SUITE = new Set(["pasSujet", "incomprehensible", "demande"]);
+
+/**
+ * L'élève a écrit à l'appli comme à une IA (« aide-moi à faire le plan de ce sujet… ») : on lui rappelle que ce n'est pas une IA,
+ * et on lui propose de garder seulement son sujet quand l'appli le retrouve entre guillemets. Toujours une question avec ses boutons.
+ */
+function DemandeAuLieuDuSujet({ texte, garder, recopier, quandMeme }: { texte: string; garder: (s: string) => void; recopier: () => void; quandMeme: () => void }) {
+  const sujet = sujetSansDemande(texte);
+  return (
+    <div class="devoir-note devoir-question devoir-demande">
+      <p><strong>« J'ai un devoir » n'est pas une IA.</strong> Il ne répond pas aux questions et ne fait pas le devoir à ta place : il lit seulement ton sujet.</p>
+      {sujet ? <>
+        <p>Voici ton sujet, sans le reste :</p>
+        <p class="devoir-sujet-seul">{sujet}</p>
+        <p><strong>Est-ce bien ton sujet ?</strong></p>
+        <div class="devoir-boutons">
+          <button type="button" class="btn btn-secondary" onClick={() => garder(sujet)}>Oui, lire seulement ce sujet</button>
+          <button type="button" class="btn btn-secondary" onClick={recopier}>Non, je le recopie moi-même</button>
+        </div>
+      </> : <>
+        <p>Recopie seulement ton sujet, tel qu'il est écrit sur ta feuille : la citation, puis la consigne (par exemple « Expliquez et discutez »).</p>
+        <p><strong>Veux-tu recopier ton sujet ?</strong></p>
+        <div class="devoir-boutons">
+          <button type="button" class="btn btn-secondary" onClick={recopier}>Oui, je recopie mon sujet</button>
+          <button type="button" class="btn btn-secondary" onClick={quandMeme}>Non, c'est déjà mon sujet</button>
+        </div>
+      </>}
+    </div>
   );
 }
 

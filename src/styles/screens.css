@@ -1312,3 +1312,30 @@ html[data-univers="composa"] .bandeau-essai { display: none; }
 /* Ville d'un sujet des partiels : petite, mais repérable. */
 .ville-partiel { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; width: fit-content; margin: 0 0 var(--s2); padding: 2px 8px 2px 6px; border-radius: 6px; background: var(--ochre-pale); color: var(--ochre-text); font-size: var(--text-xs); font-weight: 700; letter-spacing: .01em; line-height: 1.4; }
 .ville-partiel .icon { flex: none; fill: currentColor; }
+
+/* J'ai un devoir : « ce n'est pas une IA » (bandeau au-dessus de la case, guide en trois écrans, demande au lieu du sujet) */
+.devoir-bandeau { display: flex; gap: var(--s2); align-items: flex-start; margin: 0; padding: var(--s2) var(--s3); border-radius: 12px; background: var(--ochre-pale); color: var(--ochre-text); font-size: var(--text-sm); line-height: 1.45; }
+.devoir-bandeau .icon { flex: none; margin-top: 2px; fill: currentColor; }
+.devoir-bandeau .link-btn { font-size: inherit; line-height: inherit; min-height: 0; vertical-align: baseline; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+.devoir-sujet-seul { padding: var(--s2) var(--s3); border-radius: 10px; background: var(--surface); font-family: var(--font-title); border-left: 3px solid var(--green); }
+.guide-devoir .sheet-body { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding-top: var(--s5); text-align: center; }
+.guide-devoir .sheet-body > p { margin: 0; }
+.guide-devoir-icone { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--ochre-pale); color: var(--orange); }
+.guide-devoir-etape { color: var(--muted); font-size: var(--text-xs); letter-spacing: .02em; }
+.guide-devoir .section-title { margin: 0; }
+.guide-devoir-exemples { display: grid; gap: var(--s2); align-self: stretch; text-align: left; margin-top: var(--s1); }
+.guide-devoir-exemple { padding: var(--s2) var(--s3); border-radius: 12px; border: 1px solid var(--line); }
+.guide-devoir-exemple p { margin: 4px 0 0; font-size: var(--text-sm); }
+.guide-devoir-bon { background: var(--green-tint); border-color: transparent; }
+.guide-devoir-bon p { font-family: var(--font-title); }
+.guide-devoir-mauvais p { color: var(--muted); text-decoration: line-through; text-decoration-color: rgb(0 0 0 / .25); }
+.guide-devoir-verdict { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-xs); font-weight: 700; }
+.guide-devoir-bon .guide-devoir-verdict { color: var(--green); }
+.guide-devoir-mauvais .guide-devoir-verdict { color: var(--orange-text, var(--orange)); }
+.guide-devoir-points { display: flex; gap: 6px; margin-top: var(--s2); }
+.guide-devoir-points i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.guide-devoir-points i.actif { background: var(--green); width: 18px; border-radius: 4px; }
+.guide-devoir .sheet-foot { grid-template-columns: 1fr 1fr; }
+.devoir-note.devoir-demande { text-align: left; font: 400 var(--text-sm)/1.5 var(--font-text); padding: var(--s3); border-radius: 12px; }
+.devoir-demande strong { font-weight: 700; }
+.devoir-demande .devoir-sujet-seul { font: italic 500 1rem/1.45 var(--font-title); color: var(--ink); }
