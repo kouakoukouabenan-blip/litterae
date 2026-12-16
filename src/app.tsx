@@ -3,6 +3,7 @@ import { marquerLue, ouvrirMessages } from "./lib/annonces";
 import { useEffect, useRef } from "preact/hooks";
 import { useRoute } from "./lib/router";
 import { marquerDecouverte } from "./lib/install";
+import { demarrerChemins, noterPartie, partie } from "./lib/chemins";
 import { BottomNav } from "./components/Nav";
 import { ToastHost } from "./components/Toast";
 import { OfflineNotice } from "./components/OfflineNotice";
@@ -79,6 +80,7 @@ export function App() {
     prevenirAchatHorsLigne();
     preparerAvantPaiement();
     demarrerStats();
+    demarrerChemins();
     ecouterNotifications();
     // Réponses de l'auteur aux questions (accès complet) et nouveautés : au démarrage et au retour dans l'appli.
     actualiserQuestions();
@@ -107,6 +109,9 @@ export function App() {
   const { path, params } = useRoute();
   const [section = "accueil", id] = path;
   useEffect(() => { noter({ t: "ecran", ref: section }); }, [section]);
+  // Partie utilisée (une fois par jour) : sert à comparer ce que font les élèves qui achètent et les autres.
+  const sousPartie = section === "cc" || section === "rs" ? path[1] : "";
+  useEffect(() => { noterPartie(partie([section, sousPartie ?? ""])); }, [section, sousPartie]);
   // Première leçon, fiche ou sujet ouvert : l'élève a découvert l'app, on peut lui proposer d'installer.
   useEffect(() => { if (id && ["cours", "sujets", "oeuvres", "entrainement"].includes(section)) marquerDecouverte(); }, [section, id]);
   useScrollMemory(path.join("/"));

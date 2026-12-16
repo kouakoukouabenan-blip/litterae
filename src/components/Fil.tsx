@@ -7,6 +7,7 @@ import { copyText } from "./Toast";
 import { TOUS_LES_PAYS, carteDemandee, decouvrirPays, dePays, paysDecouverts, dejaGlisse, ecarterCarte, filDuJour, nouveauteOuverte, noterReponse, reponsesDuJour, type CarteFil } from "../lib/fil";
 import { suggestionOuverte, suggestionsVues } from "../lib/interets";
 import { noter } from "../lib/stats";
+import { noterPartie } from "../lib/chemins";
 import { parseHash } from "../lib/router";
 import { proposerNotifs } from "./DemandeNotifs";
 import { marquer } from "../lib/progres";
@@ -32,6 +33,7 @@ function ouverte(c: CarteFil) {
   suggestionOuverte(c.cle);
   if (c.t === "nouveau") nouveauteOuverte(c.cle);
   noter({ t: "suggestion", ref: `clic:${c.type}` });
+  noterPartie("pour-toi");
 }
 
 /** Retire la carte du fil (glissée, ou « Suivante » après une réponse). */

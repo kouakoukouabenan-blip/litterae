@@ -3,6 +3,7 @@ import { Page } from "../components/Page";
 import { PageHeader } from "../components/PageHeader";
 import { Icon } from "../components/Icon";
 import { accesTermine, activer, licence, retirer, telephonePlein } from "../lib/licence";
+import { marquerAchat } from "../lib/chemins";
 import { retourDePaiement } from "../lib/relance";
 import { platform } from "../lib/install";
 import { PAYE, PRICE, PRIX_AVANT, dateFin, joursAvant, DUREE } from "../lib/access";
@@ -60,6 +61,8 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
       if (!recue) { setEtat("progression"); setTimeout(() => { location.hash = "#/accueil"; location.reload(); }, 3500); return; }
       aValider = recue;
     }
+    // Clé arrivée au bout de son année : la réactiver est un renouvellement, pas un premier achat.
+    const renouvellement = !!accesTermine();
     const err = await activer(aValider, ctrl?.signal);
     // Relancée par « Réessayer » : c'est le nouvel envoi qui répondra.
     if (err?.code === "annule" || envoi.current.ctrl !== ctrl) return;
@@ -73,7 +76,7 @@ export function AccesScreen({ params }: { params: URLSearchParams }) {
     } else {
       setEtat("ok");
       // Première activation sur cet appareil : un message résume tout ce qui vient de s'ouvrir.
-      if (!actuelle) write(BIENVENUE, true);
+      if (!actuelle) { write(BIENVENUE, true); marquerAchat(renouvellement); }
       // iPhone dans Safari : l'écran d'installation revient tout de suite (Safari peut effacer la clé, l'appli installée non).
       if (!actuelle && platform() === "ios") try { sessionStorage.removeItem("litterae.navigateur"); } catch { /* rien */ }
       // Recharge pour intégrer le contenu payant partout dans l'application.
