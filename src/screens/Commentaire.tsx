@@ -517,6 +517,11 @@ function OutilsCC() {
           <p>Au lieu de « montre » partout : {VERBES_CC.join(", ")}.</p>
         </section>
       </div>}
+      <a class="row access-row lien-langue" href="#/outils?vue=langue">
+        <Icon name="menu_book" size={20} />
+        <span class="row-body"><span class="row-title">Perfectionnement de la langue</span><span class="meta">Connecteurs, énonciation, versification, focalisation…</span></span>
+        <Icon name="chevron_right" />
+      </a>
     </Page>
   );
 }

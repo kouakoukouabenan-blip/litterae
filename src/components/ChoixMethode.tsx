@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { Icon } from "./Icon";
+import { ordonner, plusTard, enClasse } from "../lib/classe";
 import { MATIERES, METHODES, matiereDe, useMethode, type Methode } from "../lib/methodes";
 import { read } from "../lib/storage";
 import { ESSAI } from "../lib/site";
@@ -40,8 +41,9 @@ function TuilesMethodes({ matiere, active, statut, onChoisir }: {
 }) {
   return (
     <ul class="methode-tuiles">
-      {METHODES.filter(m => m.matiere === matiere).map(m => {
+      {ordonner(METHODES.filter(m => m.matiere === matiere)).map(m => {
         const est = m.id === active.id;
+        const tard = plusTard(m);
         return (
           <li key={m.id}>
             <button type="button" class={`methode-tuile ${est ? "is-active" : ""} ${m.prete ? "" : "is-bientot"}`}
@@ -49,7 +51,7 @@ function TuilesMethodes({ matiere, active, statut, onChoisir }: {
               <span class="methode-point seulement-ancienne" style={m.prete ? { background: m.couleur } : { borderColor: m.couleur }} aria-hidden="true" />
               <IconeMethode id={m.id} class="methode-icone seulement-nouvelle" />
               <strong>{m.court}</strong>
-              <span class="methode-tuile-etat">{m.prete ? (est ? "Ouverte" : "\u00a0") : "Bientôt"}</span>
+              <span class="methode-tuile-etat">{m.prete ? (est ? "Ouverte" : tard ?? (m.id === enClasse() ? "En classe" : "\u00a0")) : "Bientôt"}</span>
             </button>
           </li>
         );

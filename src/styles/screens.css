@@ -207,7 +207,7 @@
 .dico-astuce .dico-label { display: block; color: var(--green); margin-bottom: 2px; }
 
 /* Boîte à outils : trois onglets de même largeur, sans défilement de côté */
-.onglets { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); max-width: 30rem; }
+.onglets { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 3px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); max-width: 30rem; }
 .onglet { min-height: 38px; padding: 0 var(--s2); border: 0; border-radius: 5px; background: none; color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
 .onglet[aria-selected="true"] { background: var(--green); color: var(--on-dark); }
 .onglet:not([aria-selected="true"]):hover { color: var(--green); }
@@ -1352,3 +1352,60 @@ html[data-univers="composa"] .bandeau-essai { display: none; }
 .devoir-reprendre { display: flex; align-items: flex-start; gap: var(--s2); justify-self: start; text-align: left; font-size: var(--text-sm); padding: 0; }
 .devoir-reprendre .icon { flex: none; margin-top: 1px; }
 .devoir-reprendre em { color: var(--muted); font-weight: 400; }
+
+/* Classe de l'élève (Seconde, Première, Terminale) : premier lancement, carte de l'accueil, Mon espace */
+.premier-choix-classes { gap: var(--s3); }
+.premier-choix-classe {
+  width: 100%; padding: var(--s4); border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+  color: var(--ink-strong); font: 600 var(--text-md)/1.2 var(--font-text); text-align: left; cursor: pointer;
+  transition: border-color var(--duration), transform var(--duration);
+}
+.premier-choix-classe:hover { border-color: var(--green); }
+.premier-choix-classe:active { transform: scale(.985); }
+.premier-choix-carte.is-devinee { border-color: var(--m); box-shadow: 0 0 0 1px var(--m) inset; }
+.premier-choix-carte.is-plus-tard { opacity: .8; }
+.premier-choix-moment { font-style: normal; font-size: var(--text-xs); font-weight: 600; color: var(--m-encre); }
+
+.carte-classe {
+  margin: 0 0 var(--s4); padding: var(--s4); border: 1.5px solid var(--line); border-left: 4px solid var(--ochre);
+  border-radius: var(--radius-sm); background: var(--surface);
+}
+.carte-classe-titre { margin: 0; font-weight: 600; color: var(--ink-strong); }
+.carte-classe-sous { margin: 2px 0 0; font-size: var(--text-xs); color: var(--muted); }
+.classe-boutons { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.classe-devinee { font-weight: 400; opacity: .75; }
+.carte-classe-liens { display: flex; gap: var(--s4); margin: var(--s3) 0 0; font-size: var(--text-xs); }
+.carte-classe-liens .link-btn { color: var(--muted); }
+.feuille-classe-question { margin: var(--s4) 0 0; font-size: var(--text-sm); color: var(--muted); }
+.row.ligne-classe { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.premier-choix-classe-detail { display: block; margin-top: 3px; font-weight: 400; font-size: var(--text-xs); color: var(--muted); }
+.premier-choix-pas-lycee { align-self: center; margin-top: var(--s5); color: var(--muted); }
+.lien-langue { margin-top: var(--s5); }
+.langue-partie { margin-top: var(--s5); }
+.onglets .onglet { padding: 0 6px; white-space: nowrap; }
+/* Quatre onglets dont « Perfectionnement » : chaque onglet prend la largeur de son mot. */
+.onglets.onglets-outils { grid-auto-columns: auto; }
+@media (max-width: 420px) { .onglets.onglets-outils .onglet { padding: 0 5px; font-size: 13px; letter-spacing: -.01em; } }
+/* Guide de l'accueil : tout s'assombrit sauf l'endroit montré (Atikan, 2026-12-16). */
+.guide-accueil { position: fixed; inset: 0; z-index: 80; cursor: pointer; background: rgba(12, 22, 17, .62); animation: guide-fond .3s ease both; }
+.guide-accueil.a-trou { background: none; }
+.guide-trou { position: fixed; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(12, 22, 17, .62), 0 0 0 3px var(--ochre); pointer-events: none; transition: top .3s ease, left .3s ease, width .3s ease, height .3s ease; }
+.guide-bulle {
+  position: fixed; box-sizing: border-box; padding: var(--s3) var(--s3) var(--s2); border-radius: var(--radius-sm); cursor: default;
+  background: var(--green); color: var(--on-dark); box-shadow: 0 8px 26px rgba(0, 0, 0, .3); animation: repere-entre .35s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+.guide-bulle::before { content: ""; position: absolute; top: -6px; left: var(--fleche); width: 12px; height: 12px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
+.guide-bulle.is-dessus::before { top: auto; bottom: -6px; }
+.guide-bulle p { margin: 0; font-size: var(--text-sm); line-height: 1.45; overflow-wrap: break-word; }
+.guide-bulle strong { display: block; margin-bottom: 2px; font-family: var(--font-display, inherit); font-size: var(--text-md, 1.05rem); }
+.guide-bulle .guide-compte { margin-bottom: 4px; font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; color: var(--ochre); }
+.guide-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); margin-top: var(--s2); }
+.guide-passer { padding: 4px 2px; border: 0; background: none; color: var(--on-dark-muted, rgba(255,255,255,.75)); font: 600 var(--text-xs)/1.2 var(--font-text); cursor: pointer; }
+.guide-suivant { padding: 7px 14px; border: 0; border-radius: 999px; background: var(--ochre); color: var(--ink-strong); font: 700 var(--text-sm)/1.2 var(--font-text); cursor: pointer; }
+@keyframes guide-fond { from { opacity: 0; } to { opacity: 1; } }
+/* Repère des méthodes : fond légèrement assombri autour du bouton. */
+.repere-voile { position: fixed; z-index: 29; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(12, 22, 17, .32); pointer-events: none; animation: guide-fond .3s ease both; }
+@media (prefers-reduced-motion: reduce) { .guide-accueil, .guide-bulle, .guide-trou, .repere-voile { animation: none; transition: none; } }
+@media (max-width: 380px) { .onglets.onglets-outils .onglet { padding: 0 3px; font-size: 12px; letter-spacing: -.015em; } }
+/* Très petits écrans : les quatre onglets sur deux lignes plutôt que des mots qui se chevauchent. */
+@media (max-width: 340px) { .onglets.onglets-outils { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-columns: auto; } .onglets.onglets-outils .onglet { font-size: 13px; } }

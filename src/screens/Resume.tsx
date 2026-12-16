@@ -213,17 +213,22 @@ function BlocLeconRS({ b }: { b: BlocRS }) {
   return <Bloc b={b} />;
 }
 
-function QuizRS({ id, questions }: { id: string; questions: QuestionQuiz[] }) {
+/** Quiz d'une leçon (résumé de texte, cours de langue). `melanger` : la bonne réponse est écrite en premier dans la source, l'ordre est mélangé ici. */
+export function QuizRS({ id, questions: source, groupe = "rs", melanger = false }: { id: string; questions: QuestionQuiz[]; groupe?: string; melanger?: boolean }) {
+  const [questions] = useState(() => !melanger ? source : source.map(q => {
+    const ordre = q.choix.map((_, i) => i).sort(() => Math.random() - 0.5);
+    return { ...q, choix: ordre.map(i => q.choix[i]), bonne: ordre.indexOf(q.bonne) };
+  }));
   const [n, setN] = useState(0);
   const [choix, setChoix] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const [meilleurs, setMeilleurs] = useStored<Record<string, number>>("rs-quiz-meilleurs", {});
+  const [meilleurs, setMeilleurs] = useStored<Record<string, number>>(`${groupe}-quiz-meilleurs`, {});
   const q = questions[n];
   function repondre(i: number) {
     if (choix !== null) return;
     setChoix(i);
     if (i === q.bonne) setScore(score + 1);
-    marquer(`quiz:rs:${id}`);
+    marquer(`quiz:${groupe}:${id}`);
   }
   function suivante() {
     if (n + 1 >= questions.length && score > (meilleurs[id] ?? -1)) setMeilleurs({ ...meilleurs, [id]: score });
@@ -411,6 +416,11 @@ function OutilsRS({ vue }: { vue?: string }) {
         ]} />
       </details>
       </>}
+      <a class="row access-row lien-langue" href="#/outils?vue=langue">
+        <Icon name="menu_book" size={20} />
+        <span class="row-body"><span class="row-title">Perfectionnement de la langue</span><span class="meta">Connecteurs, énonciation, versification, focalisation…</span></span>
+        <Icon name="chevron_right" />
+      </a>
     </Page>
   );
 }

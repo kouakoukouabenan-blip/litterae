@@ -9,7 +9,9 @@ import type { EchecLecon } from "./lecons-libres";
  * demandées une à une au serveur puis gardées sur l'appareil, comme les 5 leçons de la dissertation.
  */
 export const LECONS_GRATUITES_METHODE = 3;
-export type MethodeLecons = "cc" | "rs";
+export type MethodeLecons = "cc" | "rs" | "lg";
+/** Cours de langue : 10 au choix (Atikan, 2026-12-16). */
+export const limiteLecons = (m: MethodeLecons) => m === "lg" ? 10 : LECONS_GRATUITES_METHODE;
 
 export interface LeconOuverte<B = unknown> { blocs: B[]; quiz: QuestionQuiz[] | null }
 type Ouvertes = Record<string, LeconOuverte>;
@@ -21,7 +23,7 @@ const ouvertes = (m: MethodeLecons) => read<Ouvertes>(cle(m), {});
 export async function ouvrirLeconMethode(m: MethodeLecons, id: string): Promise<LeconOuverte | EchecLecon> {
   const vues = ouvertes(m);
   if (vues[id]) return vues[id];
-  if (Object.keys(vues).length >= LECONS_GRATUITES_METHODE) return "limite";
+  if (Object.keys(vues).length >= limiteLecons(m)) return "limite";
   if (!navigator.onLine || !SERVEUR_URL) return "hors-ligne";
   try {
     const r = await fetch(`${SERVEUR_URL}/lecon?id=${m}:${encodeURIComponent(id)}`);
@@ -45,7 +47,7 @@ export function useLeconsMethode(m: MethodeLecons, complet: boolean) {
   const nbOuvertes = Object.keys(vues).length;
   // Avec une clé mais sans le contenu reçu, on fait venir le contenu complet plutôt que de compter des leçons.
   const libre = !complet && !licence();
-  const restantes = libre ? Math.max(0, LECONS_GRATUITES_METHODE - nbOuvertes) : 0;
+  const restantes = libre ? Math.max(0, limiteLecons(m) - nbOuvertes) : 0;
   return {
     libre,
     nbOuvertes,

@@ -5,6 +5,7 @@ import { prochaineActionCC } from "./suggestions-cc";
 import { prochaineActionRS } from "./suggestions-rs";
 import { read, write } from "./storage";
 import { jourLocal } from "./progres";
+import { classe, enClasse, methodesDeLaClasse } from "./classe";
 
 /**
  * « Ta prochaine action » est UNE seule carte, la même dans toutes les méthodes : chaque jour, une méthode est choisie
@@ -36,15 +37,32 @@ function methodeDuJour(pretes: Methode[]): Methode {
   if (memo?.jour === auj && gardee) return gardee;
   // Un atelier commencé quelque part : on le fait finir.
   const commencee = pretes.find(m => enCours(actionDe(m)));
-  // Sinon la méthode suivante ; le tout premier jour, celle que l'élève a choisie.
-  const suivante = gardee ? pretes[(pretes.indexOf(gardee) + 1) % pretes.length] : pretes.find(m => m.id === methodeActive());
+  // Ce que l'élève travaille en classe revient un jour sur deux ; les autres jours, la méthode suivante.
+  const ec = pretes.find(m => m.id === enClasse());
+  const autres = ec ? pretes.filter(m => m !== ec) : pretes;
+  const apres = (m: Methode | undefined) => {
+    if (!m || !autres.length) return undefined;
+    const i = pretes.indexOf(m);
+    for (let k = 1; k <= pretes.length; k++) { const x = pretes[(i + k) % pretes.length]; if (autres.includes(x)) return x; }
+    return undefined;
+  };
+  // Mémoire de la dernière « autre » méthode, pour continuer la rotation après un jour « en classe ».
+  const derniereAutre = autres.find(m => m.id === read<string>("action-methode-autre", ""));
+  let suivante: Methode | undefined;
+  if (ec && gardee !== ec) suivante = ec;
+  else if (ec) suivante = apres(derniereAutre ?? ec) ?? ec;
+  else suivante = gardee ? pretes[(pretes.indexOf(gardee) + 1) % pretes.length] : pretes.find(m => m.id === methodeActive());
+  if (suivante && suivante !== ec) write("action-methode-autre", suivante.id);
   const choisie = commencee ?? suivante ?? pretes[0];
   write("action-methode", { jour: auj, id: choisie.id });
   return choisie;
 }
 
 export function actionToutesMethodes(): { m: Methode; a: ActionMethode } {
-  const pretes = METHODES.filter(m => m.prete);
-  const m = methodeDuJour(pretes);
+  // Les méthodes de la classe de l'élève (en Seconde, pas de dissertation) ; les autres matières restent dans la rotation.
+  const c = classe();
+  const deLaClasse = methodesDeLaClasse(c);
+  const pretes = METHODES.filter(m => m.prete && (m.matiere !== "francais" || deLaClasse.includes(m)));
+  const m = methodeDuJour(pretes.length ? pretes : METHODES.filter(x => x.prete));
   return { m, a: actionDe(m) };
 }

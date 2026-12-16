@@ -15,6 +15,8 @@ export interface ContenuLibre {
   revision: number;
   /** Prix de l'accès complet réglé dans le tableau de bord. */
   prix?: Prix;
+  /** Calendrier des classes réglé dans le tableau de bord : méthode travaillée chaque mois (case 0 = janvier). */
+  classes?: { seconde: string[]; premiere: string[]; terminale: string[] } | null;
   /** Devoirs COMPOSA gratuits sans clé (réglé dans le tableau de bord). */
   devoirsGratuits?: number;
   /** Numéro WhatsApp de l'assistance réglé dans le tableau de bord ("" : e-mail seulement). Lu par site.ts. */

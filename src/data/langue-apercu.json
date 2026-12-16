@@ -1,0 +1,123 @@
+{
+ "parties": [
+  {
+   "id": "argumenter",
+   "titre": "Argumenter"
+  },
+  {
+   "id": "enonce",
+   "titre": "Comprendre un énoncé"
+  },
+  {
+   "id": "mots",
+   "titre": "Les mots"
+  },
+  {
+   "id": "poesie",
+   "titre": "La poésie"
+  },
+  {
+   "id": "recit",
+   "titre": "Le récit"
+  }
+ ],
+ "lecons": [
+  {
+   "id": "connecteurs",
+   "partie": "argumenter",
+   "titre": "Les connecteurs logiques",
+   "duree": "6 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "opinion",
+   "partie": "argumenter",
+   "titre": "Exprimer une opinion : modalisateurs et mots évaluatifs",
+   "duree": "6 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "raisonnement",
+   "partie": "argumenter",
+   "titre": "Les modes de raisonnement",
+   "duree": "7 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "enonciation",
+   "partie": "enonce",
+   "titre": "L'énonciation : qui parle, à qui, où et quand ?",
+   "duree": "7 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "fonctions-langage",
+   "partie": "enonce",
+   "titre": "Les fonctions du langage",
+   "duree": "6 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "implicite",
+   "partie": "enonce",
+   "titre": "L'implicite : présupposé et sous-entendu",
+   "duree": "5 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "sens-des-mots",
+   "partie": "mots",
+   "titre": "Le sens des mots : propre, figuré, connoté",
+   "duree": "6 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "relations-mots",
+   "partie": "mots",
+   "titre": "Synonymes, antonymes, homonymes, paronymes, champ lexical",
+   "duree": "6 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "vers-strophes",
+   "partie": "poesie",
+   "titre": "Le vers et la strophe",
+   "duree": "8 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "sonorites",
+   "partie": "poesie",
+   "titre": "Les rimes et les sonorités",
+   "duree": "7 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "rythme",
+   "partie": "poesie",
+   "titre": "Le rythme, en vers et en prose",
+   "duree": "8 min",
+   "blocs": [],
+   "quiz": 4
+  },
+  {
+   "id": "focalisation",
+   "partie": "recit",
+   "titre": "La focalisation ou le point de vue",
+   "duree": "6 min",
+   "blocs": [],
+   "quiz": 4
+  }
+ ],
+ "quiz": {}
+}

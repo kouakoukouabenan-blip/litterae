@@ -1,3 +1,4 @@
+import type { DonneesLangue } from "./langue-types";
 import type { ContenuEtape } from "./formation";
 import type { DonneesCC } from "./cc-types";
 import type { DonneesRS } from "./resume-types";
@@ -146,6 +147,8 @@ export interface ContenuPayant {
   formation?: { etapes: Record<string, ContenuEtape> };
   /** Résumé de texte complet : leçons, quiz et exercices (absent des clés activées avant son arrivée). */
   resume?: DonneesRS;
+  /** Cours de langue, communs à toutes les méthodes. */
+  langue?: DonneesLangue;
 }
 
 export interface QuestionQuiz {

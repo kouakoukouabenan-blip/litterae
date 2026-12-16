@@ -24,7 +24,9 @@ import { InstallGate, InstallGuide } from "./components/Install";
 import { DemandeNotifs } from "./components/DemandeNotifs";
 import { DemandeAchat } from "./components/DemandeAchat";
 import { Bienvenue } from "./components/Bienvenue";
+import { LeconLangueScreen } from "./screens/Langue";
 import { PremierChoix, RepereMethode } from "./components/DecouverteMethodes";
+import { GuideAccueil } from "./components/GuideAccueil";
 import { RelancePaiement } from "./components/RelancePaiement";
 import { FinAcces } from "./components/FinAcces";
 import { AvantPayer, preparerAvantPaiement } from "./components/AvantPayer";
@@ -123,6 +125,7 @@ export function App() {
     case "sujets": screen = id ? <SujetScreen num={id} /> : <SujetsScreen params={params} />; break;
     case "oeuvres": screen = id ? <OeuvreScreen id={id} params={params} /> : <OeuvresScreen params={params} />; break;
     case "outils": screen = <OutilsScreen />; break;
+    case "langue": screen = id ? <LeconLangueScreen id={id} /> : <OutilsScreen />; break;
     case "carnet": screen = <CarnetScreen />; break;
     case "mes-fiches": screen = <MesFichesScreen />; break;
     case "entrainement": screen = id ? <AtelierScreen num={id} params={params} /> : <EntrainementScreen params={params} />; break;
@@ -161,6 +164,7 @@ export function App() {
       <AvantPayer />
       <PanneauMessages />
       <RepereMethode />
+      <GuideAccueil />
       <RelancePaiement />
       <PremierChoix />
       <CommentPayer />

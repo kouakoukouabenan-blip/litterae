@@ -51,13 +51,13 @@ window.addEventListener("methode-change", () => {
 });
 
 export const choixAFaire = () => read<string>(CHOIX, "fait") === "a-faire";
-export function choixFait() { write(CHOIX, "fait"); window.dispatchEvent(new Event("choix-methode-fait")); }
+export function choixFait() { write(CHOIX, "fait"); write("guide-accueil", "a-voir"); window.dispatchEvent(new Event("choix-methode-fait")); }
 
 const pretes = () => METHODES.filter(m => m.prete).map(m => m.id);
 
 /** Le repère doit-il apparaître maintenant ? */
 export function repereAMontrer(): boolean {
-  if (choixAFaire()) return false;
+  if (choixAFaire() || guideAVoir()) return false;
   const r = read<Repere>(REPERE, { vus: 0, jours: 0, dernierJour: "" });
   if (r.vus === 0) return true;
   if (r.vus >= MAX_REPERES) return false;
@@ -70,3 +70,15 @@ export function repereVu() {
   const r = read<Repere>(REPERE, { vus: 0, jours: 0, dernierJour: "" });
   write(REPERE, { ...r, vus: r.vus + 1, jours: 0 });
 }
+
+/**
+ * Guide de l'accueil (demande d'Atikan, 2026-12-16) : juste après le choix de la classe et de la méthode,
+ * l'écran s'assombrit et des bulles montrent où changer de méthode, de classe, etc.
+ * Il peut être revu depuis Mon espace.
+ */
+const GUIDE = "guide-accueil";              // "a-voir" | "vu"
+export const guideAVoir = () => read<string>(GUIDE, "") === "a-voir";
+export function demanderGuide() { write(GUIDE, "a-voir"); window.dispatchEvent(new Event("guide-accueil")); }
+export function guideVu() { write(GUIDE, "vu"); }
+/** Élèves déjà inscrits : le guide vient une fois, quand ils donnent leur classe sur l'accueil. */
+export function guideSiJamaisVu() { if (!read<string>(GUIDE, "")) demanderGuide(); }

@@ -1,3 +1,4 @@
+import { CarteClasse } from "./Classe";
 import { actionBacBlanc } from "../lib/bac-blanc";
 import { Texte } from "./Texte";
 import { useEffect, useMemo } from "preact/hooks";
@@ -78,7 +79,10 @@ export function MessageALaUne() {
 /** En tête de l'accueil : le message mis en avant depuis le tableau de bord s'il y en a un, sinon « Ta prochaine action ». */
 export function ProchaineAction() {
   const { aLaUne, clic } = useAnnonces();
-  return aLaUne ? <MessageEnTete a={aLaUne} clic={clic} /> : <ActionDuJour />;
+  return <>
+    <CarteClasse />
+    {aLaUne ? <MessageEnTete a={aLaUne} clic={clic} /> : <ActionDuJour />}
+  </>;
 }
 
 /** Dans les autres méthodes : exactement la même carte que sur l'accueil de la dissertation. */
