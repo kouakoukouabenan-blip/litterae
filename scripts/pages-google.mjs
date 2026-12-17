@@ -14,6 +14,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AUTEUR, MAJ, METHODES_Q, QUESTIONS } from "./questions-ia.mjs";
+import { MAJ_METHODES, METHODES_PAGES } from "./methodes-pages.mjs";
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(RACINE, "dist");
@@ -34,12 +35,26 @@ const CHAMPS = ["id", "titre", "auteur", "pays", "paysTexte", "genre", "precisio
 const garder = o => Object.fromEntries(CHAMPS.filter(k => o[k] != null).map(k => [k, o[k]]));
 
 let oeuvres = JSON.parse(readFileSync(join(RACINE, "src/data/oeuvres.json"), "utf8")).map(garder);
+/** Sujets de la banque d'entraînement (citation + consigne, sans corrigé), déjà libres dans l'appli. */
+const SUJETS_BANQUE = JSON.parse(readFileSync(join(RACINE, "src/data/entrainement.json"), "utf8"));
+/** Les 3 premiers sujets corrigés de dissertation, déjà gratuits dans l'appli. */
+const TOUS_CORRIGES = JSON.parse(readFileSync(join(RACINE, "src/data/sujets.json"), "utf8"));
+const CORRIGES_LIBRES = TOUS_CORRIGES.slice(0, 3);
+/** Exemple de résumé corrigé montré sur la page méthode du résumé (texte écrit pour Litterae). */
+const EXEMPLE_RESUME = JSON.parse(readFileSync(join(RACINE, "scripts/exemple-resume.json"), "utf8"));
+/** Commentaire composé corrigé montré sur la page méthode (Baudelaire, domaine public), choisi avec l'accord d'Atikan. */
+const EXEMPLE_CC = JSON.parse(readFileSync(join(RACINE, "scripts/exemple-commentaire.json"), "utf8"));
+/** Prix réglé dans le tableau de bord, lu au moment de construire le site ; sinon 1 000 F. */
+let prix = { normal: 1000, promo: null, jusqua: null };
+let duree = null;
 
 async function nouveautesDuTableauDeBord() {
   try {
     const r = await fetch(SERVEUR + "/contenu-libre", { signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const c = await r.json();
+    if (c.prix?.normal) prix = c.prix;
+    duree = c.duree ?? null;
     const parId = new Map(oeuvres.map(o => [o.id, o]));
     for (const [id, corr] of Object.entries(c.corrections ?? {})) {
       const o = parId.get(id);
@@ -60,6 +75,16 @@ async function nouveautesDuTableauDeBord() {
 }
 await nouveautesDuTableauDeBord();
 oeuvres = oeuvres.filter(o => /^[a-z0-9-]+$/.test(o.id) && o.titre && o.auteur);
+
+/** « 1 000 F », promo comprise si elle court encore le jour de la construction. */
+const PRIX_TEXTE = (() => {
+  const promo = prix.promo && (!prix.jusqua || prix.jusqua >= new Date().toISOString().slice(0, 10));
+  const n = promo ? prix.promo : prix.normal;
+  return `${n.toLocaleString("fr-FR").replace(/\s/g, "\u00a0")}\u00a0F`;
+})();
+/** « pour un an » seulement si la durée d'accès est réglée dans le tableau de bord. */
+const PRIX_DUREE = duree ? " pour un an" : "";
+const OFFRE = `Gratuit pour commencer. Accès complet : ${PRIX_TEXTE}${PRIX_DUREE}, payé par Mobile Money. L’appli s’installe sur le téléphone et marche aussi sans connexion.`;
 
 // ---------- Petits outils ----------
 
@@ -151,15 +176,17 @@ ${[...jsonld, { "@context": "https://schema.org", "@type": "BreadcrumbList", ite
   <a class="ouvrir" href="${r}">Ouvrir l’appli</a>
 </header>
 <div class="frise"></div>
-<nav class="menu"><a href="${r}questions/">Méthode</a><a href="${r}oeuvres/">Œuvres</a><a href="${r}themes/">Thèmes</a><a href="${r}programme/">Au programme</a></nav>
+<nav class="menu"><a href="${r}methode/">Méthodes</a><a href="${r}oeuvres/">Œuvres</a><a href="${r}themes/">Thèmes</a><a href="${r}programme/">Au programme</a></nav>
 <main>
 <h1>${h1}</h1>
 ${chapeau}
 ${corps}
 </main>
 <footer>
-  <p><b>Litterae</b>, la dissertation littéraire facile : le cours pas à pas, des sujets corrigés et plus de ${Math.floor(oeuvres.length / 10) * 10} fiches d’œuvres.</p>
+  <p><b>Litterae</b> prépare au bac de français en Côte d’Ivoire : dissertation, commentaire composé et résumé de texte, le cours pas à pas, des sujets corrigés et plus de ${Math.floor(oeuvres.length / 10) * 10} fiches d’œuvres.</p>
+  <p class="petit">${esc(OFFRE)}</p>
   <a class="bouton" href="${r}">Ouvrir Litterae</a>
+  <p class="petit">${METHODES_PAGES.map(m => `<a href="${r}methode/${m.slug}/">${esc(m.h1)}</a>`).join(" · ")}</p>
   <p class="petit"><a href="${r}questions/">La méthode en questions</a> · <a href="${r}oeuvres/">Toutes les œuvres</a> · <a href="${r}themes/">Tous les thèmes</a> · <a href="${r}programme/">Œuvres au programme</a></p>
 </footer>
 </body>
@@ -215,6 +242,31 @@ function proches(o) {
     .map(s => s.x);
 }
 
+/** Début public du résumé de certaines œuvres (fichier facultatif : id → texte). Le résumé complet reste payant. */
+const APERCUS = existsSync(join(RACINE, "scripts/apercus-oeuvres.json"))
+  ? JSON.parse(readFileSync(join(RACINE, "scripts/apercus-oeuvres.json"), "utf8")) : {};
+
+/** Le sujet de la banque qui va le mieux avec l'œuvre : thèmes en commun, puis fonction principale. */
+function sujetPour(o) {
+  const mes = cleThemes(o);
+  let meilleur = null, score = 0;
+  const GENRES_SUJET = [[/po[eéè]s|po[eè]te|po[eè]me|vers\b/i, "Poésie"], [/roman/i, "Roman"], [/th[eé][aâ]tre|dramaturge|com[eé]die|trag[eé]die/i, "Théâtre"], [/conte\b|conteur/i, "Conte"]];
+  for (const s of SUJETS_BANQUE) {
+    // La fonction principale de l'œuvre doit être celle du sujet, et le genre nommé par le sujet doit être le sien.
+    if (!o.fonctions?.[0] || !s.fonctions?.includes(o.fonctions[0])) continue;
+    const texte = s.citation + " " + (s.consigne ?? "");
+    if (GENRES_SUJET.some(([re, g]) => re.test(texte) && g !== o.genre)) continue;
+    let n = 0;
+    for (const t of s.themes ?? []) if (mes.has(slug(t))) n += 2;
+    if (o.fonctions?.[0] && s.fonctions?.includes(o.fonctions[0])) n += 1.5;
+    for (const f of o.fonctions?.slice(1) ?? []) if (s.fonctions?.includes(f)) n += 0.5;
+    if (s.auteur && !/non précisé/i.test(s.auteur)) n += 0.25;
+    if (n > score) { score = n; meilleur = s; }
+  }
+  return score >= 1.5 ? meilleur : null;
+}
+const auteurSujet = s => s.auteur && !/non précisé/i.test(s.auteur) ? s.auteur : "";
+
 for (const o of oeuvres) {
   const r = "../../";
   const themesHtml = (o.themes ?? []).map(t => themeParSlug.has(slug(t))
@@ -229,8 +281,12 @@ for (const o of oeuvres) {
   ].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   const voisins = proches(o);
   const t3 = (o.themes ?? []).slice(0, 3).map(minus);
+  const sujet = sujetPour(o);
+  const fnSujet = sujet && FONCTIONS[o.fonctions[0]] ? o.fonctions[0] : null;
+  const apercu = APERCUS[o.id];
   const corps = `
 <p class="presentation">${presentation(o)}</p>
+${apercu ? `<h2>Résumé</h2><p>${esc(apercu)} <i>(La suite dans la fiche complète.)</i></p>` : ""}
 <dl class="infos">${infos}</dl>
 ${themesHtml ? `<h2>Thèmes</h2><p class="pastilles">${themesHtml}</p>` : ""}
 ${o.fonctions?.length ? `<h2>Fonctions de la littérature</h2><p class="pastilles">${o.fonctions.map(f => pastilleFn(f, r)).join("")}</p>` : ""}
@@ -240,12 +296,19 @@ ${o.fonctions?.length ? `<h2>Fonctions de la littérature</h2><p class="pastille
   <a class="bouton" href="${r}#/oeuvres/${o.id}">Lire la fiche complète</a>
   <p class="petit">Tu peux ouvrir 10 fiches gratuitement, au choix.</p>
 </section>
+${sujet ? `<h2>Un sujet de dissertation où la citer</h2>
+<figure class="exemple"><blockquote>« ${esc(sujet.citation.replace(/[.\s]+$/, ""))} »${auteurSujet(sujet) ? `<cite>${esc(auteurSujet(sujet))}</cite>` : ""}</blockquote>
+<p>${esc(sujet.consigne ?? "Expliquez et discutez cette affirmation.")}</p>
+${fnSujet ? `<p><b>Idée directrice</b> : ce sujet porte sur ${esc(FONCTIONS[fnSujet].nom)} de la littérature (${esc(FONCTIONS[fnSujet].texte.charAt(0).toLowerCase() + FONCTIONS[fnSujet].texte.slice(1).replace(/\.$/, ""))}), que <i>${esc(o.titre)}</i> illustre. L’œuvre peut donc servir d’exemple dans la partie du devoir qui parle de ce rôle.</p>` : ""}
+</figure>
+<p class="petit">Pour traiter ce sujet pas à pas : <a href="${r}methode/dissertation/">la méthode de la dissertation</a>, puis <a href="${r}questions/comment-choisir-les-exemples/">comment choisir ses exemples</a>.</p>` : ""}
 ${voisins.length ? `<h2>Œuvres proches</h2><ul class="liste">${voisins.map(x => ligne(x, r)).join("")}</ul>` : ""}`;
   ecrire(`oeuvres/${o.id}`, page({
     chemin: `oeuvres/${o.id}/`,
-    titre: `${o.titre} (${o.auteur}) : résumé, thèmes et dissertation | Litterae`,
+    titre: `${o.titre} (${o.auteur}) : résumé, thèmes et sujet de dissertation | Litterae`,
     description: `${o.titre}, ${nature(o) ?? (o.genre === "Conte" ? "contes" : "nouvelles")} ${de(o.auteur)}${o.paysTexte ? " (" + o.paysTexte + ")" : ""}`
-      + (t3.length ? ` : ${liste(t3)}.` : ".") + " Fiche pour la dissertation littéraire : résumé, arguments et exemple dans Litterae.",
+      + (o.niveaux?.length ? `, au programme en Côte d’Ivoire (${liste(o.niveaux)})` : "")
+      + (t3.length ? ` : ${liste(t3)}.` : ".") + (sujet ? " Un sujet de dissertation où la citer, et la fiche complète dans Litterae." : " Résumé, arguments et exemple dans Litterae."),
     h1: `<i>${esc(o.titre)}</i><small>${esc(o.auteur)}</small>`,
     corps,
     jsonld: [{
@@ -272,7 +335,7 @@ for (const t of themesPublies) {
     titre: `Œuvres sur le thème « ${t.nom} » pour la dissertation | Litterae`,
     description: `${t.oeuvres.length} œuvres qui parlent ${minus(t.nom) === t.nom ? "de " + t.nom : "de « " + minus(t.nom) + " »"} : ${liste(t.oeuvres.slice(0, 4).map(o => o.titre))}… Des exemples pour illustrer ta dissertation littéraire.`,
     h1: `Thème : ${esc(t.nom)}`,
-    chapeau: `<p class="chapeau">${t.oeuvres.length} œuvres pour illustrer une dissertation sur ce thème.</p>`,
+    chapeau: `<p class="chapeau">${t.oeuvres.length} œuvres pour illustrer une dissertation sur ce thème. Rappel : <a href="${r}methode/dissertation/">la méthode de la dissertation</a>.</p>`,
     corps: genres.map(g => `<h2>${esc(g)}</h2><ul class="liste">${parGenre[g].map(o => ligne(o, r)).join("")}</ul>`).join("")
   }));
 }
@@ -300,7 +363,7 @@ for (const [f, info] of Object.entries(FONCTIONS)) {
     titre: `Œuvres pour illustrer ${info.nom} de la littérature | Litterae`,
     description: `${info.texte} ${liste_.length} romans, pièces et poèmes pour illustrer ${info.nom} dans une dissertation littéraire.`,
     h1: `${nomCourt.charAt(0).toUpperCase() + nomCourt.slice(1)}`,
-    chapeau: `<p class="chapeau">${esc(info.texte)} Voici ${liste_.length} œuvres pour l’illustrer dans ta dissertation.</p>`,
+    chapeau: `<p class="chapeau">${esc(info.texte)} Voici ${liste_.length} œuvres pour l’illustrer dans ta dissertation. Voir aussi : <a href="${r}questions/fonctions-de-la-litterature/">les fonctions de la littérature expliquées</a>.</p>`,
     corps: `<p class="pastilles">${Object.keys(FONCTIONS).filter(x => x !== f).map(x => pastilleFn(x, r)).join("")}</p>`
       + genres.map(g => `<h2>${esc(g)}</h2><ul class="liste">${parGenre[g].map(o => ligne(o, r)).join("")}</ul>`).join("")
   }));
@@ -400,11 +463,12 @@ for (const q of QUESTIONS) {
   const voir = (q.voir ?? []).map(s => qParSlug.get(s)).filter(Boolean);
   ecrire(`questions/${q.slug}`, page({
     chemin: `questions/${q.slug}/`,
-    titre: `${q.question} | Litterae`,
+    titre: `${q.question} | ${q.methode === "litterae" ? "Litterae" : "Bac Côte d’Ivoire, Litterae"}`,
     description: brut(q.court).slice(0, 300),
     h1: esc(q.question),
     chapeau: `<p class="reponse">${md(q.court, r)}</p><p class="maj">Par <b>${esc(AUTEUR.nom)}</b>, ${esc(AUTEUR.titre)} · Mis à jour le ${dateFr(MAJ)}</p>`,
     corps: q.blocs.map(b => blocHtml(b, r)).join("\n")
+      + (METHODES_PAGES.some(m => m.id === methodeDe(q)) ? (m => `<p class="encadre"><b>Toute la méthode</b> <a href="${r}methode/${m.slug}/">${esc(m.titre)}</a></p>`)(METHODES_PAGES.find(m => m.id === methodeDe(q))) : "")
       + `<section class="fiche"><h2>T’entraîner sur Litterae</h2><p>Le cours pas à pas, des exercices corrigés tout de suite et un atelier pour rédiger ta copie, sur ton téléphone.</p><a class="bouton" href="${r}">Ouvrir Litterae</a><p class="petit">Gratuit pour commencer.</p></section>`
       + (voir.length ? `<h2>Questions proches</h2><ul class="liste">${voir.map(v => `<li><a href="${r}questions/${v.slug}/">${esc(v.question)}</a></li>`).join("")}</ul>` : ""),
     jsonld: [
@@ -418,10 +482,10 @@ for (const q of QUESTIONS) {
 }
 ecrire("questions", page({
   chemin: "questions/",
-  titre: "La méthode en questions : dissertation, commentaire composé, résumé de texte | Litterae",
+  titre: "La méthode en questions : dissertation, commentaire composé, résumé de texte (bac Côte d’Ivoire) | Litterae",
   description: "Dissertation littéraire, commentaire composé, résumé de texte argumentatif : les réponses courtes et claires aux questions des élèves, de la lecture du sujet à la conclusion.",
   h1: "La méthode en questions",
-  chapeau: `<p class="chapeau">Les réponses courtes aux questions que tout élève se pose, par ${esc(AUTEUR.nom)}, ${esc(AUTEUR.titre)}.</p>`,
+  chapeau: `<p class="chapeau">Les réponses courtes aux questions que tout élève se pose, par ${esc(AUTEUR.nom)}, ${esc(AUTEUR.titre)}. Les méthodes complètes : ${METHODES_PAGES.map(m => `<a href="../methode/${m.slug}/">${esc(m.nom.toLowerCase())}</a>`).join(", ")}.</p>`,
   corps: parMethode.map(m => `<h2>${esc(m.nom)}</h2><ul class="liste">${m.questions.map(q => `<li><a href="./${q.slug}/">${esc(q.question)}</a><span class="meta">${esc(brut(q.court).split(/(?<=[.!?])\s/)[0])}</span></li>`).join("")}</ul>`).join(""),
   jsonld: [
     { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "fr",
@@ -429,6 +493,107 @@ ecrire("questions", page({
     { "@context": "https://schema.org", "@type": "WebSite", name: "Litterae", url: SITE + "/", inLanguage: "fr", publisher: EDITEUR,
       description: "Application pour apprendre la dissertation littéraire, le commentaire composé et le résumé de texte argumentatif, avec plus de 400 fiches d’œuvres, pour les élèves de Côte d’Ivoire et d’Afrique de l’Ouest." }
   ]
+}));
+
+// ---------- Pages « méthode », une par méthode (bac Côte d'Ivoire) ----------
+
+const paraAvecTitre = (t, x) => `<p><b>${esc(t)}</b> ${md(x, "../../")}</p>`;
+
+/** Sujet corrigé 01 : compréhension, introduction, plan, conclusion (déjà gratuit dans l'appli). */
+function exempleDissertation(r) {
+  const c = CORRIGES_LIBRES[0];
+  if (!c) return "";
+  const axe = (a, n) => a ? `<h3>${n}. ${esc(a.titre)}</h3><ul>${a.args.map(x => `<li><b>${esc(x.titre)}</b>. ${esc(x.expl)} <i>Exemple :</i> ${esc(x.ex)}</li>`).join("")}</ul>` : "";
+  return `<h2>Un sujet corrigé en entier</h2>
+<figure class="exemple"><blockquote>« ${esc(c.citation)} »<cite>${esc(c.auteur)}</cite></blockquote><p>Expliquez et discutez cette affirmation.</p></figure>
+<h3>Comprendre le sujet</h3>
+<ul><li><b>Thème</b> : ${esc(c.compreh.theme)}</li><li><b>Thèse</b> : ${esc(c.compreh.these)}</li><li><b>Reformulation</b> : ${esc(c.compreh.reformulation)}</li><li><b>Fonction</b> : ${esc(c.compreh.orientation)}</li></ul>
+<h3>Introduction</h3><p>${esc(c.intro)}</p>
+${axe(c.axe1, "I")}
+${c.transition ? `<p><b>Transition</b> ${esc(c.transition)}</p>` : ""}
+${axe(c.axe2, "II")}
+<h3>Conclusion</h3><p>${esc(c.conclu)}</p>
+<p class="petit">Deux autres sujets corrigés sont gratuits dans l’appli, et ${TOUS_CORRIGES.length} en tout avec l’accès complet.</p>`;
+}
+
+/** Exercice de résumé corrigé (texte écrit pour Litterae). */
+function exempleResume() {
+  const e = EXEMPLE_RESUME;
+  const cible = Math.round(e.mots / e.fraction);
+  const nbMots = e.resume.split(/\s+/).filter(m => /[\p{L}\d]/u.test(m)).length;
+  return `<h2>Un résumé corrigé en entier</h2>
+<p class="chapeau">Texte de ${e.mots} mots à résumer au ${e.fraction === 3 ? "tiers" : "quart"}, soit environ ${cible} mots (de ${Math.round(cible * 0.9)} à ${Math.round(cible * 1.1)}).</p>
+<figure class="exemple"><p><b>${esc(e.titre)}</b></p>${e.texte.split(/\n\s*\n/).map(x => `<p>${esc(x)}</p>`).join("")}<cite>${esc(e.source)}</cite></figure>
+<h3>Comprendre le texte</h3>
+<ul><li><b>Paratexte</b> : ${esc(e.paratexte)}</li><li><b>Thème</b> : ${esc(e.theme)}</li><li><b>Thèse</b> : ${esc(e.these)}</li></ul>
+<h3>Le fil du texte</h3>
+<ol class="etapes">${e.structure.map(([t, x]) => `<li><b>${esc(t)}</b> : ${esc(x)}</li>`).join("")}</ol>
+<p>${esc(e.enchainement)}</p>
+<h3>Le résumé</h3>
+<p class="reponse">${esc(e.resume)}</p>
+<p class="petit">${nbMots} mots.</p>
+<h3>Questions</h3>
+<ul>${e.questions.map(q => `<li><b>${esc(q.q)}</b> ${esc(q.reponse)}</li>`).join("")}</ul>
+<h3>La production écrite</h3>
+<p><b>Sujet</b> : ${esc(e.pe.consigne)}</p>
+<p><b>Introduction</b> : ${esc(e.pe.intro)}</p>
+<ul>${e.pe.pistes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+}
+
+/** Commentaire composé corrigé : texte, introduction, deux parties, transition, conclusion. */
+function exempleCommentaire(r) {
+  const c = EXEMPLE_CC;
+  const vers = c.texte.split(/\n\s*\n/).map(st => `<p>${st.split("\n").map(esc).join("<br>")}</p>`).join("");
+  return `<h2>Un commentaire corrigé en entier</h2>
+<figure class="exemple"><p><b>${esc(c.titre)}</b></p>${vers}<cite>${esc(c.auteur)}, ${md(c.source, r)}</cite></figure>
+<p><b>Consigne</b> : ${esc(c.consigne)}</p>
+<h3>Introduction</h3><p>${md(c.intro, r)}</p>
+${c.axes.map((a, i) => `<h3>${i ? "II" : "I"}. ${esc(a.titre)}</h3>${a.paragraphes.map(x => `<p>${md(x, r)}</p>`).join("")}${i === 0 && c.transition ? `<p><b>Transition</b> ${md(c.transition, r)}</p>` : ""}`).join("")}
+<h3>Conclusion</h3><p>${md(c.conclusion, r)}</p>
+<p class="petit">D’autres commentaires corrigés t’attendent dans l’appli.</p>`;
+}
+
+for (const m of METHODES_PAGES) {
+  const r = "../../";
+  const qs = QUESTIONS.filter(q => methodeDe(q) === m.id);
+  const autres = METHODES_PAGES.filter(x => x !== m);
+  const exemple = m.id === "dissertation" ? exempleDissertation(r) : m.id === "resume" ? exempleResume() : m.id === "commentaire" ? exempleCommentaire(r) : "";
+  ecrire(`methode/${m.slug}`, page({
+    chemin: `methode/${m.slug}/`,
+    titre: `${m.titre} | Litterae`,
+    description: m.description,
+    h1: `${esc(m.h1)}<small>${esc(m.sousTitre)}</small>`,
+    chapeau: `<p class="reponse">${md(m.court, r)}</p><p class="maj">Par <b>${esc(AUTEUR.nom)}</b>, ${esc(AUTEUR.titre)} · Mis à jour le ${dateFr(MAJ_METHODES)}</p>`,
+    corps: `<h2>L’épreuve</h2><ul>${m.epreuve.map(x => `<li>${md(x, r)}</li>`).join("")}</ul>
+<h2>La méthode en ${m.etapes.length} étapes</h2>
+<ol class="etapes">${m.etapes.map(([t, x, q]) => `<li><b>${q ? `<a href="${r}questions/${q}/">${esc(t)}</a>` : esc(t)}</b> : ${md(x, r)}</li>`).join("")}</ol>
+${exemple}
+${m.id === "dissertation" ? `<h2>Des œuvres pour chaque fonction</h2>${oeuvresParFonction(r)}<p class="petit"><a href="${r}programme/">Les œuvres au programme en Côte d’Ivoire</a> · <a href="${r}themes/">Les œuvres par thème</a></p>` : ""}
+<h2>Les questions des élèves</h2>
+<ul class="liste">${qs.map(q => `<li><a href="${r}questions/${q.slug}/">${esc(q.question)}</a><span class="meta">${esc(brut(q.court).split(/(?<=[.!?])\s/)[0])}</span></li>`).join("")}</ul>
+<section class="fiche"><h2>T’entraîner sur Litterae</h2><p>${esc(m.appli)}</p><a class="bouton" href="${r}${m.lienAppli}">Commencer la formation</a><p class="petit">${esc(OFFRE)}</p></section>
+<h2>Les autres méthodes</h2><ul class="liste">${autres.map(x => `<li><a href="${r}methode/${x.slug}/">${esc(x.h1)}</a><span class="meta">${esc(x.sousTitre)}</span></li>`).join("")}</ul>`,
+    jsonld: [
+      { "@context": "https://schema.org", "@type": "Course", name: m.titre, description: m.description, inLanguage: "fr",
+        url: `${SITE}/methode/${m.slug}/`, provider: EDITEUR, author: PERSONNE, isAccessibleForFree: true,
+        educationalLevel: "Lycée (Seconde, Première, Terminale), bac de Côte d’Ivoire",
+        teaches: m.etapes.map(([t]) => t),
+        hasCourseInstance: { "@type": "CourseInstance", courseMode: "online", courseWorkload: "PT2H" },
+        offers: { "@type": "Offer", category: "Free", price: 0, priceCurrency: "XOF" } },
+      ...(qs.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "fr",
+        mainEntity: qs.map(q => ({ "@type": "Question", name: q.question, acceptedAnswer: { "@type": "Answer", text: brut(q.court) } })) }] : [])
+    ]
+  }));
+}
+ecrire("methode", page({
+  chemin: "methode/",
+  titre: "Méthodes du bac de français en Côte d’Ivoire : dissertation, commentaire composé, résumé | Litterae",
+  description: "Les trois méthodes du bac de français en Côte d’Ivoire, étape par étape : dissertation littéraire, commentaire composé, résumé de texte et production écrite (résumé suivi de discussion).",
+  h1: "Les méthodes du bac de français",
+  chapeau: `<p class="chapeau">Côte d’Ivoire, de la Seconde à la Terminale. Choisis ta méthode.</p>`,
+  corps: `<ul class="liste">${METHODES_PAGES.map(m => `<li><a href="./${m.slug}/">${esc(m.h1)}</a><span class="meta">${esc(brut(m.court).split(/(?<=[.!?])\s/)[0])}</span></li>`).join("")}</ul>
+<p class="petit"><a href="../questions/">Toutes les questions sur la méthode</a></p>`,
+  jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: METHODES_PAGES.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.titre, url: `${SITE}/methode/${m.slug}/` })) }]
 }));
 
 // ---------- Style, polices, carte du site ----------
@@ -442,7 +607,7 @@ const POLICES = [
 for (const [src, dest] of POLICES) copyFileSync(join(RACINE, "node_modules", src), join(DIST, "pages", dest));
 copyFileSync(join(RACINE, "scripts/pages-google.css"), join(DIST, "pages/site.css"));
 
-const adresses = ["", "questions/", ...QUESTIONS.map(q => `questions/${q.slug}/`), "oeuvres/", "themes/", "programme/",
+const adresses = ["", "methode/", ...METHODES_PAGES.map(m => `methode/${m.slug}/`), "questions/", ...QUESTIONS.map(q => `questions/${q.slug}/`), "oeuvres/", "themes/", "programme/",
   ...Object.values(FONCTIONS).map(f => `fonctions/${f.slug}/`),
   ...themesPublies.map(t => `themes/${t.slug}/`),
   ...oeuvres.map(o => `oeuvres/${o.id}/`)];
@@ -470,8 +635,13 @@ writeFileSync(join(DIST, "robots.txt"), INDEXER
 Points importants :
 - La méthode distingue le thème (de quoi parle l’auteur), la thèse (ce qu’il en dit) et la fonction de la littérature (engagement, sociale, lyrique, esthétique, évasion).
 - Introduction selon Litterae : généralité, insertion du sujet (citation puis « autrement dit » et reformulation), problématique, annonce du plan. Le mot « amorce » n’est pas utilisé.
-- Une partie de l’application est gratuite ; l’accès complet est payant (Mobile Money ou Wave).
+- Une partie de l’application est gratuite ; l’accès complet coûte ${PRIX_TEXTE}${PRIX_DUREE}, payé par Mobile Money.
+- Au bac en Côte d’Ivoire, l’épreuve de résumé s’appelle « résumé + production écrite » (ou « résumé suivi de discussion »).
 - Chaque œuvre a une page publique avec ses thèmes, ses fonctions et sa présence au programme officiel en Côte d’Ivoire.
+
+## Les méthodes du bac de français (Côte d’Ivoire)
+
+${METHODES_PAGES.map(m => `- [${m.titre}](${SITE}/methode/${m.slug}/): ${brut(m.court).split(/(?<=[.!?])\s/)[0]}`).join("\n")}
 
 ${parMethode.map(m => `## ${m.nom} en questions\n\n${m.questions.map(lienQ).join("\n")}`).join("\n\n")}
 
@@ -513,6 +683,10 @@ Page : ${SITE}/questions/${q.slug}/`).join("\n\n")}
 }
 
 // L'appli elle-même : pas de doublon de litterae.app dans Google depuis le site d'essai ou l'ancienne adresse.
+{
+  const f = join(DIST, "index.html");
+  writeFileSync(f, readFileSync(f, "utf8").replaceAll("__PRIX__", PRIX_TEXTE + PRIX_DUREE));
+}
 if (!INDEXER) {
   const f = join(DIST, "index.html");
   writeFileSync(f, readFileSync(f, "utf8").replace("<head>", '<head>\n    <meta name="robots" content="noindex" />'));

@@ -19,7 +19,7 @@ export const AUTEUR = { nom: "Donatien Kouabenan", titre: "auteur du guide « Di
 export const METHODES_Q = [
   { id: "dissertation", nom: "La dissertation littéraire" },
   { id: "commentaire", nom: "Le commentaire composé" },
-  { id: "resume", nom: "Le résumé de texte argumentatif" },
+  { id: "resume", nom: "Le résumé de texte et la production écrite (résumé suivi de discussion)" },
   { id: "litterae", nom: "Litterae" }
 ];
 
@@ -366,7 +366,7 @@ export const QUESTIONS = [
   {
     slug: "qu-est-ce-que-le-resume-de-texte-argumentatif", methode: "resume",
     question: "Qu’est-ce que le résumé de texte argumentatif ?",
-    court: "Le résumé de texte argumentatif est une épreuve où l’on réduit un texte qui défend une idée, en général **au quart** (parfois au tiers), en gardant l’ordre et les idées essentielles de l’auteur, avec ses propres mots et **à la place de l’auteur**. Elle comprend aussi des questions de vocabulaire et une production écrite où l’élève doit étayer, réfuter ou discuter une idée du texte.",
+    court: "Le résumé de texte argumentatif, au bac en Côte d’Ivoire **résumé + production écrite** (ou « résumé suivi de discussion »), est une épreuve où l’on réduit un texte qui défend une idée, en général **au quart** (parfois au tiers), en gardant l’ordre et les idées essentielles de l’auteur, avec ses propres mots et **à la place de l’auteur**. Elle comprend aussi des questions de vocabulaire et une production écrite où l’élève doit étayer, réfuter ou discuter une idée du texte.",
     blocs: [
       { etapes: [
         ["Le vocabulaire", "Expliquer un ou plusieurs mots tels qu’ils sont employés dans le texte."],

@@ -1,0 +1,55 @@
+{
+ "id": "telephone-classe",
+ "titre": "Le téléphone portable en classe",
+ "source": "Texte écrit pour Litterae, 2026",
+ "mots": 251,
+ "fraction": 3,
+ "texte": "Dans nos lycées, le téléphone portable est partout. Les élèves l'emportent en classe, le consultent sous la table et s'en servent même pendant les devoirs. Faut-il l'interdire ? Beaucoup de parents le réclament. Pourtant, une interdiction totale serait une erreur.\n\nCertes, le téléphone distrait. Une notification suffit à détourner l'attention d'un élève pendant plusieurs minutes. Les réseaux sociaux et les jeux poussent certains à passer la nuit sur leur écran et à arriver épuisés le matin. La triche aux examens, grâce aux photos et aux messages, est aussi devenue un vrai problème.\n\nMais le téléphone est d'abord un outil. Il contient un dictionnaire, une calculatrice et des milliers de cours gratuits. Un élève qui n'a pas de manuel peut y trouver une leçon, une carte ou un texte à étudier. Bien utilisé, il permet aussi de travailler en groupe et de poser des questions au professeur en dehors de la classe.\n\nDe plus, l'interdire ne règle rien. Les élèves le cacheront et l'utiliseront en secret, sans que personne ne leur apprenne à s'en servir intelligemment. Or c'est justement le rôle de l'école de former des citoyens capables de maîtriser les outils de leur temps.\n\nIl vaut donc mieux encadrer le téléphone que le bannir. Éteint pendant les cours et les devoirs, il peut être sorti quand le professeur le demande pour une recherche ou un exercice. Ainsi, l'école cesse de subir le téléphone : elle en fait un allié.",
+ "paratexte": "Le titre annonce un sujet que tous les élèves connaissent : le téléphone en classe. C'est un texte écrit pour Litterae. Hypothèse : l'auteur va se demander s'il faut interdire le téléphone à l'école.",
+ "theme": "Dans ce texte, on parle du téléphone portable à l'école.",
+ "these": "L'auteur pense qu'il ne faut pas interdire le téléphone en classe, mais l'encadrer pour en faire un outil de travail.",
+ "structure": [
+  [
+   "La question",
+   "Paragraphe 1 : faut-il interdire le téléphone ? Non."
+  ],
+  [
+   "Les défauts",
+   "Paragraphe 2 : il distrait, fatigue et aide à tricher."
+  ],
+  [
+   "Les qualités",
+   "Paragraphes 3 et 4 : c'est un outil, et l'interdire ne sert à rien."
+  ],
+  [
+   "La solution",
+   "Paragraphe 5 : l'encadrer plutôt que le bannir."
+  ]
+ ],
+ "questions": [
+  {
+   "q": "Quelle est la thèse de l'auteur ?",
+   "reponse": "La thèse de l'auteur est la suivante : il ne faut pas interdire le téléphone portable à l'école, mais l'encadrer, car bien utilisé, c'est un outil de travail."
+  },
+  {
+   "q": "Expliquez en contexte le mot « bannir ».",
+   "reponse": "« Bannir », c'est chasser, exclure complètement. Dans le texte, bannir le téléphone, c'est l'interdire totalement à l'école, ce que l'auteur refuse."
+  }
+ ],
+ "enchainement": "« Mais » oppose les qualités aux défauts introduits par « certes ». « De plus » ajoute un argument, « alors que » montre la contradiction, « donc » amène la solution. Les exemples (dictionnaire, calculatrice, carte) disparaissent.",
+ "resume": "Le téléphone est partout dans nos lycées, mais il ne faut pas l'interdire. Certes, il distrait, fatigue les élèves et favorise la triche. Mais c'est d'abord un outil qui donne accès à des cours et aide à travailler. De plus, l'interdire pousse les élèves à s'en servir en cachette, sans apprendre à bien l'utiliser, alors que l'école doit former des citoyens maîtres des outils modernes. Mieux vaut donc l'encadrer : éteint en cours, il servira quand le professeur le demande.",
+ "pe": {
+  "verbe": "discuter",
+  "consigne": "Discutez cette affirmation : « Il vaut mieux encadrer le téléphone que le bannir. »",
+  "citation": "Il vaut donc mieux encadrer le téléphone que le bannir.",
+  "theme": "Dans cette citation, on parle de la place du téléphone portable à l'école.",
+  "these": "L'auteur pense qu'il faut fixer des règles au téléphone en classe plutôt que de l'interdire.",
+  "intro": "Dans un texte intitulé « Le téléphone portable en classe », écrit pour Litterae en 2026, l'auteur affirme : « Il vaut mieux encadrer le téléphone que le bannir. » Dans notre analyse, nous allons discuter cette affirmation.",
+  "pistes": [
+   "Pour : le téléphone donne accès à des dictionnaires, des cours et des exercices, même sans manuel.",
+   "Pour : l'école doit apprendre aux élèves à utiliser les outils numériques de façon responsable.",
+   "Limite : beaucoup d'élèves n'arrivent pas à résister aux réseaux sociaux, même quand des règles existent.",
+   "Limite : les enseignants ne peuvent pas surveiller tous les écrans, et la triche devient plus facile."
+  ]
+ }
+}
