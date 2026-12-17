@@ -80,7 +80,7 @@ export const METHODES_PAGES = [
     h1: "Méthode du résumé de texte et de la production écrite",
     sousTitre: "Résumé + production écrite (résumé suivi de discussion) · bac de français, Côte d’Ivoire",
     description: "La méthode complète du résumé de texte argumentatif et de la production écrite (résumé suivi de discussion) pour le bac en Côte d’Ivoire, avec un résumé corrigé : paratexte, thème, thèse, connecteurs, compter ses mots, vocabulaire.",
-    court: "Le résumé de texte argumentatif, réduit un texte qui défend une idée, en général **au quart**, en gardant l’ordre et les idées de l’auteur, à sa place. Au bac en Côte d’Ivoire, l’épreuve est **résumé + production écrite** (on dit aussi « résumé suivi de discussion ») : des questions de vocabulaire, le résumé, puis la production écrite. Voici la méthode en 11 étapes.",
+    court: "Le résumé de texte argumentatif réduit un texte qui défend une idée, en général **au quart**, en gardant l’ordre et les idées de l’auteur, à sa place. Au bac en Côte d’Ivoire, l’épreuve est **résumé + production écrite** (on dit aussi « résumé suivi de discussion ») : des questions de vocabulaire, le résumé, puis la production écrite. Voici la méthode en 11 étapes.",
     epreuve: [
       "**Le vocabulaire** : expliquer un ou plusieurs mots tels qu’ils sont employés dans le texte.",
       "**Le résumé** : un seul paragraphe, la voix de l’auteur, le nombre de mots demandé (10 % en plus ou en moins).",
