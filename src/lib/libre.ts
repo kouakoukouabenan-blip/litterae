@@ -1,3 +1,4 @@
+import type { ExerciceRS, LeconRS } from "../data/resume-types";
 import type { CorrigeCC, LeconCC, SujetCC } from "../data/cc-types";
 import { SERVEUR_URL } from "./site";
 import { read, write } from "./storage";
@@ -48,6 +49,8 @@ export interface ContenuLibre {
   devoirValides?: { s: string; p1: Fonction | "libre"; p2: Fonction | null }[];
   /** Commentaire composé : titres des leçons, corrigés et textes modifiés ou ajoutés dans le tableau de bord (sans leur contenu). */
   commentaire?: { lecons: LeconCC[]; corriges: CorrigeCC[]; sujets: SujetCC[] };
+  /** Résumé de texte : pareil (leçons et textes modifiés ou ajoutés, sans leur contenu). */
+  resume?: { lecons: LeconRS[]; exercices: ExerciceRS[] };
 }
 
 const CLE = "contenu-libre";

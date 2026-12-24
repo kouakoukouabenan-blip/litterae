@@ -54,8 +54,11 @@ export async function activerNotifs(): Promise<string | null> {
 
 /** Le serveur range le téléphone avec ceux qui ont payé (clé vérifiée sur cet appareil) ou non. */
 const groupe = () => ({ acces: acces(), cle: licence()?.cle, appareil: appareil(), methode: methodeActive() });
-/** Ce que le serveur sait du téléphone : accès et méthode ; renvoyé quand l'un des deux change. */
-const etatGroupe = () => `${acces()}|${methodeActive()}`;
+/**
+ * Ce que le serveur sait du téléphone : accès et méthode ; renvoyé quand l'un des deux change.
+ * « resume:2 » : le serveur ne retenait pas cette méthode avant, ces téléphones la redisent une fois.
+ */
+const etatGroupe = () => `${acces()}|${methodeActive().replace(/^resume$/, "resume:2")}`;
 
 /**
  * Téléphone déjà abonné dont l'accès a changé (clé activée ou retirée), ou abonné avant le choix
