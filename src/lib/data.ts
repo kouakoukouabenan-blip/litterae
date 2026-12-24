@@ -85,3 +85,11 @@ for (const s of SUJETS) {
 
 export const oeuvresCitees = (s: Sujet | SujetApercu) => citations.get(s.num) ?? [];
 export const sujetsCitant = (id: string) => SUJETS.filter(s => citations.get(s.num)?.some(w => w.id === id));
+
+/** Corrigés qui citent l'œuvre, avec la première partie du devoir où elle sert d'exemple (3 = la synthèse). */
+export function passagesCitant(id: string): { sujet: Sujet; partie: 1 | 2 | 3 }[] {
+  return sujetsCitant(id).filter(estComplet).map(sujet => {
+    const dans = (args: { ex: string }[]) => args.some(a => cited(a.ex).some(w => w.id === id));
+    return { sujet, partie: dans(sujet.axe1.args) ? 1 : dans(sujet.axe2.args) ? 2 : 3 };
+  });
+}

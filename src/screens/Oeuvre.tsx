@@ -6,7 +6,7 @@ import { Page } from "../components/Page";
 import { Icon } from "../components/Icon";
 import { LockPanel } from "../components/LockPanel";
 import { copyText, toast } from "../components/Toast";
-import { oeuvre, reference, sujetsCitant } from "../lib/data";
+import { oeuvre, reference } from "../lib/data";
 import { useAccess } from "../lib/access";
 import { useNotes, useSaved } from "../lib/carnet";
 import { ajouterCarte, cleOeuvre } from "../lib/revisions";
@@ -22,6 +22,7 @@ import { queryTerms } from "../lib/search";
 import { normalize, sansEtoiles } from "../lib/text";
 import { fichesGratuites, ouvrirFiche, useFichesOuvertes, type EchecFiche } from "../lib/fiches";
 import { AchatLien } from "../components/Achat";
+import { sujetsPourOeuvre, type SujetPourOeuvre } from "../lib/sujets-oeuvre";
 
 function Note({ id }: { id: string }) {
   const { notes, setNote } = useNotes();
@@ -110,6 +111,26 @@ function Resume({ texte, ouvrir }: { texte: string; ouvrir: boolean }) {
   );
 }
 
+/** Un sujet et, en une ligne, la partie du devoir où placer l'œuvre. Le corrigé s'ouvre s'il la cite, sinon l'atelier. */
+function SujetsListe({ sujets }: { sujets: SujetPourOeuvre[] }) {
+  return (
+    <ul class="list list-compact">
+      {sujets.map(s => (
+        <li key={s.num}>
+          <a class="row" href={href([s.corrige ? "sujets" : "entrainement", s.num])}>
+            <span class="row-body">
+              <span class="row-quote">« <Texte text={s.citation} /> »</span>
+              <span class="sujet-usage">{s.usage}</span>
+              <span class="meta">{s.corrige ? `Sujet corrigé ${s.num}` : "À traiter"} · {s.auteur.split(/,| — | \(/)[0]}</span>
+            </span>
+            <Icon name="chevron_right" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Ce que contient la fiche, annoncé avant l'achat. */
 function contenuFiche(w: Oeuvre) {
   if (!w.detaillee) return "Fiche courte : un résumé bref, les thèmes et les fonctions de l'œuvre.";
@@ -172,7 +193,7 @@ export function OeuvreScreen({ id, params }: { id: string; params: URLSearchPara
   if (!w) return <NotFound what="Cette œuvre n'existe pas." back="#/oeuvres" />;
 
   const saved = isSaved(id);
-  const sujets = sujetsCitant(id);
+  const sujets = sujetsPourOeuvre(w);
 
   return (
     <Page title={w.titre} back="#/oeuvres" actions={lisible && (
@@ -216,7 +237,7 @@ export function OeuvreScreen({ id, params }: { id: string; params: URLSearchPara
           <>
             <Rubriques items={[
               ["resume", "Résumé"], ["arguments", "Arguments"], ["copie", "Pour ta copie"],
-              ...(sujets.length ? [["sujets-citant", "Sujets"] as [string, string]] : [])
+              ...(sujets.principaux.length ? [["sujets-oeuvre", "Sujets"] as [string, string]] : [])
             ]} />
 
             <div class="prose">
@@ -251,19 +272,16 @@ export function OeuvreScreen({ id, params }: { id: string; params: URLSearchPara
                 {w.motsCles.length > 0 && <dd class="meta">Mots-clés : {w.motsCles.join(", ")}</dd>}
               </dl>
 
-              {sujets.length > 0 && (
-                <section aria-labelledby="sujets-citant">
-                  <h2 id="sujets-citant" class="section-title">Citée dans les sujets corrigés</h2>
-                  <ul class="list list-compact">
-                    {sujets.map(s => (
-                      <li key={s.num}>
-                        <a class="row" href={`#/sujets/${s.num}`}>
-                          <span class="row-body"><span class="row-quote">« {s.citation} »</span><span class="meta">Sujet {s.num}</span></span>
-                          <Icon name="chevron_right" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+              {sujets.principaux.length > 0 && (
+                <section aria-labelledby="sujets-oeuvre">
+                  <h2 id="sujets-oeuvre" class="section-title">Sujets à traiter avec cette œuvre</h2>
+                  <SujetsListe sujets={sujets.principaux} />
+                  {sujets.autres.length > 0 && (
+                    <details class="repli">
+                      <summary>Autres corrigés qui la citent ({sujets.autres.length})</summary>
+                      <SujetsListe sujets={sujets.autres} />
+                    </details>
+                  )}
                 </section>
               )}
 
