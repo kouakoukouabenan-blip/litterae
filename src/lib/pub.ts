@@ -4,11 +4,15 @@ import { noter } from "./stats";
 import { read, useStored, write } from "./storage";
 
 /** Pub vidéo de l'accueil, réglée dans le tableau de bord (Annonces › Pub vidéo). Le numéro change avec la vidéo. */
-export interface Pub { id: string; /** Vide : toucher la vidéo la ferme, rien ne s'ouvre. */ lien: string; /** Largeur divisée par hauteur, entre 2 et 4. */ ratio: number; /** Surprise au toucher d'une vidéo sans lien. */ message?: string; pluie?: "neige" | "confettis" }
+export interface Pub { id: string; /** Vide : toucher la vidéo la ferme, rien ne s'ouvre. */ lien: string; /** Largeur divisée par hauteur, entre 2 et 4. */ ratio: number; /** Surprise au toucher d'une vidéo sans lien. */ message?: string; pluie?: "neige" | "confettis"; /** Extinction prévue : respectée même sans connexion. */ fin?: number }
 
 const RESERVE = "litterae-pub";
-/** Vidéo touchée ou fermée par l'élève : elle ne revient pas, jusqu'à la prochaine. */
+/** Vidéos touchées ou fermées par l'élève : elles ne reviennent pas, même rallumées plus tard. */
 const FERMEE = "pub-fermee";
+const VUE = "pub-vue";
+/** Numéros gardés (la première version n'en gardait qu'un, écrit seul). */
+const liste = (cle: string) => { const v = read<string | string[]>(cle, []); return Array.isArray(v) ? v : [v]; };
+const ajouter = (cle: string, id: string) => { if (!liste(cle).includes(id)) write(cle, [...liste(cle), id].slice(-60)); };
 /** Vidéo déjà gardée sur ce téléphone : la bannière s'affiche tout de suite à l'ouverture. */
 const PRETE = "pub-prete";
 
@@ -46,8 +50,8 @@ const adresses = (p: Pub) => ({ affiche: `${SERVEUR_URL}/pub/affiche?id=${p.id}`
 /** La pub à montrer (null : aucune, déjà fermée, ou pas encore téléchargée) et ses fichiers. */
 export function usePub() {
   const [recue] = useStored<Pub | null>("pub", null);
-  const [fermee, setFermee] = useState(() => read(FERMEE, ""));
-  const pub = recue && recue.id !== fermee && /^(https:\/\/|#\/|$)/.test(recue.lien ?? "") ? recue : null;
+  const [fermees, setFermees] = useState(() => liste(FERMEE));
+  const pub = recue && !fermees.includes(recue.id) && !(recue.fin && recue.fin <= Date.now()) && /^(https:\/\/|#\/|$)/.test(recue.lien ?? "") ? recue : null;
   const id = pub?.id;
   const [fichiers, setFichiers] = useState<{ id?: string; affiche?: string; video?: string }>(() => ({ id: read(PRETE, "") }));
 
@@ -70,8 +74,8 @@ export function usePub() {
 
   const montree = pub && fichiers.id === pub.id ? pub : null;
   useEffect(() => {
-    if (!montree || read("pub-vue", "") === montree.id) return;
-    write("pub-vue", montree.id);
+    if (!montree || liste(VUE).includes(montree.id)) return;
+    ajouter(VUE, montree.id);
     noter({ t: "vue", ref: `pub-${montree.id}` });
   }, [montree?.id]);
 
@@ -82,9 +86,9 @@ export function usePub() {
     /** Retenu tout de suite sur le téléphone ; l'écran change après le fondu. */
     fermer(parLien: boolean, fondu: number) {
       if (!pub) return;
-      write(FERMEE, pub.id);
+      ajouter(FERMEE, pub.id);
       if (parLien) noter({ t: "clic", ref: `pub-${pub.id}` });
-      setTimeout(() => setFermee(pub.id), fondu);
+      setTimeout(() => setFermees(x => [...x, pub.id]), fondu);
     }
   };
 }
