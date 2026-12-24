@@ -20,6 +20,7 @@ import { actionToutesMethodes } from "../lib/actions-methodes";
 import { useMethode } from "../lib/methodes";
 import { marquerLue, ouvrirMessages, useAnnonces, type Annonce } from "../lib/annonces";
 import { Fil } from "./Fil";
+import { PubOuCarte } from "./PubVideo";
 import { Icon, type BaseName } from "./Icon";
 import { Flamme } from "./Flamme";
 import { OBJECTIF_DU_JOUR, recompenseVue, useBilan } from "../lib/progres";
@@ -76,12 +77,12 @@ export function MessageALaUne() {
   return aLaUne ? <MessageEnTete a={aLaUne} clic={clic} /> : null;
 }
 
-/** En tête de l'accueil : le message mis en avant depuis le tableau de bord s'il y en a un, sinon « Ta prochaine action ». */
+/** En tête de l'accueil : le message mis en avant depuis le tableau de bord s'il y en a un, sinon la pub vidéo si elle est allumée, sinon « Ta prochaine action ». */
 export function ProchaineAction() {
   const { aLaUne, clic } = useAnnonces();
   return <>
     <CarteClasse />
-    {aLaUne ? <MessageEnTete a={aLaUne} clic={clic} /> : <ActionDuJour />}
+    {aLaUne ? <MessageEnTete a={aLaUne} clic={clic} /> : <PubOuCarte><ActionDuJour /></PubOuCarte>}
   </>;
 }
 

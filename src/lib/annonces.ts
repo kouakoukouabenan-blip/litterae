@@ -36,7 +36,7 @@ function charger(forcer = false) {
   // Le serveur ne garde que les messages pour tout le monde et ceux du groupe de l'élève (a payé ou non).
   enCours ??= fetch(`${SERVEUR_URL}/annonces?pour=${acces()}&methode=${methodeActive()}`)
     .then(r => (r.ok ? r.json() : null))
-    .then(d => { if (Array.isArray(d?.annonces)) { write(CACHE, d.annonces); prevenir(); } })
+    .then(d => { if (Array.isArray(d?.annonces)) { write(CACHE, d.annonces); write("pub", d.pub ?? null); prevenir(); } })
     .catch(() => {});
   return enCours;
 }
