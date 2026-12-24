@@ -11,7 +11,7 @@ import { licence } from "./licence";
 import { jourLocal } from "./progres";
 import { graine, melanger, questionOeuvre } from "./revisions";
 import { read, write } from "./storage";
-import { sansEtoiles } from "./text";
+import { citationNue, sansEtoiles } from "./text";
 import { CATEGORIES, categorie, formules as toutesLesFormules, type Formule } from "./formules";
 import { ARGUMENTS, PAR_FONCTION } from "./arguments";
 import { decouvertes, prochaineAction, suggestions, type Suggestion } from "./suggestions";
@@ -73,7 +73,7 @@ function nouveautes(maintenant: number): CarteFil[] {
   const tout = [
     ...(libre?.ajouts?.oeuvres ?? []).map(w => ({ id: `o:${w.id}`, titre: `« ${w.titre} »`, detail: `Nouvelle fiche : ${w.auteur}`, lien: `#/oeuvres/${encodeURIComponent(w.id)}` })),
     ...(libre?.ajouts?.lecons ?? []).map(l => ({ id: `l:${l.id}`, titre: l.titre, detail: "Nouvelle leçon", lien: `#/cours/${l.id}` })),
-    ...(libre?.entrainement ?? []).map(e => ({ id: `e:${e.id}`, titre: `« ${e.citation.length > 60 ? e.citation.slice(0, 58).trimEnd() + "…" : e.citation} »`, detail: "Nouveau sujet d'entraînement", lien: `#/entrainement/${e.id}` }))
+    ...(libre?.entrainement ?? []).map(e => ({ e, c: citationNue(e.citation, e.auteur) })).map(({ e, c }) => ({ id: `e:${e.id}`, titre: `« ${c.length > 60 ? c.slice(0, 58).trimEnd() + "…" : c} »`, detail: "Nouveau sujet d'entraînement", lien: `#/entrainement/${e.id}` }))
   ];
   const vues = read<Record<string, number> | null>(VUES, null);
   // Première fois : tout ce qui existe déjà n'est pas « nouveau ».

@@ -1,10 +1,12 @@
 import { Page } from "../components/Page";
 import { PageHeader } from "../components/PageHeader";
+import { Filtre } from "../components/Filtre";
 import { Icon } from "../components/Icon";
 import { EmptyState } from "../components/EmptyState";
 import { SUJETS } from "../lib/data";
 import { FREE_SUBJECTS, PRICE, useAccess } from "../lib/access";
 import { href, replaceRoute } from "../lib/router";
+import { plural } from "../lib/text";
 import { fnClass } from "../lib/fonctions";
 import { AchatLien } from "../components/Achat";
 import { SujetsOnglets } from "../components/SujetsOnglets";
@@ -15,25 +17,17 @@ export function SujetsScreen({ params }: { params: URLSearchParams }) {
   const access = useAccess();
   const choix = params.get("orientation") ?? "";
   const liste = SUJETS.map((s, i) => ({ s, i })).filter(({ s }) => !choix || s.orientation.includes(choix));
+  const gratuits = liste.filter(({ i }) => i < FREE_SUBJECTS).length;
 
   return (
     <Page>
       <SujetsOnglets actif="corriges" />
       <PageHeader title="Sujets corrigés" compact>
-        {access.premium ? `${SUJETS.length} sujets type bac, tous corrigés.` : <>{FREE_SUBJECTS} gratuits sur {SUJETS.length}. <AchatLien label="Tout débloquer" /></>}
+        {access.premium ? `${plural(liste.length, "sujet")} type bac, ${liste.length > 1 ? "tous corrigés" : "corrigé"}.` : <>{plural(gratuits, "gratuit")} sur {liste.length}. <AchatLien label="Tout débloquer" /></>}
       </PageHeader>
 
-      <div class="sticky-bar">
-      <div class="chips" role="group" aria-label="Filtrer par orientation">
-        <button type="button" class="chip" aria-pressed={!choix} onClick={() => replaceRoute(href(["sujets"]))}>Tous</button>
-        {ORIENTATIONS.map(o => (
-          <button key={o} type="button" class="chip" aria-pressed={choix === o}
-            onClick={() => replaceRoute(href(["sujets"], choix === o ? undefined : { orientation: o }))}>
-            {o}
-          </button>
-        ))}
-      </div>
-      </div>
+      <Filtre label="Filtrer par orientation" choix={choix} options={ORIENTATIONS.map(o => ({ valeur: o, nom: o }))}
+        onChoix={o => replaceRoute(href(["sujets"], o ? { orientation: o } : undefined))} />
 
       {liste.length ? (
         <ol class="list" aria-label="Sujets">

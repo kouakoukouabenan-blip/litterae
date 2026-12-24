@@ -3,6 +3,7 @@ import { LienDevoirs, TuileDevoirs } from "../components/TuileDevoirs";
 import { Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Page } from "../components/Page";
+import { Filtre } from "../components/Filtre";
 import { Icon } from "../components/Icon";
 import { Texte } from "../components/Texte";
 import { Segments } from "../components/SujetsOnglets";
@@ -344,14 +345,7 @@ function useFiltreGenre<T extends TexteEtudie>(cle: string, textes: T[]) {
   const presents: string[] = [...(textes.some(t => t.bac) ? ["Bac"] : []), ...GENRES_CC.filter(g => textes.some(t => genreDe(t) === g))];
   const actif = presents.includes(choix) ? choix : "";
   const barre = (
-    <div class="sticky-bar">
-      <div class="chips" role="group" aria-label="Filtrer par genre">
-        <button type="button" class="chip" aria-pressed={!actif} onClick={() => setChoix("")}>Tous</button>
-        {presents.map(g => (
-          <button key={g} type="button" class="chip" aria-pressed={actif === g} onClick={() => setChoix(actif === g ? "" : g)}>{g}</button>
-        ))}
-      </div>
-    </div>
+    <Filtre label="Filtrer par genre" choix={actif} options={presents.map(g => ({ valeur: g, nom: g }))} onChoix={setChoix} />
   );
   const liste = actif === "Bac" ? textes.filter(t => t.bac).sort((a, b) => b.bac! - a.bac!)
     : actif ? textes.filter(t => genreDe(t) === actif) : textes;

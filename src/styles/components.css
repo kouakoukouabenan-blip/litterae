@@ -239,6 +239,27 @@
 .sticky-bar .search-bar { max-width: none; }
 @media (min-width: 720px) { .sticky-bar .search-bar { max-width: 44rem; } }
 
+/* Un seul bouton « Filtrer » dans la barre figée, et sa liste déroulante. */
+.filtre { position: relative; width: fit-content; }
+.filtre-bouton {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4);
+  border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink);
+  font-size: var(--text-sm); font-weight: 600;
+}
+.filtre-bouton.is-actif { background: var(--green); border-color: var(--green); color: #fff; }
+.filtre-bouton[aria-expanded="true"] .icon:last-child { transform: rotate(180deg); }
+.filtre-liste {
+  position: absolute; top: calc(100% + 6px); left: 0; min-width: 15rem; max-height: min(26rem, 60vh); overflow-y: auto;
+  padding: var(--s2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(26, 26, 26, .16);
+}
+.filtre-option {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 44px;
+  padding: 0 var(--s3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); text-align: left; font-size: var(--text-sm);
+}
+.filtre-option:hover { background: var(--green-tint); }
+.filtre-option[aria-pressed="true"] { color: var(--green); font-weight: 700; }
+
 /* En-tête resserré des pages de liste, pour laisser la place au contenu. */
 .page-header-compact { margin-bottom: var(--s3); }
 .page-header-compact .lede { margin-top: var(--s1); }

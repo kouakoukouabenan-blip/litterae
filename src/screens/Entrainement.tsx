@@ -3,16 +3,22 @@ import type { RefObject } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { PageHeader } from "../components/PageHeader";
+import { Filtre } from "../components/Filtre";
 import { Icon } from "../components/Icon";
 import { numero, SESSION_PARTIELS, sujetsEntrainement, villesPartiel } from "../lib/entrainement";
 import { avancement, lireBrouillon } from "../lib/atelier";
 import { read, write } from "../lib/storage";
+import { plural } from "../lib/text";
 import { SujetsOnglets } from "../components/SujetsOnglets";
 import { EmptyState } from "../components/EmptyState";
 import { fonctionsDuSujet } from "../lib/defi";
 import { href, replaceRoute } from "../lib/router";
 import { FONCTIONS } from "../data/types";
 
+/** Choix du filtre qui montre les sujets des derniers partiels (les autres choix sont des fonctions). */
+const PARTIELS = "partiels";
+/** Choix du filtre selon le travail de l'élève : commencé mais pas fini, ou fait à 100 %. */
+const EN_COURS = "en-cours", TERMINES = "termines";
 const GUIDE_VU = "atelier-guide-vu";
 
 const GUIDE: [string, string][] = [
@@ -57,7 +63,11 @@ export function EntrainementScreen({ params }: { params: URLSearchParams }) {
   const tous = sujetsEntrainement();
   const choix = params.get("fonction") ?? "";
   const partiels = params.get("partiels") === "1";
-  const sujets = partiels ? tous.filter(s => s.partiel === SESSION_PARTIELS)
+  const etat = params.get("etat") ?? "";
+  const pctDe = (num: string) => avancement(lireBrouillon(num));
+  const sujets = etat === EN_COURS ? tous.filter(s => { const p = pctDe(s.num); return p > 0 && p < 100; })
+    : etat === TERMINES ? tous.filter(s => pctDe(s.num) === 100)
+    : partiels ? tous.filter(s => s.partiel === SESSION_PARTIELS)
     : choix ? tous.filter(s => fonctionsDuSujet(s.num).includes(choix as never)) : tous;
   const dialogue = useRef<HTMLDialogElement>(null);
   const [cible, setCible] = useState<string | null>(null);
@@ -71,21 +81,17 @@ export function EntrainementScreen({ params }: { params: URLSearchParams }) {
     <Page title="Sujets d'entraînement">
       <SujetsOnglets actif="entrainement" />
       <PageHeader title="Sujets d'entraînement" compact>
-        {tous.length} sujets à rédiger seul, pas à pas.{" "}
+        {etat === EN_COURS ? `${plural(sujets.length, "sujet")} en cours.`
+          : etat === TERMINES ? `${plural(sujets.length, "sujet terminé", "sujets terminés")}.`
+          : `${plural(sujets.length, "sujet")} à rédiger seul, pas à pas.`}{" "}
         <button type="button" class="link-btn guide-lien" onClick={() => ouvrirGuide(null)}>Comment ça marche ?</button>
       </PageHeader>
-      <div class="sticky-bar">
-        <div class="chips" role="group" aria-label="Filtrer par fonction">
-          <button type="button" class="chip" aria-pressed={!choix && !partiels} onClick={() => replaceRoute(href(["entrainement"]))}>Tous</button>
-          <button type="button" class="chip" aria-pressed={partiels}
-            onClick={() => replaceRoute(href(["entrainement"], partiels ? undefined : { partiels: "1" }))}>Partiels {SESSION_PARTIELS}</button>
-          {FONCTIONS.map(f => (
-            <button key={f} type="button" class="chip" aria-pressed={choix === f}
-              onClick={() => replaceRoute(href(["entrainement"], choix === f ? undefined : { fonction: f }))}>{f}</button>
-          ))}
-        </div>
-      </div>
-      {!sujets.length && <EmptyState title="Aucun sujet pour cette fonction">Choisis une autre fonction ou « Tous ».</EmptyState>}
+      <Filtre label="Filtrer les sujets" choix={etat || (partiels ? PARTIELS : choix)}
+        options={[{ valeur: EN_COURS, nom: "En cours" }, { valeur: TERMINES, nom: "Terminés" }, { valeur: PARTIELS, nom: `Partiels ${SESSION_PARTIELS}` }, ...FONCTIONS.map(f => ({ valeur: f, nom: f }))]}
+        onChoix={v => replaceRoute(href(["entrainement"], !v ? undefined : v === EN_COURS || v === TERMINES ? { etat: v } : v === PARTIELS ? { partiels: "1" } : { fonction: v }))} />
+      {!sujets.length && (etat === EN_COURS ? <EmptyState title="Aucun sujet en cours">Un sujet arrive ici dès que tu commences à le traiter.</EmptyState>
+        : etat === TERMINES ? <EmptyState title="Aucun sujet terminé">Un sujet arrive ici quand toutes ses étapes sont remplies.</EmptyState>
+        : <EmptyState title="Aucun sujet pour cette fonction">Choisis une autre fonction ou « Tous ».</EmptyState>)}
       <ol class="list entrainement-liste" aria-label="Sujets d'entraînement">
         {sujets.map(s => {
           const b = lireBrouillon(s.num);

@@ -14,6 +14,25 @@ export const sansEtoiles = (s: string | null | undefined) => String(s ?? "").rep
 
 export const plural = (n: number, one: string, many = one + "s") => `${n} ${n > 1 ? many : one}`;
 
+/**
+ * Citation prête à être mise entre guillemets par l'écran. Un énoncé collé en entier dans le tableau de bord
+ * (« Yves Berger affirme : « C'est… » ») garde seulement la citation si l'auteur est déjà connu par ailleurs ;
+ * sinon rien n'est retiré, et les guillemets intérieurs deviennent “ ”.
+ */
+export function citationNue(texte: string, auteur = ""): string {
+  let t = texte.trim();
+  const seule = t.match(/^«\s*([^«»]+?)\s*»?\s*\.?$/);
+  if (seule) return seule[1];
+  const m = t.match(/^([^«»]{2,120}?)\s*:\s*«\s*([^«»]+?)\s*(?:»\s*\.?\s*)*$/);
+  const mots = normalize(auteur.split(/,| — /)[0]).split(" ");
+  const nom = mots[mots.length - 1];
+  if (m && nom && normalize(m[1]).split(/[^a-z0-9-]+/).includes(nom)) return m[2];
+  if (!/[«»]/.test(t)) return t;
+  t = t.replace(/«\s*/g, "“").replace(/\s*»/g, "”");
+  const manque = t.split("“").length - t.split("”").length;
+  return manque > 0 ? t + "”".repeat(manque) : t;
+}
+
 /** Découpe un texte en morceaux pour surligner les termes cherchés. */
 export function splitHighlight(text: string, terms: string[]): { t: string; hit: boolean }[] {
   if (!terms.length) return [{ t: text, hit: false }];

@@ -3,6 +3,7 @@ import type { Fonction } from "../data/types";
 import banque from "../data/entrainement.json";
 import { contenuLibre } from "./libre";
 import { read, write } from "./storage";
+import { citationNue } from "./text";
 
 /** Énoncé d'un sujet à rédiger dans l'atelier : un sujet corrigé (sans son corrigé) ou un sujet ajouté par l'éditeur. */
 export interface SujetEntrainement {
@@ -72,7 +73,7 @@ export const sujetBanque = (num: string) => num.startsWith("t") ? BANQUE.find(s 
 
 /** Les sujets de devoir de l'élève, puis ceux ajoutés depuis le tableau de bord (les plus récents en tête), puis les sujets des derniers partiels, puis les sujets corrigés, puis la banque. */
 export function sujetsEntrainement(): SujetEntrainement[] {
-  const ajoutes = (contenuLibre()?.entrainement ?? []).map(e => ({ num: e.id, citation: e.citation, auteur: e.auteur, consigne: e.consigne || CONSIGNE, ajoute: true }));
+  const ajoutes = (contenuLibre()?.entrainement ?? []).map(e => ({ num: e.id, citation: citationNue(e.citation, e.auteur), auteur: e.auteur, consigne: e.consigne || CONSIGNE, ajoute: true }));
   const perso = sujetsPerso().map(e => ({ num: e.num, citation: e.citation, auteur: e.auteur, consigne: e.consigne || CONSIGNE, perso: true }));
   const partiels = BANQUE.filter(s => s.partiel === SESSION_PARTIELS);
   const corriges = SUJETS.map(s => ({ num: s.num, citation: s.citation, auteur: s.auteur, consigne: CONSIGNE, partiel: CORRIGES_PARTIELS[s.num] }));
