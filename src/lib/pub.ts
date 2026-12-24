@@ -4,7 +4,7 @@ import { noter } from "./stats";
 import { read, useStored, write } from "./storage";
 
 /** Pub vidéo de l'accueil, réglée dans le tableau de bord (Annonces › Pub vidéo). Le numéro change avec la vidéo. */
-export interface Pub { id: string; lien: string; /** Largeur divisée par hauteur, entre 2 et 4. */ ratio: number }
+export interface Pub { id: string; /** Vide : toucher la vidéo la ferme, rien ne s'ouvre. */ lien: string; /** Largeur divisée par hauteur, entre 2 et 4. */ ratio: number; /** Surprise au toucher d'une vidéo sans lien. */ message?: string; pluie?: "neige" | "confettis" }
 
 const RESERVE = "litterae-pub";
 /** Vidéo touchée ou fermée par l'élève : elle ne revient pas, jusqu'à la prochaine. */
@@ -47,7 +47,7 @@ const adresses = (p: Pub) => ({ affiche: `${SERVEUR_URL}/pub/affiche?id=${p.id}`
 export function usePub() {
   const [recue] = useStored<Pub | null>("pub", null);
   const [fermee, setFermee] = useState(() => read(FERMEE, ""));
-  const pub = recue && recue.id !== fermee && /^(https:\/\/|#\/)/.test(recue.lien) ? recue : null;
+  const pub = recue && recue.id !== fermee && /^(https:\/\/|#\/|$)/.test(recue.lien ?? "") ? recue : null;
   const id = pub?.id;
   const [fichiers, setFichiers] = useState<{ id?: string; affiche?: string; video?: string }>(() => ({ id: read(PRETE, "") }));
 

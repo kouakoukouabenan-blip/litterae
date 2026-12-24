@@ -532,6 +532,13 @@
 .pub-fermer { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; background: none; cursor: pointer; }
 .pub-fermer span { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; }
 .pub-fermer .icon { color: #fff; }
+/* Surprise au toucher d'une vidéo sans lien : tout l'écran, en fondu. */
+.surprise { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: var(--s4); background: #0A2B20; opacity: 0; transition: opacity .5s ease; cursor: pointer; }
+.surprise-la { opacity: 1; }
+.surprise canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.surprise p { position: relative; margin: 0; max-width: 18ch; text-align: center; color: #fff; font: 700 2.25rem/1.25 var(--font-title); overflow-wrap: anywhere; transform: translateY(14px); opacity: 0; transition: opacity 1.1s ease .25s, transform 1.4s cubic-bezier(.22, .8, .3, 1) .25s; }
+.surprise-la p { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .surprise p { transform: none; transition: none; } }
 .prochaine-recompense { background: var(--ochre-pale); color: var(--ochre-text); }
 .prochaine-recompense:hover { background: var(--ochre-pale); }
 .prochaine-recompense .prochaine-etiquette { color: var(--orange-text); }

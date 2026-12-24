@@ -2,12 +2,13 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { usePub } from "../lib/pub";
 import { Icon } from "./Icon";
+import { montrerSurprise } from "./Surprise";
 
 const FONDU = 220;
 const calme = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Pub vidéo de l'accueil, à la place de la carte habituelle (`children`). Touchée, elle ouvre son lien et disparaît ;
+ * Pub vidéo de l'accueil, à la place de la carte habituelle (`children`). Touchée, elle ouvre son lien et disparaît ; sans lien, elle peut montrer une surprise ;
  * la croix la ferme sans rien ouvrir. La carte revient alors en fondu, la hauteur suit en douceur.
  */
 export function PubOuCarte({ children }: { children: ComponentChildren }) {
@@ -35,15 +36,18 @@ export function PubOuCarte({ children }: { children: ComponentChildren }) {
 
   const partir = (parLien: boolean) => { if (!depart) { setDepart(true); fermer(parLien, calme() ? 0 : FONDU); } };
   const externe = pub?.lien.startsWith("http");
+  const images = <>
+    {affiche && <img src={affiche} alt="" />}
+    {video && <video ref={lecteur} class={enLecture ? "pub-lecture" : ""} src={video} muted loop autoplay playsInline disablePictureInPicture onPlaying={() => setEnLecture(true)} />}
+  </>;
   return (
     <div class="pub-boite" ref={boite}>
       {!pub ? children : (
         <div class={`pub-video${depart ? " pub-depart" : ""}`} style={{ paddingTop: `${100 / pub.ratio}%` }}>
-          <a href={pub.lien} aria-label="Publicité : en savoir plus" {...(externe ? { target: "_blank", rel: "noopener" } : {})} onClick={() => partir(true)}>
-            {affiche && <img src={affiche} alt="" />}
-            {video && <video ref={lecteur} class={enLecture ? "pub-lecture" : ""} src={video} muted loop autoplay playsInline disablePictureInPicture onPlaying={() => setEnLecture(true)} />}
-          </a>
-          <button type="button" class="pub-fermer" onClick={() => partir(false)} aria-label="Fermer la publicité"><span><Icon name="close" size={18} /></span></button>
+          {pub.lien
+            ? <a href={pub.lien} aria-label="Publicité : en savoir plus" {...(externe ? { target: "_blank", rel: "noopener" } : {})} onClick={() => partir(true)}>{images}</a>
+            : <div onClick={() => { if (depart) return; if (pub.message) montrerSurprise(pub.message, pub.pluie ?? "neige"); partir(!!pub.message); }}>{images}</div>}
+          <button type="button" class="pub-fermer" onClick={() => partir(false)} aria-label="Fermer la vidéo"><span><Icon name="close" size={18} /></span></button>
         </div>
       )}
     </div>
