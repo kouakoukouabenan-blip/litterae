@@ -10,6 +10,8 @@ const RESERVE = "litterae-pub";
 /** Vidéos touchées ou fermées par l'élève : elles ne reviennent pas, même rallumées plus tard. */
 const FERMEE = "pub-fermee";
 const VUE = "pub-vue";
+/** Vidéos déjà touchées : revues et touchées de nouveau, elles ne sont comptées qu'une fois par téléphone. */
+const TOUCHEE = "pub-touchee";
 /** Numéros gardés (la première version n'en gardait qu'un, écrit seul). */
 const liste = (cle: string) => { const v = read<string | string[]>(cle, []); return Array.isArray(v) ? v : [v]; };
 const ajouter = (cle: string, id: string) => { if (!liste(cle).includes(id)) write(cle, [...liste(cle), id].slice(-60)); };
@@ -51,7 +53,11 @@ const adresses = (p: Pub) => ({ affiche: `${SERVEUR_URL}/pub/affiche?id=${p.id}`
 export function usePub() {
   const [recue] = useStored<Pub | null>("pub", null);
   const [fermees, setFermees] = useState(() => liste(FERMEE));
-  const pub = recue && !fermees.includes(recue.id) && !(recue.fin && recue.fin <= Date.now()) && /^(https:\/\/|#\/|$)/.test(recue.lien ?? "") ? recue : null;
+  const allumee = recue && !(recue.fin && recue.fin <= Date.now()) && /^(https:\/\/|#\/|$)/.test(recue.lien ?? "") ? recue : null;
+  const fermee = !!allumee && fermees.includes(allumee.id);
+  /** Pub fermée que l'élève a demandé à revoir : montrée jusqu'à ce qu'il la referme. */
+  const [revue, setRevue] = useState<string | null>(null);
+  const pub = allumee && (!fermee || revue === allumee.id) ? allumee : null;
   const id = pub?.id;
   const [fichiers, setFichiers] = useState<{ id?: string; affiche?: string; video?: string }>(() => ({ id: read(PRETE, "") }));
 
@@ -68,7 +74,7 @@ export function usePub() {
         if ("caches" in window) caches.open(RESERVE).then(async c => { for (const r of await c.keys()) if (!r.url.endsWith(`id=${pub.id}`)) c.delete(r); }).catch(() => {});
       }
       if (!imageSeule()) return garder(video).then(url => poser({ video: url }));
-    }).catch(() => {});
+    }).catch(() => { if (!parti && read(PRETE, "") !== pub.id) setRevue(null); });
     return () => { parti = true; };
   }, [id]);
 
@@ -83,12 +89,14 @@ export function usePub() {
     pub: montree,
     affiche: fichiers.affiche,
     video: fichiers.video,
+    /** Rouvre la pub fermée tant qu'elle est allumée (null : rien à revoir). */
+    revoir: allumee && fermee && !montree ? () => setRevue(allumee.id) : null,
     /** Retenu tout de suite sur le téléphone ; l'écran change après le fondu. */
     fermer(parLien: boolean, fondu: number) {
       if (!pub) return;
       ajouter(FERMEE, pub.id);
-      if (parLien) noter({ t: "clic", ref: `pub-${pub.id}` });
-      setTimeout(() => setFermees(x => [...x, pub.id]), fondu);
+      if (parLien && !liste(TOUCHEE).includes(pub.id)) { ajouter(TOUCHEE, pub.id); noter({ t: "clic", ref: `pub-${pub.id}` }); }
+      setTimeout(() => { setRevue(null); setFermees(x => [...x, pub.id]); }, fondu);
     }
   };
 }
