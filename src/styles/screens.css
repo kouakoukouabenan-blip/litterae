@@ -799,21 +799,9 @@
 .cc-suivant { margin-top: var(--s5); }
 /* Atelier du commentaire composé */
 .cc-btn-discret { background: none; border: 1px solid var(--line-strong); color: var(--ink); }
-.cc-etapes { list-style: none; padding: 0; margin: 0 0 var(--s4); display: flex; gap: var(--s2); }
-.cc-etape { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-weight: 700; font-size: var(--text-sm); display: grid; place-items: center; cursor: pointer; }
-.cc-etape.faite { background: var(--green-tint); border-color: var(--green); color: var(--green); }
-.cc-etape.actif { background: var(--orange); border-color: var(--orange); color: #fff; }
 .cc-champ { display: flex; flex-direction: column; gap: 4px; margin-bottom: var(--s4); }
 .cc-champ-label { font-weight: 700; font-size: var(--text-sm); color: var(--ink-strong); }
 .cc-champ .textarea, .cc-champ .input { width: 100%; box-sizing: border-box; }
-.cc-outils { display: flex; gap: var(--s2); margin-bottom: var(--s3); flex-wrap: wrap; }
-.cc-outil { flex: 1 1 140px; min-height: 44px; display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: var(--text-sm); text-align: left; cursor: pointer; }
-.cc-outil.actif { border-width: 2px; font-weight: 700; }
-.cc-outil.outil-1.actif { border-color: var(--green); }
-.cc-outil.outil-2.actif { border-color: var(--orange); }
-.cc-outil-trait { flex: none; width: 18px; height: 4px; border-radius: 2px; }
-.outil-1 .cc-outil-trait, .cc-outil.outil-1 .cc-outil-trait { background: var(--green); }
-.cc-outil.outil-2 .cc-outil-trait { background: var(--orange); }
 .cc-souligner { font: 400 var(--text-sm)/1.9 var(--font-title); user-select: none; -webkit-user-select: none; }
 .cc-souligner-ligne { margin: 0; position: relative; padding-left: 2rem; }
 .cc-souligner-ligne.par { margin-top: var(--s3); }
@@ -853,8 +841,6 @@
 @media (max-width: 360px) { .topbar .brand { font-size: 1.125rem; } .topbar-inner { gap: 4px; } .methode-bouton { padding: 0 8px; } }
 /* Atelier, étape « Analyser » : indices analysés ensemble */
 .cc-fiche-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
-.cc-regrouper { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 36px; font-size: var(--text-xs); font-weight: 700; color: var(--muted); cursor: pointer; }
-.cc-regrouper input { width: 18px; height: 18px; accent-color: var(--green); }
 .cc-fiche-cochee { box-shadow: inset 0 0 0 2px var(--green); }
 .cc-fiche-ensemble { border-left: 4px solid var(--orange); }
 .cc-natures { display: flex; flex-wrap: wrap; gap: 6px; }
