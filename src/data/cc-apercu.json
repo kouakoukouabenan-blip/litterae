@@ -25,6 +25,12 @@
    "blocs": []
   },
   {
+   "id": "analyser",
+   "titre": "Comment analyser les indices",
+   "duree": "30 min",
+   "blocs": []
+  },
+  {
    "id": "interpreter",
    "titre": "Interpréter les indices",
    "duree": "15 min",

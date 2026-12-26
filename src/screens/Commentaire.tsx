@@ -209,7 +209,25 @@ function BlocLeconCC({ b }: { b: BlocCC }) {
         <ul class="bullets">{b.plie.liste.map(x => <li key={x}><Texte text={x} /></li>)}</ul>
       </details>
     );
+  if ("def" in b && b.def.some(([, v]) => ANALYSES.test(v)))
+    return <dl class="def">{b.def.map(([k, v]) => [<dt key={k}>{k}</dt>, <dd key={k + "d"}><Outil text={v} /></dd>])}</dl>;
   return <Bloc b={b} />;
+}
+
+const ANALYSES = /Analyses? possibles? : /;
+
+/** Un outil d'analyse : comment le reconnaître, l'exemple, puis les analyses possibles, chacun sur sa ligne. */
+function Outil({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/ (?=Exemple(?: célèbre)? : |Analyses? possibles? : )/).map(x => {
+        const label = /^(Exemple(?: célèbre)?|Analyses? possibles?) : /.exec(x);
+        return label
+          ? <span key={x} class={`outil-ligne ${ANALYSES.test(x) ? "outil-analyses" : ""}`}><strong>{`${label[1]}\u00a0:`}</strong> <Texte text={x.slice(label[0].length)} /></span>
+          : <span key={x} class="outil-ligne"><Texte text={x} /></span>;
+      })}
+    </>
+  );
 }
 
 /** Quiz en bas d'une leçon : les questions ratées reviennent dans les révisions. */

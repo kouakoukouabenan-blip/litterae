@@ -756,6 +756,10 @@
 .cc-plie { margin: var(--s2) 0 var(--s4); padding: var(--s2) var(--s3); background: var(--surface); border-radius: var(--radius-sm); }
 .cc-plie summary { cursor: pointer; color: var(--orange-text); font-weight: 600; min-height: 32px; display: flex; align-items: center; }
 .cc-plie .bullets { margin-top: var(--s2); }
+.outil-ligne { display: block; }
+.outil-ligne + .outil-ligne { margin-top: 6px; }
+.outil-ligne strong { color: var(--muted); font-weight: 600; }
+.outil-analyses strong { color: var(--orange-text); }
 .cc-transition { padding: var(--s3); background: var(--ochre-pale); border-radius: var(--radius-sm); }
 .cc-axe > p + p { margin-top: var(--s3); }
 .cc-formules, .cc-procedes { display: grid; gap: var(--s3); margin-top: var(--s4); }
