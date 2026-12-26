@@ -95,7 +95,19 @@
 .atelier-cc .guide-indice .btn { min-height: 42px; padding: 0 var(--s4); font-size: var(--text-sm); }
 .atelier-cc .guide-indice .cc-btn-discret { border: 0; padding: 0; color: var(--muted); font-size: var(--text-xs); }
 
+.atelier-cc .guide-pas li { height: auto; padding-top: 5px; border-top: 4px solid var(--line-strong); border-radius: 0; background: none; color: var(--muted); font-size: .6875rem; line-height: 1.25; }
+.atelier-cc .guide-pas .passe { border-color: var(--green); }
+.atelier-cc .guide-pas .actif { border-color: var(--orange); color: var(--ink-strong); font-weight: 700; }
+.guide-outils { padding: 0 0 var(--s3) var(--s3); }
+.guide-outil { width: 100%; min-height: 48px; padding: var(--s2) var(--s3); border: 0; border-left: 3px solid var(--line-strong); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.guide-outil + .guide-outil { margin-top: var(--s1); }
+.guide-outil:hover, .guide-outil:active { border-left-color: var(--green); background: var(--green-tint); }
+.guide-outil strong, .guide-outil .meta { display: block; }
+.guide-texte-lu p { white-space: pre-line; font-size: var(--text-xs); }
+
 /* Une seule action forte par écran */
+/* Pendant les questions, rien d'autre à toucher : la navigation revient quand l'élève a fini ou fermé. */
+.at-corps:has(.guide-indice) ~ .at-nav, .cc-groupe:has(.guide-indice) > .at-lien { display: none; }
 .at-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s5); }
 .at-nav .btn { min-width: 0; }
 .at-retour { display: inline-flex; align-items: center; gap: var(--s1); min-height: 44px; padding: 0 var(--s2) 0 0; border: 0; background: none; color: var(--muted); font: 600 var(--text-xs)/1 var(--font-text); cursor: pointer; }

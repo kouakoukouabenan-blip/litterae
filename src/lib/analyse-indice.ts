@@ -11,17 +11,17 @@ export function reperes(brut: string, vue: "figure" | "grammaire"): string[] {
   const q: string[] = [];
   if (vue === "figure") {
     const outil = a("comme", "tel", "telle", "tels", "telles", "semblable", "semblables", "pareil", "pareille");
-    if (outil) q.push(`Il y a « ${outil} » dans ta citation : est-ce que l'auteur compare ?`);
+    if (outil) q.push(`Je vois « ${outil} » : est-ce que l'auteur compare deux choses ?`);
     const double = m.find((x, k) => x.length > 3 && m.indexOf(x) !== k);
-    if (double) q.push("Un même mot revient dans ta citation : pourquoi l'auteur le répète-t-il ?");
+    if (double) q.push("Je vois un mot qui revient : est-ce une répétition ?");
   } else {
-    if (/\?/.test(brut)) q.push("Il y a un point d'interrogation : quel est le type de phrase ?");
-    if (/!/.test(brut)) q.push("Il y a un point d'exclamation : quel sentiment s'exprime ?");
+    if (/\?/.test(brut)) q.push("Je vois « ? » : est-ce que la phrase pose une question ?");
+    if (/!/.test(brut)) q.push("Je vois « ! » : est-ce de la colère, de la joie, de la douleur ?");
     const ne = m.findIndex(x => x === "ne" || x === "n");
     if (ne > -1 || m.includes("ni")) q.push(ne > -1 && !a("pas", "jamais", "plus", "rien", "point", "personne", "ni") && m.slice(ne).some(x => x === "que" || x === "qu")
-      ? "Il y a « ne… que » : l'auteur nie-t-il, ou veut-il dire « seulement » ?" : "Il y a une négation : que manque-t-il, que refuse-t-on ?");
+      ? "Je vois « ne… que » : cela veut dire « seulement »." : "Je vois une phrase qui dit non : qu'est-ce qui manque, ou qu'est-ce qu'on refuse ?");
     const pronom = a("je", "tu", "nous", "vous", "on");
-    if (pronom) q.push(`Il y a « ${pronom} » : qui parle, et à qui ?`);
+    if (pronom) q.push(`Je vois « ${pronom} » : qui parle, et à qui ?`);
   }
   return q.slice(0, 2);
 }
@@ -40,10 +40,10 @@ const sansDebut = (s: string) => s.trim().replace(/^(cela|ça|elle|il)\s+(montre
 /** Conseils avant d'assembler la phrase ; vide si rien à signaler. */
 export function conseils(sens: string, brut: string): string[] {
   const s = sansDebut(sens), m = decoupe(s), c: string[] = [];
-  if (m.length < 5) c.push("C'est un peu court. Dis qui, quoi, et ce que le lecteur ressent.");
-  if (/plus beau|plus belle|embellir|attirer l.attention|joli/i.test(s)) c.push("Cette idée irait avec n'importe quel texte. Dis ce qui est vrai pour celui-ci.");
+  if (m.length < 5) c.push("C'est un peu court. Dis de qui on parle et ce qui lui arrive.");
+  if (/plus beau|plus belle|embellir|attirer l.attention|joli/i.test(s)) c.push("On pourrait dire cela de tous les textes. Dis ce qui se passe dans celui-ci.");
   const forts = m.filter(x => x.length > 3), cit = decoupe(brut);
-  if (forts.length > 2 && forts.filter(x => cit.includes(x)).length / forts.length > 0.6) c.push("Tu répètes la citation. Explique plutôt ce qu'elle fait comprendre ou ressentir.");
+  if (forts.length > 2 && forts.filter(x => cit.includes(x)).length / forts.length > 0.6) c.push("Tu répètes les mots du texte. Dis plutôt ce qu'ils font comprendre.");
   return c;
 }
 

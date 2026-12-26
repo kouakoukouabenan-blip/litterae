@@ -45,14 +45,14 @@ const MORCEAUX = ["Introduction", "Développement", "Conclusion"];
 const RAPPELS: { court: string; cours: string[]; lecon: string }[] = [
   { court: "Lis le texte deux fois, puis note ce que tu as compris.", lecon: "comprendre",
     cours: ["Interroge d'abord le paratexte : l'auteur, le titre, l'œuvre et la date te donnent tes premières hypothèses.", "Pose ensuite ton diagnostic avec les 3 T : type, tonalité, thème."] },
-  { court: "Recopie les deux centres d'intérêt, dans l'ordre.", lecon: "definition",
-    cours: ["La consigne te donne presque toujours les deux centres d'intérêt."] },
-  { court: "Touche le premier mot d'un indice, puis le dernier.", lecon: "sous-titres",
-    cours: ["Choisis un centre d'intérêt, puis souligne chaque indice qui te fait penser à lui.", "Touche un indice souligné pour l'effacer.", "Un même indice peut être souligné pour les deux centres."] },
-  { court: "Mets ensemble les indices qui se ressemblent.", lecon: "sous-titres",
+  { court: "Lis la consigne et recopie les deux idées qu'elle te demande de montrer.", lecon: "definition",
+    cours: ["Ces deux idées s'appellent les centres d'intérêt. La consigne te les donne presque toujours, dans l'ordre."] },
+  { court: "Cherche un passage qui prouve l'idée choisie. Touche son premier mot, puis son dernier mot.", lecon: "sous-titres",
+    cours: ["Chaque passage souligné s'appelle un indice. Choisis un centre d'intérêt, puis souligne ses indices.", "Touche un indice souligné pour l'effacer.", "Un même indice peut être souligné pour les deux centres."] },
+  { court: "Mets ensemble les indices qui disent la même chose, puis donne un titre au groupe.", lecon: "sous-titres",
     cours: ["Coche les indices qui se ressemblent, forme un groupe, puis donne-lui un titre.", "Ce titre est un sous-titre : il dit une idée, pas un procédé."] },
-  { court: "Pour chaque indice, dis comment et pourquoi.", lecon: "analyser",
-    cours: ["Comment l'auteur le dit : le procédé. Pourquoi il le dit ainsi : l'effet, le sens.", "Tu ne sais pas quoi dire d'un indice ? « Analyser pas à pas » te pose les bonnes questions, dans l'ordre de la leçon.", "Des indices vont ensemble (un champ lexical, une même figure, des verbes au même temps) ? Touche « Regrouper » pour les analyser en une fois."] },
+  { court: "Un indice, c'est un passage que tu as souligné. Touche-le, puis réponds aux questions.", lecon: "analyser",
+    cours: ["Analyser un indice, c'est dire deux choses : ce que l'auteur utilise (une image, une répétition, un verbe au futur…) et ce que cela montre.", "Exemple : « Cet homme est un lion. » L'auteur utilise une métaphore. Cela montre que cet homme est courageux.", "Plusieurs indices se ressemblent ? Touche « Analyser plusieurs indices ensemble », sous la liste."] },
   { court: "Mets ton brouillon en phrases.", lecon: "developpement",
     cours: ["Écris un paragraphe par sous-titre, sans mettre de titres dans la copie.", "Fais une transition entre les deux centres d'intérêt."] }
 ];
@@ -109,7 +109,7 @@ function Champ({ label, sousOnglet, aide, exemple, valeur, lignes = 2, onInput }
 
 /** Comment et pourquoi passent au second plan quand l'élève a déjà sa phrase rédigée. */
 function Replie({ si, children }: { si: boolean; children: ComponentChildren }) {
-  return si ? <details class="at-plie"><summary>Voir le comment et le pourquoi<Icon name="expand_more" size={16} /></summary>{children}</details> : <>{children}</>;
+  return si ? <details class="at-plie"><summary>Voir mes réponses<Icon name="expand_more" size={16} /></summary>{children}</details> : <>{children}</>;
 }
 
 /** Le texte où l'élève souligne : premier mot, puis dernier mot de l'indice. */
@@ -292,7 +292,7 @@ export function AtelierCC({ id }: { id: string }) {
 
   const etapeAnalyser = () => {
     const blocs = [...at.groupes.filter(g => g.c === c).map(g => ({ id: g.id, titre: g.titre.trim() || "Groupe sans titre", cles: g.indices.filter(k => parCle.has(k)) })),
-      { id: `libres-${c}`, titre: "Indices sans groupe", cles: at.soulignes.filter(s => s.c === c && !groupeDe(cle(s))).map(cle) }].filter(b => b.cles.length);
+      { id: `libres-${c}`, titre: "Indices sans sous-titre", cles: at.soulignes.filter(s => s.c === c && !groupeDe(cle(s))).map(cle) }].filter(b => b.cles.length);
     const liste = blocs.flatMap(b => unites(b.cles));
     // Un seul indice ouvert : le premier qui reste à analyser quand on arrive, puis celui que l'élève touche.
     if (premierOuvert.current.c !== c) premierOuvert.current = { c, cle: liste.find(u => !analysee(u))?.cle ?? "" };
@@ -301,7 +301,7 @@ export function AtelierCC({ id }: { id: string }) {
     return <>
       {choixCentre(c, allerPartie, k => {
         const l = unites([...at.groupes.filter(g => g.c === k).flatMap(g => g.indices.filter(x => parCle.has(x))), ...at.soulignes.filter(s => s.c === k && !groupeDe(cle(s))).map(cle)]);
-        return l.length ? `${l.filter(analysee).length} sur ${l.length}` : "0 indice";
+        return l.length ? `${l.filter(analysee).length} sur ${l.length} expliqué${l.filter(analysee).length > 1 ? "s" : ""}` : "0 indice";
       })}
       {!blocs.length && <p class="meta">Souligne d'abord des indices pour ce centre d'intérêt, à l'étape 3.</p>}
       {blocs.map(b => {
@@ -311,9 +311,9 @@ export function AtelierCC({ id }: { id: string }) {
         return <div key={b.id} class="cc-groupe">
           <div class="at-groupe-tete">
             <h2 class="cc-sous-titre">{b.titre}</h2>
-            {seuls > 1 && <button type="button" class="at-lien" aria-pressed={enChoix} onClick={() => { setRegroupe(enChoix ? "" : b.id); setARegrouper([]); }}>{enChoix ? "Annuler" : "Regrouper"}</button>}
+            {enChoix && <button type="button" class="at-lien" onClick={() => { setRegroupe(""); setARegrouper([]); }}>Annuler</button>}
           </div>
-          {enChoix && <p class="meta">Coche les indices qui vont ensemble (un champ lexical, une même figure, des verbes au même temps) pour les analyser en une fois.</p>}
+          {enChoix && <p class="meta">Coche les indices qui se ressemblent : tu les expliqueras en une seule fois.</p>}
           <ul class="cc-fiches">{unites(b.cles).map(u => {
             const x: Analyse = at.analyses[u.cle] ?? { a: "", i: "" };
             const ecrire = (p: Partial<Analyse>) => maj({ analyses: { ...at.analyses, [u.cle]: { ...x, ...p } } });
@@ -359,27 +359,29 @@ export function AtelierCC({ id }: { id: string }) {
                 changer={g => maj({ guides: { ...at.guides, [u.cle]: g } })} fermer={() => maj({ guides: sansGuide() })}
                 valider={v => maj({ guides: sansGuide(), analyses: { ...at.analyses, [u.cle]: v } })} />
               : vide && !libres.includes(u.cle) ? <div class="guide-appel">
-                <button type="button" class="btn btn-primary" onClick={ouvrirGuide}>Analyser pas à pas</button>
-                <button type="button" class="at-lien" onClick={() => setLibres([...libres, u.cle])}>Écrire sans le guide</button>
+                <button type="button" class="btn btn-primary" onClick={ouvrirGuide}>Répondre aux questions</button>
+                <button type="button" class="at-lien" onClick={() => setLibres([...libres, u.cle])}>Écrire sans aide</button>
                 {separer}
               </div>
               : <>
                 {x.p != null && <Champ label="Ma phrase" valeur={x.p} lignes={3} onInput={v => ecrire({ p: v })} />}
                 <Replie si={x.p != null}>
+                  {e && <p class="meta">Qu'est-ce que ces indices ont en commun ?</p>}
                   {e && <div class="cc-natures" role="group" aria-label="Ce qui les relie">
                     {NATURES.map(n => <button key={n} type="button" class="chip" aria-pressed={e.nature === n} onClick={() => choisir(n)}>{n}</button>)}
                   </div>}
-                  <Champ label="Comment" aide={!e ? "Le procédé." : e.nature === "Autre" ? "Dis toi-même ce qui relie ces indices, puis le procédé." : "Ce qui les relie et le procédé. Complète ou réécris à ta façon."} valeur={x.a} lignes={2} onInput={v => ecrire({ a: v })} />
-                  <Champ label="Pourquoi" aide={e ? undefined : "L'effet, le sens."} valeur={x.i} lignes={2} onInput={v => ecrire({ i: v })} />
+                  <Champ label="Qu'est-ce que l'auteur utilise ?" aide={!e ? "Une image, une répétition, un verbe au futur…" : e.nature === "Autre" ? "Dis ce que ces indices ont en commun." : "Complète la phrase, ou écris-la à ta façon."} valeur={x.a} lignes={2} onInput={v => ecrire({ a: v })} />
+                  <Champ label="Qu'est-ce que cela montre ?" aide="Ce que l'auteur veut faire comprendre ou sentir." valeur={x.i} lignes={2} onInput={v => ecrire({ i: v })} />
                 </Replie>
                 <div class="at-liens">
                   {analysee(u) && reste && <button type="button" class="btn btn-secondary at-petit" onClick={() => ouvrir(reste.cle)}>Indice suivant</button>}
-                  <button type="button" class="at-lien" onClick={ouvrirGuide}>{vide ? "Me faire guider" : "Refaire avec le guide"}</button>
+                  <button type="button" class="at-lien" onClick={ouvrirGuide}>{vide ? "Répondre aux questions" : "Refaire avec les questions"}</button>
                   {separer}
                 </div>
               </>}
             </li>;
           })}</ul>
+          {!enChoix && seuls > 1 && <button type="button" class="at-lien" onClick={() => { setRegroupe(b.id); setARegrouper([]); }}>Analyser plusieurs indices ensemble</button>}
           {enChoix && <button class="btn btn-primary align-start cc-ensemble-btn" disabled={coches.length < 2} onClick={() => {
             const ens: Ensemble = { id: String(Date.now()), cles: b.cles.filter(k => coches.includes(k)), nature: "" };
             // Ce qui était déjà écrit pour ces indices est repris dans l'analyse commune.
@@ -440,11 +442,11 @@ export function AtelierCC({ id }: { id: string }) {
         <div class="at-corps">
           {etape === 0 && <>
             {(t.auteur || t.source) && <p class="meta">{t.auteur}{t.auteur && t.source && ", "}<Texte text={t.source} /></p>}
-            <Champ label="Le paratexte" aide="Ce que t'apprennent l'auteur, le titre, l'œuvre, la date." valeur={at.paratexte} onInput={v => maj({ paratexte: v })} />
-            <Champ label="Type" exemple="Poème, récit, dialogue…" lignes={1} valeur={at.type} onInput={v => maj({ type: v })} />
-            <Champ label="Tonalité" exemple="Lyrique, tragique, satirique…" lignes={1} valeur={at.tonalite} onInput={v => maj({ tonalite: v })} />
-            <Champ label="Thème" exemple="De quoi parle le texte ?" lignes={1} valeur={at.theme} onInput={v => maj({ theme: v })} />
-            <Champ label="L'idée générale" aide="Type + tonalité + thème, en une phrase." valeur={at.idee} onInput={v => maj({ idee: v })} />
+            <Champ label="Autour du texte (le paratexte)" aide="Qui est l'auteur ? Que t'apprennent le titre et la date ?" valeur={at.paratexte} onInput={v => maj({ paratexte: v })} />
+            <Champ label="Quel type de texte ?" exemple="Poème, récit, dialogue…" lignes={1} valeur={at.type} onInput={v => maj({ type: v })} />
+            <Champ label="Quelle tonalité ?" aide="Le sentiment que donne le texte." exemple="Lyrique, tragique, satirique…" lignes={1} valeur={at.tonalite} onInput={v => maj({ tonalite: v })} />
+            <Champ label="Quel thème ?" aide="De quoi parle le texte ?" lignes={1} valeur={at.theme} onInput={v => maj({ theme: v })} />
+            <Champ label="L'idée générale" aide="Réunis le type, la tonalité et le thème dans une seule phrase." valeur={at.idee} onInput={v => maj({ idee: v })} />
           </>}
 
           {etape === 1 && <>
