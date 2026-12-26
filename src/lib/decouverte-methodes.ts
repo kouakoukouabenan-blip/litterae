@@ -1,6 +1,7 @@
 import { read, write, cles } from "./storage";
 import { jourLocal } from "./progres";
 import { METHODES } from "./methodes";
+import { revoirGuidesOnglets } from "./guides-onglets";
 
 /**
  * Faire découvrir les autres méthodes (demande d'Atikan, 2026-11-27 : beaucoup d'élèves ne savent pas
@@ -78,8 +79,17 @@ export function repereVu() {
  */
 const GUIDE = "guide-accueil";              // "a-voir" | "vu"
 export const guideAVoir = () => read<string>(GUIDE, "") === "a-voir";
+/** Les guides des onglets reviennent aussi, à la prochaine ouverture de chacun. */
+export function revoirGuides() { revoirGuidesOnglets(); demanderGuide(); }
 export function demanderGuide() { write(GUIDE, "a-voir"); window.dispatchEvent(new Event("guide-accueil")); }
 export function guideVu() { write(GUIDE, "vu"); }
+/**
+ * La barre du bas a changé et « Mon espace » y est descendu (Atikan, 2026-12-26) : les élèves qui connaissaient
+ * l'ancienne place le voient une fois, à leur première ouverture. Les nouveaux l'apprennent dans le guide de l'accueil.
+ */
+const BARRE = "guide-barre-bas";
+export const guideBarreAVoir = () => !choixAFaire() && !guideAVoir() && read<string>(BARRE, "") !== "vu";
+export const guideBarreVu = () => write(BARRE, "vu");
 /** Élèves déjà inscrits : le guide vient une fois, quand ils donnent leur classe sur l'accueil. */
 export function guideSiJamaisVu() { if (!read<string>(GUIDE, "")) demanderGuide(); }
 

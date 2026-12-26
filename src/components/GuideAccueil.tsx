@@ -1,16 +1,17 @@
 import { useEffect, useState } from "preact/hooks";
 import { useRoute } from "../lib/router";
-import { guideAVoir, guideMethodeAVoir, guideMethodeVu, guideVu, repereVu } from "../lib/decouverte-methodes";
+import { guideAVoir, guideBarreAVoir, guideBarreVu, guideMethodeAVoir, guideMethodeVu, guideVu, repereVu } from "../lib/decouverte-methodes";
 import { useMethode } from "../lib/methodes";
 import { classe, nomClasse } from "../lib/classe";
+import { guideOnglet, guideOngletVu, type Etape } from "../lib/guides-onglets";
 import { occupe } from "./DecouverteMethodes";
 
 /**
  * Guide de l'accueil (Atikan, 2026-12-16) : après le choix de la classe et de la méthode,
  * tout l'écran s'assombrit sauf l'endroit montré, avec une bulle qui explique.
  * Un toucher n'importe où passe à la bulle suivante. Revu depuis Mon espace.
+ * Les mêmes bulles présentent chaque onglet de la barre du bas à sa première ouverture (lib/guides-onglets.ts).
  */
-interface Etape { cible: string; titre: string; texte: () => string }
 
 const COMMUNES: Etape[] = [
   { cible: ".topbar .methode-bouton", titre: "Changer de méthode", texte: () => "Touche ici pour passer de la Dissertation au Commentaire composé ou au Résumé de texte." },
@@ -23,6 +24,12 @@ const COMMUNES: Etape[] = [
     }
   },
   { cible: ".prochaine", titre: "Ta prochaine action", texte: () => "Chaque jour, Litterae te propose ici une chose à faire." }
+];
+
+/** Élèves déjà habitués à l'ancienne disposition : ce qui a changé de place. */
+const BARRE: Etape[] = [
+  { cible: ".bottom-nav-barre", titre: "Une nouvelle barre", texte: () => "Tes onglets sont ici. Touche « Accueil » pour revenir à cette page." },
+  { cible: ".bottom-nav-espace", titre: "Mon espace a changé de place", texte: () => "L'icône n'est plus en haut de l'écran. Touche ce rond pour retrouver ta clé, ta classe et ta progression." }
 ];
 
 const FORMATION: Etape = { cible: ".formation-tuile", titre: "La formation", texte: () => "13 étapes courtes, avec des points à gagner, pour apprendre la méthode en t'amusant." };
@@ -62,11 +69,14 @@ const PAR_METHODE: Record<string, Etape[]> = {
 const AVEC_ARTICLE: Record<string, string> = { dissertation: "la Dissertation littéraire", commentaire: "le Commentaire composé", resume: "le Résumé de texte" };
 const bienvenue = (nom: string): Etape => ({ cible: ".topbar .methode-bouton", titre: `Bienvenue dans ${nom}`, texte: () => "Voici ce que tu trouves ici. Tu peux revenir à ton autre méthode en touchant ce bouton." });
 
-interface Place { trou: { top: number; left: number; width: number; height: number }; bulle: { top?: number; bottom?: number; left: number; width: number }; fleche: number; dessous: boolean }
+interface Place { trou: { top: number; left: number; width: number; height: number }; bulle: { top?: number; bottom?: number; left: number; width: number }; fleche: number; dessous: boolean; collee?: boolean }
 
 const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).getBoundingClientRect().width > 0;
 /** Première cible visible parmi les choix séparés par « | » (barre du bas sur téléphone, onglets en haut sur ordinateur). */
 const trouver = (cible: string) => cible.split("|").map(c => document.querySelector<HTMLElement>(c)).find(visible) ?? null;
+
+/** Place qu'il faut à la bulle au-dessus ou au-dessous de l'endroit montré. Sinon (petit écran), elle se pose en bas, par-dessus. */
+const HAUTEUR_BULLE = 215;
 
 function placer(el: HTMLElement): Place {
   const r = el.getBoundingClientRect();
@@ -77,7 +87,8 @@ function placer(el: HTMLElement): Place {
   const width = Math.min(300, ecran - 24);
   const left = Math.min(Math.max(12, r.left + r.width / 2 - width / 2), ecran - 12 - width);
   const fleche = Math.min(Math.max(14, r.left + r.width / 2 - left - 6), width - 26);
-  const dessous = r.bottom + 14 + 160 < haut || r.top < haut / 2;
+  const dessous = haut - trou.top - trou.height >= HAUTEUR_BULLE;
+  if (!dessous && trou.top < HAUTEUR_BULLE) return { trou, bulle: { bottom: 12, left, width }, fleche, dessous, collee: true };
   return dessous
     ? { trou, bulle: { top: trou.top + trou.height + 12, left, width }, fleche, dessous }
     : { trou, bulle: { bottom: haut - trou.top + 12, left, width }, fleche, dessous };
@@ -85,7 +96,7 @@ function placer(el: HTMLElement): Place {
 
 export function GuideAccueil() {
   const { path } = useRoute();
-  const section = path[0] ?? "accueil";
+  const section = path[0] ?? "accueil", page = path.join("/");
   const [demande, setDemande] = useState(0);
   const [etapes, setEtapes] = useState<Etape[] | null>(null);
   const [i, setI] = useState(0);
@@ -102,9 +113,12 @@ export function GuideAccueil() {
 
   // Attend un accueil libre (fin de l'animation de méthode, pas de fenêtre ouverte), puis commence.
   useEffect(() => {
-    const general = guideAVoir();
-    if (section !== "accueil" || etapes || !(general || guideMethodeAVoir(active.id))) return;
-    const liste = general ? [...COMMUNES, ...(PAR_METHODE[active.id] ?? [])] : [bienvenue(AVEC_ARTICLE[active.id] ?? active.nom), ...(PAR_METHODE[active.id] ?? [])];
+    if (etapes) return;
+    const onglet = section === "accueil" ? undefined : guideOnglet(path, active.id);
+    const general = !onglet && guideAVoir();
+    const barre = !onglet && !general && guideBarreAVoir();
+    if (!onglet && (section !== "accueil" || !(general || barre || guideMethodeAVoir(active.id)))) return;
+    const liste = onglet ? onglet.etapes : barre ? BARRE : general ? [...COMMUNES, ...(PAR_METHODE[active.id] ?? [])] : [bienvenue(AVEC_ARTICLE[active.id] ?? active.nom), ...(PAR_METHODE[active.id] ?? [])];
     let essais = 0;
     const t = setInterval(() => {
       if (++essais > 60) return clearInterval(t);
@@ -113,11 +127,14 @@ export function GuideAccueil() {
       if (!presentes.length) return;
       clearInterval(t);
       setI(0);
-      setPour(general ? "general" : active.id);
+      setPour(onglet ? `onglet:${onglet.id}` : barre ? "barre" : general ? "general" : active.id);
       setEtapes(presentes);
     }, 600);
     return () => clearInterval(t);
-  }, [section, demande, !!etapes, active.id]);
+  }, [page, demande, !!etapes, active.id]);
+
+  // Bouton « retour » du téléphone pendant le guide : on change de page, le guide se ferme (il reviendra la prochaine fois).
+  useEffect(() => { setEtapes(null); setPlace(null); }, [page]);
 
   // Place le trou et la bulle sur l'élément de l'étape (après l'avoir fait venir à l'écran).
   useEffect(() => {
@@ -135,8 +152,15 @@ export function GuideAccueil() {
   }, [etapes, i]);
 
   const finir = () => {
-    if (pour === "general") { guideVu(); repereVu(); }
-    guideMethodeVu(active.id);
+    if (pour.startsWith("onglet:")) {
+      guideOngletVu(pour.slice("onglet:".length));
+      scrollTo({ top: 0, behavior: "smooth" });
+    } else if (pour === "barre") {
+      guideBarreVu();
+    } else {
+      if (pour === "general") { guideVu(); repereVu(); guideBarreVu(); }
+      guideMethodeVu(active.id);
+    }
     setEtapes(null); setPlace(null);
   };
   function suivant() { if (!etapes || i >= etapes.length - 1) finir(); else setI(i + 1); }
@@ -145,14 +169,14 @@ export function GuideAccueil() {
   const e = etapes[i];
   const dernier = i === etapes.length - 1;
   return (
-    <div class={`guide-accueil ${place ? "a-trou" : ""}`} role="dialog" aria-modal="true" aria-label="Guide de l'accueil" onClick={ev => { ev.preventDefault(); ev.stopPropagation(); suivant(); }}>
+    <div class={`guide-accueil ${place ? "a-trou" : ""}`} role="dialog" aria-modal="true" aria-label="Guide" onClick={ev => { ev.preventDefault(); ev.stopPropagation(); suivant(); }}>
       {place && <>
         <div class="guide-trou" style={{ top: `${place.trou.top}px`, left: `${place.trou.left}px`, width: `${place.trou.width}px`, height: `${place.trou.height}px` }} />
-        <div key={i} class={`guide-bulle ${place.dessous ? "" : "is-dessus"}`} style={{
+        <div key={i} class={`guide-bulle ${place.dessous ? "" : "is-dessus"} ${place.collee ? "sans-fleche" : ""}`} style={{
           ...(place.bulle.top !== undefined ? { top: `${place.bulle.top}px` } : { bottom: `${place.bulle.bottom}px` }),
           left: `${place.bulle.left}px`, width: `${place.bulle.width}px`, "--fleche": `${place.fleche}px`
         }}>
-          <p class="guide-compte">{i + 1} / {etapes.length}</p>
+          {etapes.length > 1 && <p class="guide-compte">{i + 1} / {etapes.length}</p>}
           <p><strong>{e.titre}</strong>{e.texte()}</p>
           <div class="guide-actions">
             {!dernier && <button type="button" class="guide-passer" onClick={ev => { ev.stopPropagation(); finir(); }}>Passer</button>}

@@ -1417,6 +1417,7 @@ html[data-univers="composa"] .bandeau-essai { display: none; }
 }
 .guide-bulle::before { content: ""; position: absolute; top: -6px; left: var(--fleche); width: 12px; height: 12px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
 .guide-bulle.is-dessus::before { top: auto; bottom: -6px; }
+.guide-bulle.sans-fleche::before { display: none; }
 .guide-bulle p { margin: 0; font-size: var(--text-sm); line-height: 1.45; overflow-wrap: break-word; }
 .guide-bulle strong { display: block; margin-bottom: 2px; font-family: var(--font-display, inherit); font-size: var(--text-md, 1.05rem); }
 .guide-bulle .guide-compte { margin-bottom: 4px; font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; color: var(--ochre); }
