@@ -1,5 +1,7 @@
-import { useState } from "preact/hooks";
-import type { ComponentChildren } from "preact";
+import { useContext, useState } from "preact/hooks";
+import { createContext, type ComponentChildren } from "preact";
+import { MonPropreSujet } from "../components/MonPropreSujet";
+import { resumesPerso, useResumesPerso } from "../lib/sujets-perso";
 import { Page } from "../components/Page";
 import { Icon } from "../components/Icon";
 import { Texte } from "../components/Texte";
@@ -96,18 +98,20 @@ function avecConnecteur(connecteur: string | undefined, phrase: string) {
 function etatAtelier(e: ExerciceRS, a: AtelierRS) {
   const { blocs } = blocsAReformuler(e, a.choisies);
   const n = nbArguments(e);
+  // Feuille sans production écrite : rien à faire dans cette partie.
+  const sansPE = !!e.perso && !e.pe.consigne;
   return [
     plein(a.hypotheses),
     plein(a.theme) && plein(a.these) && plein(a.visee),
     e.questions.every((_, k) => plein(a.reponses[k])),
-    a.choisies.length > 0 && a.verifie,
+    a.choisies.length > 0 && (a.verifie || !!e.perso),
     blocs.length > 0 && blocs.every(b => plein(a.reformulations[b.cle])),
     blocs.length > 1 && blocs.slice(1).some(b => !!a.connecteurs[b.cle]),
     plein(a.resume),
-    plein(a.peTheme) && plein(a.peThese),
-    plein(a.intro),
-    plein(a.phrase) && Array.from({ length: n }, (_, k) => a.args[k]).every(x => x && plein(x.a) && plein(x.e) && plein(x.x)),
-    plein(a.bilan) && plein(a.jugement) && plein(a.ouverture)
+    sansPE || plein(a.peTheme) && plein(a.peThese),
+    sansPE || plein(a.intro),
+    sansPE || plein(a.phrase) && Array.from({ length: n }, (_, k) => a.args[k]).every(x => x && plein(x.a) && plein(x.e) && plein(x.x)),
+    sansPE || plein(a.bilan) && plein(a.jugement) && plein(a.ouverture)
   ];
 }
 
@@ -129,7 +133,7 @@ export function SujetsRS({ vue }: { vue?: "bac" | "entrainement" }) {
         <a class="row" href={href}>
           <span class="row-body">
             <span class="row-title">{e.titre}</span>
-            <span class="meta">{[e.bac && `Bac ${e.bac}`, e.auteur, NOMS_VERBES[e.pe.verbe], `${e.mots} mots`].filter(Boolean).join(" · ")}{p ? ` · atelier ${p} %` : ""}</span>
+            <span class="meta">{[e.bac && `Bac ${e.bac}`, e.auteur, (!e.perso || e.pe.consigne) && NOMS_VERBES[e.pe.verbe], `${e.mots} mots`].filter(Boolean).join(" · ")}{p ? ` · atelier ${p} %` : ""}</span>
           </span>
           {RS_COMPLET ? <Icon name="chevron_right" /> : <Cadenas />}
         </a>
@@ -137,6 +141,7 @@ export function SujetsRS({ vue }: { vue?: "bac" | "entrainement" }) {
     );
   };
   const onglet = vue ?? "corriges";
+  const miens = useResumesPerso();
   const titres = { bac: "Sujets du bac", corriges: "Textes corrigés", entrainement: "Entraînement" };
   const ledes = {
     bac: "Les vrais sujets tombés au bac, corrigés pas à pas. Puis refais-les dans l'atelier.",
@@ -155,6 +160,11 @@ export function SujetsRS({ vue }: { vue?: "bac" | "entrainement" }) {
         <p class="lede">{ledes[onglet]}</p>
       </header>
       {!RS_COMPLET && !licence() && <p class="quota cc-quota"><span class="muted quota-texte">Réservé à l'accès complet</span><AchatLien label="Débloquer" /></p>}
+      {onglet === "entrainement" && <MonPropreSujet type="rs" />}
+      {onglet === "entrainement" && RS_COMPLET && miens.length > 0 && <>
+        <h2 class="rs-liste-titre">Mes sujets</h2>
+        <ol class="list">{miens.map(e => ligne(e, `#/rs/atelier/${e.id}`))}</ol>
+      </>}
       {(() => {
         if (onglet === "bac") return <ol class="list">{sujetsBac.map(e => ligne(e, `#/rs/corrige/${e.id}`))}</ol>;
         const corrige = onglet === "corriges";
@@ -311,7 +321,11 @@ function Champ({ label, aide, valeur, lignes = 2, place, onInput }: { label: str
   );
 }
 
+/** Sujet de l'élève : il n'y a pas de corrigé à montrer. */
+const SansCorrige = createContext(false);
+
 function Voir({ titre = "Voir une réponse possible", children }: { titre?: string; children: ComponentChildren }) {
+  if (useContext(SansCorrige)) return null;
   return <details class="rs-voir"><summary>{titre}</summary><div class="rs-voir-corps">{children}</div></details>;
 }
 
@@ -332,7 +346,7 @@ function TexteAChoisir({ e, choisies, verifie, toucher }: { e: ExerciceRS; chois
 }
 
 function AtelierRSScreen({ id }: { id: string }) {
-  const e = exerciceRS(id);
+  const e = exerciceRS(id) ?? resumesPerso().find(x => x.id === id);
   const [brut, setA] = useStored<AtelierRS>(`rs-atelier:${id}`, VIDE);
   const [etape, setEtape] = useStored<number>(`rs-atelier-etape:${id}`, 0);
   const [effacer, setEffacer] = useState(false);
@@ -370,20 +384,22 @@ function AtelierRSScreen({ id }: { id: string }) {
   const paragrapheArg = (k: number) => [arg(k).a, arg(k).e, arg(k).x].map(s => s.trim()).filter(Boolean).join(" ");
   const developpement = [a.phrase.trim(), ...Array.from({ length: n }, (_, k) => k === pour && a.transition.trim() ? `${a.transition.trim()} ${paragrapheArg(k)}` : paragrapheArg(k))].filter(Boolean);
   const conclusion = [a.bilan, a.jugement, a.ouverture].map(s => s.trim()).filter(Boolean).join(" ");
+  // Sujet de l'élève : seulement les parties que sa feuille demande.
+  const avecQ = !e.perso || e.questions.length > 0, avecPE = !e.perso || !!e.pe.consigne;
+  const numRS = avecQ ? "II" : "I", numPE = avecQ ? "III" : "II";
   const copieTexte = [
-    "I. Questions",
-    ...e.questions.map((_, k) => `${k + 1}. ${a.reponses[k]?.trim() || "…"}`),
-    "", "II. Résumé", `    ${a.resume.trim() || "…"}`, compte ? `(Nombre de mots : ${compte})` : "",
-    "", "III. Production écrite", a.intro.trim() || "…", ...developpement, conclusion || "…"
+    ...(avecQ ? ["I. Questions", ...e.questions.map((_, k) => `${k + 1}. ${a.reponses[k]?.trim() || "…"}`), ""] : []), `${numRS}. Résumé`, `    ${a.resume.trim() || "…"}`, compte ? `(Nombre de mots : ${compte})` : "",
+    ...(avecPE ? ["", `${numPE}. Production écrite`, a.intro.trim() || "…", ...developpement, conclusion || "…"] : [])
   ].join("\n");
 
   return (
-    <Page title="Atelier" back={retour}>
+    <SansCorrige.Provider value={!!e.perso}><Page title="Atelier" back={retour}>
       <article class="reading">
         <header class="page-header">
           <p class="eyebrow">Atelier · Étape {etape + 1} sur {ETAPES.length}</p>
           <h1 class="page-title">{ETAPES[etape].nom}</h1>
           <p class="lede"><Texte text={e.titre} /></p>
+          {e.perso && <a class="link-btn ms-modifier" href={`#/mon-sujet/rs?id=${id}`}>Modifier le sujet</a>}
         </header>
         <nav class="rs-phases" aria-label="Parties du sujet">
           {PHASES.map((nom, p) => {
@@ -404,7 +420,7 @@ function AtelierRSScreen({ id }: { id: string }) {
             {/* Comme le jour de l'examen : d'abord le texte, son titre au-dessus, l'auteur et la source en dessous ; ensuite les questions. */}
             <figure class="rs-atelier-texte">
               <p class="rs-atelier-titre"><Texte text={e.titre} /></p>
-              <TexteCrayon id={`rs-atelier-${e.id}`} texte={e.texte} note={e.note} reference={e.auteur ? `${e.auteur}, ${e.source}` : e.source} />
+              <TexteCrayon id={`rs-atelier-${e.id}`} texte={e.texte} note={e.note} reference={[e.auteur, e.source].filter(Boolean).join(", ")} />
             </figure>
             <p>Observe d'abord le paratexte : le titre au-dessus du texte, l'auteur, la source et la date en dessous. Fais tes suppositions, puis lis le texte crayon en main.</p>
             <Champ label="Mes suppositions" aide="« Ce texte va sans doute parler de…, et l'auteur va probablement défendre… »" lignes={3} valeur={a.hypotheses} onInput={v => maj({ hypotheses: v })} />
@@ -420,10 +436,11 @@ function AtelierRSScreen({ id }: { id: string }) {
             <Voir><p><Texte text={e.these} /></p></Voir>
             <Champ label="La visée argumentative" place="L'auteur voudrait que…" valeur={a.visee} onInput={v => maj({ visee: v })} />
             <Voir><p><Texte text={e.visee} /></p></Voir>
-            <details class="cc-plie"><summary>La structure logique du texte</summary><ol class="steps">{e.structure.map(([t, d]) => <li key={t}><strong>{t}</strong><span><Texte text={d} /></span></li>)}</ol></details>
+            {e.structure.length > 0 && <details class="cc-plie"><summary>La structure logique du texte</summary><ol class="steps">{e.structure.map(([t, d]) => <li key={t}><strong>{t}</strong><span><Texte text={d} /></span></li>)}</ol></details>}
           </>}
 
-          {etape === 2 && <>
+          {etape === 2 && !avecQ && <p>Ta feuille n'a pas de questions. Passe à l'étape suivante, ou <a href={`#/mon-sujet/rs?id=${id}`}>ajoute-les</a>.</p>}
+          {etape === 2 && avecQ && <>
             <p>Réponds par des phrases complètes. Pour un mot ou une expression, regarde la phrase où il se trouve, celle d'avant et celle d'après.</p>
             <CarteTexte t={texteEtudie(e, `rs-atelier-${e.id}`)} />
             {e.questions.map((q, k) => <div key={k} class="rs-question">
@@ -440,7 +457,7 @@ function AtelierRSScreen({ id }: { id: string }) {
               : <p class="meta">{a.choisies.length} phrase{a.choisies.length > 1 ? "s" : ""} choisie{a.choisies.length > 1 ? "s" : ""}.</p>}
             <TexteAChoisir e={e} choisies={a.choisies} verifie={a.verifie} toucher={i => maj({ choisies: a.choisies.includes(i) ? a.choisies.filter(x => x !== i) : [...a.choisies, i], verifie: false })} />
             <div class="rs-actions">
-              {!a.verifie && <button type="button" class="btn btn-primary" disabled={!a.choisies.length} onClick={() => maj({ verifie: true })}><Icon name="fact_check" size={20} />Vérifier mon choix</button>}
+              {!a.verifie && !e.perso && <button type="button" class="btn btn-primary" disabled={!a.choisies.length} onClick={() => maj({ verifie: true })}><Icon name="fact_check" size={20} />Vérifier mon choix</button>}
               {a.verifie && (oubliees > 0 || enTrop > 0) && <button type="button" class="btn btn-secondary" onClick={() => maj({ choisies: [...idee.keys()].sort((x, y) => x - y), verifie: true })}>Corriger mon choix</button>}
             </div>
             {a.verifie && choixJustes > 0 && <p class="meta">Les phrases d'une même idée seront reformulées ensemble.</p>}
@@ -457,7 +474,7 @@ function AtelierRSScreen({ id }: { id: string }) {
                 onInput={ev => maj({ reformulations: { ...a.reformulations, [b.cle]: (ev.target as HTMLTextAreaElement).value } })} />
               {b.idee != null
                 ? <Voir titre="Voir une reformulation possible"><p><Texte text={e.idees[b.idee].reformulation} /></p></Voir>
-                : <p class="meta">Cette phrase ne fait pas partie des idées essentielles du corrigé.</p>}
+                : !e.perso && <p class="meta">Cette phrase ne fait pas partie des idées essentielles du corrigé.</p>}
             </div>)}
           </>}
 
@@ -495,7 +512,8 @@ function AtelierRSScreen({ id }: { id: string }) {
             <Voir titre="Voir le résumé du corrigé"><p><Texte text={e.resume} /></p><p class="meta">{compterMots(e.resume)} mots</p></Voir>
           </>}
 
-          {etape === 7 && <>
+          {phase === 2 && !avecPE && <p>Ta feuille n'a pas de production écrite. Passe à ta copie, ou <a href={`#/mon-sujet/rs?id=${id}`}>ajoute le sujet</a>.</p>}
+          {etape === 7 && avecPE && <>
             <aside class="callout"><p class="callout-label">Le sujet</p><p><Texte text={e.pe.consigne} /></p></aside>
             <p>Avant de chercher des arguments, comprends la citation : son thème, et sa thèse redite avec tes mots.</p>
             <Champ label="Le thème de la citation" aide="Souvent celui du texte, mais pas toujours." place="Dans cette citation, on parle de…" valeur={a.peTheme} onInput={v => maj({ peTheme: v })} />
@@ -505,15 +523,15 @@ function AtelierRSScreen({ id }: { id: string }) {
             <Champ label="Ce que je dois faire" aide={`La consigne : ${e.pe.verbe}.`} place="Je dois montrer que…" valeur={a.peBut} onInput={v => maj({ peBut: v })} />
           </>}
 
-          {etape === 8 && <>
+          {etape === 8 && avecPE && <>
             <p>Relève les éléments, puis place-les dans la phrase modèle.</p>
-            <Def lignes={[["Titre", `« ${e.titre} »`], ["Source", e.source], ...(e.date ? [["Date", e.date] as [string, string]] : []), ["Auteur", e.auteur || "Non indiqué"], ["Thèse", `« ${e.pe.citation} »`], ["Verbe de consigne", e.pe.verbe]]} />
+            <Def lignes={[["Titre", `« ${e.titre} »`], ["Source", e.source || "Non indiquée"], ...(e.date ? [["Date", e.date] as [string, string]] : []), ["Auteur", e.auteur || "Non indiqué"], ["Thèse", e.pe.citation ? `« ${e.pe.citation} »` : e.pe.consigne], ["Verbe de consigne", e.pe.verbe]]} />
             {!plein(a.intro) && <button type="button" class="btn btn-secondary align-start" onClick={() => maj({ intro: INTRO_PE })}><Icon name="content_paste" size={20} />Partir de la phrase modèle</button>}
             <Champ label="Mon introduction" lignes={6} valeur={a.intro} onInput={v => maj({ intro: v })} />
             <Voir titre="Voir l'introduction rédigée"><p><Texte text={e.pe.intro} /></p></Voir>
           </>}
 
-          {etape === 9 && <>
+          {etape === 9 && avecPE && <>
             <p>{e.pe.verbe === "discuter"
               ? "Pour discuter : une phrase introductive, deux arguments qui montrent ce que la thèse a de juste, une transition, puis deux arguments sur ses limites."
               : `Une phrase introductive, puis trois arguments pour ${e.pe.verbe} la thèse. Chaque argument : l'argument, son explication, un exemple.`}</p>
@@ -538,7 +556,7 @@ function AtelierRSScreen({ id }: { id: string }) {
             {e.pe.pistes && <Voir titre="Besoin d'idées ? Des pistes"><ul class="bullets">{e.pe.pistes.map(p => <li key={p}><Texte text={p} /></li>)}</ul><p class="meta">À toi de les développer avec ton explication et ton exemple.</p></Voir>}
           </>}
 
-          {etape === 10 && <>
+          {etape === 10 && avecPE && <>
             <p>Le bilan regarde en arrière, le jugement personnel donne ton avis, l'ouverture regarde plus loin.</p>
             <Champ label="Le bilan" lignes={3} place={BILANS_PE[e.pe.verbe]} valeur={a.bilan} onInput={v => maj({ bilan: v })} />
             <Champ label="Mon jugement personnel" lignes={2} place={JUGEMENT_PE} valeur={a.jugement} onInput={v => maj({ jugement: v })} />
@@ -549,15 +567,15 @@ function AtelierRSScreen({ id }: { id: string }) {
           {etape === 11 && <>
             <p>Voici ta copie entière. Relis-la : orthographe, accords, connecteurs. {faites.every(Boolean) ? "" : "Les parties encore vides sont marquées « … »."}</p>
             <figure class="rs-copie-finale">
-              <h3 class="rs-sous-titre">I. Questions</h3>
+              {avecQ && <h3 class="rs-sous-titre">I. Questions</h3>}
               {e.questions.map((_, k) => <p key={k}><span class="meta">{k + 1}.</span> {a.reponses[k]?.trim() || "…"}</p>)}
-              <h3 class="rs-sous-titre">II. Résumé</h3>
+              <h3 class="rs-sous-titre">{numRS}. Résumé</h3>
               <p class="rs-alinea-texte">{a.resume.trim() || "…"}</p>
               {compte > 0 && <p class="meta">Nombre de mots : {compte}{etatCompte === "ok" ? "" : ` (fourchette : ${f.min} à ${f.max})`}</p>}
-              <h3 class="rs-sous-titre">III. Production écrite</h3>
+              {avecPE && <><h3 class="rs-sous-titre">{numPE}. Production écrite</h3>
               <p class="rs-alinea-texte">{a.intro.trim() || "…"}</p>
               {developpement.length ? developpement.map((p, k) => <p key={k} class="rs-alinea-texte">{p}</p>) : <p>…</p>}
-              <p class="rs-alinea-texte">{conclusion || "…"}</p>
+              <p class="rs-alinea-texte">{conclusion || "…"}</p></>}
             </figure>
             <div class="rs-actions">
               <button type="button" class="btn btn-secondary" onClick={() => { navigator.clipboard?.writeText(copieTexte).then(() => setCopie(true), () => {}); }}>
@@ -577,7 +595,7 @@ function AtelierRSScreen({ id }: { id: string }) {
           <p class="meta">Ton travail est gardé sur ce téléphone.</p>
         </div>
       </article>
-    </Page>
+    </Page></SansCorrige.Provider>
   );
 }
 

@@ -9,6 +9,7 @@ import { numero, SESSION_PARTIELS, sujetsEntrainement, villesPartiel } from "../
 import { avancement, lireBrouillon } from "../lib/atelier";
 import { read, write } from "../lib/storage";
 import { plural } from "../lib/text";
+import { MonPropreSujet } from "../components/MonPropreSujet";
 import { SujetsOnglets } from "../components/SujetsOnglets";
 import { EmptyState } from "../components/EmptyState";
 import { fonctionsDuSujet } from "../lib/defi";
@@ -86,6 +87,7 @@ export function EntrainementScreen({ params }: { params: URLSearchParams }) {
           : `${plural(sujets.length, "sujet")} à rédiger seul, pas à pas.`}{" "}
         <button type="button" class="link-btn guide-lien" onClick={() => ouvrirGuide(null)}>Comment ça marche ?</button>
       </PageHeader>
+      <MonPropreSujet type="dissertation" />
       <Filtre label="Filtrer les sujets" choix={etat || (partiels ? PARTIELS : choix)}
         options={[{ valeur: EN_COURS, nom: "En cours" }, { valeur: TERMINES, nom: "Terminés" }, { valeur: PARTIELS, nom: `Partiels ${SESSION_PARTIELS}` }, ...FONCTIONS.map(f => ({ valeur: f, nom: f }))]}
         onChoix={v => replaceRoute(href(["entrainement"], !v ? undefined : v === EN_COURS || v === TERMINES ? { etat: v } : v === PARTIELS ? { partiels: "1" } : { fonction: v }))} />

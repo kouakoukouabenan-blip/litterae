@@ -159,7 +159,7 @@ LECONS_RS.forEach(l => l.blocs.forEach(b => { if ("texte" in b) TEXTES_RS.set(b.
 const nbMots = (t: TexteEtudie) => Number(/(\d+) mots/.exec(t.consigne)?.[1]) || compterMots(t.texte);
 
 // L'auteur et la source vont sous le texte, comme dans les sujets que les élèves connaissent.
-const reference = (t: TexteEtudie) => t.auteur ? `${t.auteur}, ${t.source}` : t.source;
+const reference = (t: TexteEtudie) => [t.auteur, t.source].filter(Boolean).join(", ");
 
 /** Dans une leçon : le texte support se lit sur sa propre page, avec le crayon. */
 export function CarteTexte({ t }: { t: TexteEtudie }) {

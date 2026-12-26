@@ -59,8 +59,9 @@ export default defineConfig({
         // Réception des notifications (promos, messages, astuces) : public/push-sw.js
         importScripts: ["push-sw.js"],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // Lecture des photos (public/lecture) : téléchargée seulement quand l'élève prend une photo.
         // Polices cyrilliques, grecques et vietnamiennes : jamais utilisées, inutile de les télécharger d'avance.
-        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
+        globIgnores: ["lecture/**", "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
         // Pages publiques pour Google (scripts/pages-google.mjs) : jamais remplacées par l'appli quand elle est installée.
         navigateFallbackDenylist: [/\/(oeuvres|themes|fonctions|programme|questions|methode|pages)\//, /\/(sitemap\.xml|robots\.txt|llms\.txt|llms-full\.txt)$/]
       }

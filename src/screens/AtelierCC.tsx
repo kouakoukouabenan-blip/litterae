@@ -11,6 +11,7 @@ import { licence } from "../lib/licence";
 import { noterCCUneFois } from "../lib/stats";
 import { useStored } from "../lib/storage";
 import { useAccesCC as useAccess } from "../data/cc-donnees";
+import { commentairesPerso, estPerso } from "../lib/sujets-perso";
 import { CORRIGES_CC, SUJETS_CC, type TexteEtudie } from "../data/commentaire";
 
 // Atelier du commentaire composé : l'élève refait lui-même, pas à pas, le travail des corrigés.
@@ -120,7 +121,8 @@ function TexteASouligner({ mots, soulignes, outil, debut, toucher }: { mots: Mot
 }
 
 export function AtelierCC({ id }: { id: string }) {
-  const t: TexteEtudie | undefined = CORRIGES_CC.find(x => x.id === id) ?? SUJETS_CC.find(x => x.id === id);
+  const t: TexteEtudie | undefined = CORRIGES_CC.find(x => x.id === id) ?? SUJETS_CC.find(x => x.id === id) ?? commentairesPerso().find(x => x.id === id);
+  const perso = estPerso(id);
   const corrige = CORRIGES_CC.some(x => x.id === id);
   const { premium } = useAccess();
   const [a, setA] = useStored<Atelier>(`cc-atelier:${id}`, VIDE);
@@ -134,12 +136,12 @@ export function AtelierCC({ id }: { id: string }) {
   const [libres, setLibres] = useState<string[]>([]);
   // Tableau de bord : atelier commencé, puis arrivé à la dernière étape (une fois par appareil et par texte).
   useEffect(() => {
-    if (!t || !premium) return;
+    if (!t || !premium || perso) return;
     noterCCUneFois(`atelier:${id}`);
     if (etape === ETAPES.length - 1) noterCCUneFois(`fini:${id}`);
   }, [id, etape, premium]);
   if (!t) return <NotFound what="Ce texte n'existe pas." back="#/cc/entrainement" />;
-  const retour = corrige ? `#/cc/corriges/${id}` : `#/cc/entrainement/${id}`;
+  const retour = perso ? "#/cc/entrainement" : corrige ? `#/cc/corriges/${id}` : `#/cc/entrainement/${id}`;
   const at = { ...VIDE, ...a };
   const maj = (p: Partial<Atelier>) => setA({ ...at, ...p });
   const mots = decouper(t);
@@ -201,7 +203,8 @@ export function AtelierCC({ id }: { id: string }) {
         <header class="page-header">
           <p class="eyebrow">Atelier · Étape {etape + 1} sur {ETAPES.length}</p>
           <h1 class="page-title">{ETAPES[etape]}</h1>
-          <p class="lede">{t.titre}, {t.auteur}</p>
+          <p class="lede">{[t.titre, t.auteur].filter(Boolean).join(", ")}</p>
+          {perso && <a class="link-btn ms-modifier" href={`#/mon-sujet/cc?id=${id}`}>Modifier le sujet</a>}
         </header>
         <ol class="cc-etapes" aria-label="Étapes">
           {ETAPES.map((nom, k) => (
@@ -222,7 +225,7 @@ export function AtelierCC({ id }: { id: string }) {
         <div class="prose">
           {etape === 0 && <>
             <p>Avant d'analyser, comprends le texte : interroge le paratexte, lis-le deux fois, puis pose ton diagnostic avec les 3 T.</p>
-            <p class="meta">{t.auteur}, <Texte text={t.source} /></p>
+            {(t.auteur || t.source) && <p class="meta">{t.auteur}{t.auteur && t.source && ", "}<Texte text={t.source} /></p>}
             <Champ label="Le paratexte" aide="Ce que t'apprennent l'auteur, le titre, l'œuvre, la date. Tes hypothèses." lignes={3} valeur={at.paratexte} onInput={v => maj({ paratexte: v })} />
             <Champ label="Type" aide="Poème, récit, dialogue, scène de théâtre…" lignes={1} valeur={at.type} onInput={v => maj({ type: v })} />
             <Champ label="Tonalité" aide="Lyrique, pathétique, tragique, épique, satirique, réaliste…" lignes={1} valeur={at.tonalite} onInput={v => maj({ tonalite: v })} />

@@ -21,7 +21,7 @@ import { endroit, noter } from "./stats";
 const PARTIES: Record<string, string> = {
   cours: "cours", sujets: "sujets", oeuvres: "oeuvres", outils: "outils", carnet: "espace", "mes-fiches": "espace",
   entrainement: "entrainement", devoir: "devoir", devoirs: "devoirs", composa: "devoirs", defi: "defi", revisions: "revisions",
-  progres: "progres", collection: "collection", duel: "duel", "bac-blanc": "bac-blanc", formation: "formation", contact: "contact"
+  progres: "progres", collection: "collection", duel: "duel", "bac-blanc": "bac-blanc", "mon-sujet": "entrainement", formation: "formation", contact: "contact"
 };
 
 /** Partie de l'appli correspondant à une adresse ; null pour l'accueil, la page de la clé et les pages légales. */

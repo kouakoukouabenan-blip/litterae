@@ -1,3 +1,5 @@
+import { MonPropreSujet } from "../components/MonPropreSujet";
+import { useCommentairesPerso } from "../lib/sujets-perso";
 import { extrait } from "../components/Partager";
 import { LienDevoirs, TuileDevoirs } from "../components/TuileDevoirs";
 import { Fragment } from "preact";
@@ -164,7 +166,7 @@ export function TexteEtudieBloc({ t }: { t: TexteEtudie }) {
             {strophe.split("\n").map(v => { n++; return <span key={n} class="cc-vers"><span class="cc-num" aria-hidden="true">{n % 5 === 0 ? n : ""}</span>{v}</span>; })}
           </p>
         ))}
-      <figcaption>{t.auteur}, <Texte text={t.source} />{t.note && <span class="cc-note">{t.note}</span>}</figcaption>
+      <figcaption>{t.auteur}{t.auteur && t.source && ", "}<Texte text={t.source} />{t.note && <span class="cc-note">{t.note}</span>}</figcaption>
     </figure>
   );
 }
@@ -349,7 +351,7 @@ function LigneTexte({ t, href }: { t: TexteEtudie; href: string }) {
       <a class="row" href={href}>
         <span class="row-body">
           <span class="row-title">{t.titre}</span>
-          <span class="meta">{t.bac ? `Bac ${t.bac} · ` : ""}{t.auteur} · <Texte text={t.source} /></span>
+          <span class="meta">{t.bac ? `Bac ${t.bac} · ` : ""}{t.auteur}{t.auteur && t.source && " · "}<Texte text={t.source} /></span>
         </span>
         {premium ? <Icon name="chevron_right" /> : <Cadenas />}
       </a>
@@ -651,6 +653,7 @@ function FamilleCC({ id }: { id: string }) {
 function EntrainementCC() {
   const commence = (id: string) => read<unknown>(`cc-atelier:${id}`, null) != null;
   const { barre, liste } = useFiltreGenre("cc-entrainement-genre", SUJETS_CC);
+  const miens = useCommentairesPerso();
   return (
     <Page>
       <SujetsOngletsCC actif="entrainement" />
@@ -658,6 +661,12 @@ function EntrainementCC() {
         <h1 class="page-title">M'entraîner</h1>
         <p class="lede">Un texte, une consigne, et l'atelier pour faire ton commentaire pas à pas.</p>
       </header>
+      <MonPropreSujet type="cc" />
+      {CC_COMPLET && miens.length > 0 && <section class="ms-liste">
+        <h2 class="rs-liste-titre">Mes sujets</h2>
+        <ul class="list">{miens.map(s => <LigneTexte key={s.id} t={{ ...s, titre: commence(s.id) ? `${s.titre} · commencé` : s.titre }} href={`#/cc/atelier/${s.id}`} />)}</ul>
+        <h2 class="rs-liste-titre">Textes de Litterae</h2>
+      </section>}
       {barre}
       <ul class="list" aria-label="Textes à commenter">
         {liste.map(s => <LigneTexte key={s.id} t={{ ...s, titre: commence(s.id) ? `${s.titre} · commencé` : s.titre }} href={`#/cc/entrainement/${s.id}`} />)}

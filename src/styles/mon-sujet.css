@@ -1,0 +1,50 @@
+/* Traiter mon propre sujet : carte d'entrée, photos, cadrage, relecture */
+.ms-carte { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); margin-bottom: var(--s5); border-radius: var(--radius-sm); background: var(--green-tint); color: var(--ink-strong); text-decoration: none; }
+.ms-carte > .icon { margin-left: auto; flex-shrink: 0; color: var(--green); }
+.ms-carte-icone { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--green); color: var(--on-dark); }
+.ms-carte-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ms-carte-texte span { font-size: var(--text-sm); color: var(--muted); }
+.ms-modifier { display: inline-block; margin-top: var(--s2); }
+
+/* La feuille : ce que l'élève doit photographier, coché à mesure que l'appli le trouve */
+.ms-feuille { padding: var(--s4); margin-bottom: var(--s4); background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius-sm); }
+.ms-feuille-titre { margin: 0 0 var(--s3); font-weight: 700; color: var(--ink-strong); }
+.ms-feuille ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.ms-feuille li { display: flex; gap: var(--s3); align-items: flex-start; }
+.ms-feuille li strong, .ms-feuille li .meta { display: block; }
+.ms-feuille li strong { color: var(--ink-strong); }
+.ms-rond { flex-shrink: 0; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: var(--text-sm); font-weight: 700; }
+.est-trouvee .ms-rond { background: var(--green); color: var(--on-dark); }
+
+.ms-pages { list-style: none; margin: 0 0 var(--s4); padding: 0; }
+.ms-pages li { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); font-weight: 600; }
+.ms-pages .meta { font-weight: 400; margin-left: var(--s1); }
+
+.ms-actions { display: flex; flex-direction: column; gap: var(--s3); margin: var(--s4) 0; }
+.ms-actions .btn { justify-content: center; }
+.ms-photo { position: relative; cursor: pointer; }
+.ms-photo:focus-within { box-shadow: var(--focus); }
+.ms-ecrire { align-self: center; padding: var(--s2); }
+.ms-deux { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+
+/* Cadrage : la photo entière tient à l'écran, les coins se tirent au doigt */
+.ms-consigne { margin: 0 0 var(--s4); }
+.ms-cadre-zone { display: flex; justify-content: center; padding: 0 14px; }
+.ms-cadre-photo { position: relative; line-height: 0; touch-action: pan-y; }
+.ms-cadre-photo canvas { max-width: 100%; max-height: 46vh; width: auto; height: auto; }
+.ms-cadre { position: absolute; border: 2px solid var(--on-dark); box-shadow: 0 0 0 2px var(--green); pointer-events: none; }
+.ms-coin { position: absolute; width: 44px; height: 44px; pointer-events: auto; touch-action: none; cursor: grab; }
+.ms-coin::after { content: ""; position: absolute; top: 11px; left: 11px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: var(--green); border: 3px solid var(--on-dark); }
+.ms-coin-hg { top: -23px; left: -23px; }
+.ms-coin-hd { top: -23px; right: -23px; }
+.ms-coin-bg { bottom: -23px; left: -23px; }
+.ms-coin-bd { bottom: -23px; right: -23px; }
+.ms-cadre-photo.en-lecture canvas { opacity: .55; }
+.ms-avance { margin: var(--s5) 0; }
+
+.ms-relire { display: flex; flex-direction: column; gap: var(--s4); }
+.ms-relire .cc-champ { margin: 0; }
+.ms-choix { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.ms-douteux { display: flex; flex-direction: column; gap: var(--s2); }
+.ms-douteux p { margin: 0; }
+.ms-dehors { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, .5); pointer-events: none; }

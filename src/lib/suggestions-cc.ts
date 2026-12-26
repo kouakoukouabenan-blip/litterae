@@ -2,6 +2,7 @@ import type { BaseName } from "../components/Icon";
 import { read } from "./storage";
 import { CC_COMPLET } from "../data/cc-donnees";
 import { CORRIGES_CC, LECONS_CC, SUJETS_CC } from "../data/commentaire";
+import { commentairesPerso } from "./sujets-perso";
 import { ETAPES_CC } from "../data/formation-cc";
 import { PROGRESSION_CC } from "./formation";
 
@@ -37,8 +38,8 @@ export function prochaineActionCC(): ActionCC | null {
 
   // Un atelier commencé et pas fini passe avant tout.
   const tous = [...CORRIGES_CC, ...SUJETS_CC];
-  const enCours = tous.find(x => commence(x.id) && !fini(x.id));
-  if (enCours) return { icone: "edit", lien: `#/cc/atelier/${enCours.id}`, titre: `Reprends l'atelier : ${enCours.titre}`, detail: `${enCours.auteur}, étape ${read<number>(`cc-atelier-etape:${enCours.id}`, 0) + 1} sur 6` };
+  const enCours = [...commentairesPerso(), ...tous].find(x => commence(x.id) && !fini(x.id));
+  if (enCours) return { icone: "edit", lien: `#/cc/atelier/${enCours.id}`, titre: `Reprends l'atelier : ${enCours.titre}`, detail: `${enCours.auteur ? `${enCours.auteur}, ` : ""}étape ${read<number>(`cc-atelier-etape:${enCours.id}`, 0) + 1} sur 6` };
   if (lues.length < LECONS_AVANT_EXERCICES) return lecon();
 
   // Voir un corrigé, puis s'entraîner, en alternant : un corrigé de plus à chaque atelier fini.

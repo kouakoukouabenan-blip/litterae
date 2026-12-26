@@ -142,6 +142,7 @@ export function AtelierScreen({ num, params }: { num: string; params: URLSearchP
           <p class="eyebrow">Atelier · Sujet {numero(num)}{sujet.partiel ? ` · Partiels ${sujet.partiel}` : ""}</p>
           {sujet.partiel && villesPartiel(num) && <p class="ville-partiel"><Icon name="location_on" size={14} />Tombé à {villesPartiel(num)}</p>}
           <EnonceDissertation num={num} citation={sujet.citation} auteur={sujet.auteur} consigne={sujet.consigne} />
+          {sujet.perso && <a class="link-btn ms-modifier" href={`#/mon-sujet/dissertation?id=${num}`}>Modifier le sujet</a>}
         </header>
 
         <nav class="atelier-etapes" aria-label="Étapes">

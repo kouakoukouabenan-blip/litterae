@@ -43,6 +43,7 @@ import { CommentaireScreen } from "./screens/Commentaire";
 import { ResumeScreen } from "./screens/Resume";
 import { FormationScreen } from "./screens/Formation";
 import { ComposaScreen } from "./screens/Composa";
+import { MonSujetScreen } from "./screens/MonSujet";
 import { BacBlancAccueil, BacBlancScreen } from "./screens/BacBlanc";
 import { useEcouteComposa } from "./lib/composa";
 import { reverifier } from "./lib/licence";
@@ -146,6 +147,7 @@ export function App() {
     case "duel": screen = <DuelScreen params={params} />; break;
     case "composa": screen = <ComposaScreen params={params} />; break;
     case "bac-blanc": screen = id ? <BacBlancScreen key={id} n={id} /> : <BacBlancAccueil />; break;
+    case "mon-sujet": screen = <MonSujetScreen key={`${id}-${params.get("id") ?? ""}`} type={id} modifie={params.get("id") ?? ""} />; break;
     default: screen = <NotFound />;
   }
 

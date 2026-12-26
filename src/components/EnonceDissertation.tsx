@@ -1,11 +1,13 @@
 import { Texte } from "./Texte";
+import { sujetsPerso } from "../lib/entrainement";
 import INTROS from "../data/enonces.json";
 
 const PRESENTATIONS = INTROS as Record<string, string>;
 
 /** « Jean-Paul Sartre, dans *Qu'est-ce que la littérature ?*, affirme : », comme sur la feuille de devoir. */
 export function introSujet(num: string, auteur: string): string {
-  const deja = PRESENTATIONS[num];
+  // Sujet photographié par l'élève : la présentation de sa feuille.
+  const deja = PRESENTATIONS[num] ?? (/^m\d+$/.test(num) ? sujetsPerso().find(s => s.num === num)?.intro : undefined);
   if (deja) return deja;
   const nom = auteur.split(" — ")[0].trim();
   if (!nom || /^auteur non précisé$/i.test(nom)) return "Un critique affirme :";

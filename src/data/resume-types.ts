@@ -52,6 +52,8 @@ export interface ExerciceRS {
   texte: string;
   note?: string;
   corrige: boolean;
+  /** Sujet de l'élève, pris en photo ou recopié : sans corrigé. */
+  perso?: boolean;
   /** « debut » : texte court de niveau 3e, pour apprendre la méthode (rangé en tête de liste). */
   niveau?: "debut";
   /** Année du bac, pour un sujet tombé à l'examen en Côte d'Ivoire. */

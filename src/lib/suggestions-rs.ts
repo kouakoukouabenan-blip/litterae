@@ -2,6 +2,7 @@ import type { BaseName } from "../components/Icon";
 import { read } from "./storage";
 import { jourLocal } from "./progres";
 import { EXERCICES_RS, LECONS_RS, RS_COMPLET } from "../data/resume-donnees";
+import { resumesPerso } from "./sujets-perso";
 import { progressionAtelier } from "../screens/ResumeExercices";
 import type { ExerciceRS } from "../data/resume-types";
 
@@ -27,7 +28,7 @@ export function prochaineActionRS(): ActionRS | null {
   if (!lues.length || !RS_COMPLET) return lecon();
 
   // Un atelier commencé et pas fini passe avant tout.
-  const enCours = EXERCICES_RS.map(e => ({ e, p: progressionAtelier(e) })).filter(x => x.p > 0 && x.p < 100);
+  const enCours = [...resumesPerso(), ...EXERCICES_RS].map(e => ({ e, p: progressionAtelier(e) })).filter(x => x.p > 0 && x.p < 100);
   if (enCours.length) {
     const { e, p } = enCours.sort((x, y) => y.p - x.p)[0];
     return { icone: "edit", lien: `#/rs/atelier/${e.id}`, titre: `Reprends l'atelier : ${e.titre}`, detail: `Tu en es à ${p} %` };

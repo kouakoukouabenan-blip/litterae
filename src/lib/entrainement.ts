@@ -3,6 +3,7 @@ import type { Fonction } from "../data/types";
 import banque from "../data/entrainement.json";
 import { contenuLibre } from "./libre";
 import { read, write } from "./storage";
+import { effacerCle } from "./sujets-perso";
 import { citationNue } from "./text";
 
 /** Énoncé d'un sujet à rédiger dans l'atelier : un sujet corrigé (sans son corrigé) ou un sujet ajouté par l'éditeur. */
@@ -47,18 +48,29 @@ export function etiquettePartiel(s: { num: string; partiel?: string }): string {
 }
 
 const PERSO = "sujets-perso";
-type SujetPerso = { num: string; citation: string; auteur: string; consigne: string; cree: number };
+type SujetPerso = { num: string; citation: string; auteur: string; consigne: string; cree: number; /** Phrase qui présente la citation sur la feuille de l'élève. */ intro?: string };
 export const sujetsPerso = () => read<SujetPerso[]>(PERSO, []);
 
 /** Ajoute le sujet d'un devoir de l'élève (M1, M2…) ; le même énoncé redonne le même numéro. */
-export function ajouterSujetPerso(citation: string, auteur: string, consigne: string): string {
+export function ajouterSujetPerso(citation: string, auteur: string, consigne: string, intro = ""): string {
   const liste = sujetsPerso();
   const deja = liste.find(s => s.citation === citation);
   if (deja) return deja.num;
   const n = Math.max(0, ...liste.map(s => Number(s.num.slice(1)) || 0)) + 1;
   const num = `m${n}`;
-  write(PERSO, [{ num, citation, auteur, consigne, cree: Date.now() }, ...liste].slice(0, 30));
+  write(PERSO, [{ num, citation, auteur, consigne, cree: Date.now(), ...(intro ? { intro } : {}) }, ...liste].slice(0, 30));
   return num;
+}
+
+/** Corrige un sujet de l'élève : son travail dans l'atelier est gardé. */
+export function majSujetPerso(num: string, champs: Pick<SujetPerso, "citation" | "auteur" | "consigne" | "intro">) {
+  write(PERSO, sujetsPerso().map(s => s.num === num ? { ...s, ...champs } : s));
+}
+
+/** Retire le sujet et son brouillon. */
+export function retirerSujetPerso(num: string) {
+  write(PERSO, sujetsPerso().filter(s => s.num !== num));
+  effacerCle(`atelier:${num}`);
 }
 
 export const CONSIGNE = "Expliquez et discutez.";

@@ -174,6 +174,9 @@ export function ConfidentialiteScreen() {
       <h2 class="section-title">Corrections dans « J'ai un devoir »</h2>
       <p>Quand tu corriges la fonction que l'appli a trouvée pour ton sujet, le texte du sujet, ce que l'appli avait lu et ta correction sont envoyés à notre serveur, sans ton nom, ta clé ni rien qui permette de te reconnaître. L'auteur de Litterae vérifie la bonne lecture, qui sert ensuite à tous les élèves qui tapent ce sujet. N'écris donc rien de personnel dans le sujet.</p>
 
+      <h2 class="section-title">Photos de tes sujets</h2>
+      <p>Quand tu prends en photo la feuille d'un sujet, la photo est lue sur ton téléphone : elle n'est ni envoyée à notre serveur, ni gardée. Seul le texte lu reste, sur ton appareil. Internet sert seulement à télécharger l'outil de lecture.</p>
+
       <h2 class="section-title">Notifications</h2>
       <p>Si tu acceptes les notifications, ton navigateur fournit une adresse technique d'envoi, gardée sur notre serveur pour t'envoyer les messages de Litterae, avec l'identifiant anonyme de l'appareil et le fait que tu as l'accès complet ou non (certains messages ne s'adressent qu'à l'un des deux groupes). Elle ne permet pas de t'identifier. Tu peux arrêter à tout moment depuis la page À propos ou les réglages du navigateur.</p>
       <p>Rappels : si tu ne reviens pas pendant 3 jours, Litterae peut te rappeler ce que tu faisais. Le texte du rappel est choisi sur ton téléphone, à partir de ce que tu y as ouvert ; notre serveur garde seulement la date à laquelle réveiller ton téléphone (repoussée à chaque visite), jamais ce que tu lis. Les suggestions « Pour toi » de l'accueil sont calculées de la même façon, sur ton téléphone. Tu peux couper les rappels depuis la page À propos.</p>

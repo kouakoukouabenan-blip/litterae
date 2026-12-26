@@ -4,15 +4,16 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "npm run check:data && tsc --noEmit && vite build && node scripts/controle-vieux-iphone.mjs && node scripts/pages-google.mjs",
+    "dev": "node scripts/copier-lecture.mjs && vite",
+    "build": "node scripts/copier-lecture.mjs && npm run check:data && tsc --noEmit && vite build && node scripts/controle-vieux-iphone.mjs && node scripts/pages-google.mjs",
     "preview": "vite preview",
     "check:data": "node scripts/check-data.mjs && node scripts/controle-devoir.mjs",
     "import-contenu": "node scripts/import-contenu.mjs",
     "build:app": "cp -f icones-app/icon-192.png icones-app/icon-512.png icones-app/favicon.svg public/ && npm run build"
   },
   "dependencies": {
-    "preact": "^10.29.8"
+    "preact": "^10.29.8",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
@@ -21,6 +22,7 @@
     "@fontsource/fraunces": "^5.3.0",
     "@fontsource/space-grotesk": "^5.3.0",
     "@preact/preset-vite": "^2.10.6",
+    "@tesseract.js-data/fra": "^1.0.0",
     "typescript": "^5.9.3",
     "vite": "^8.3.1",
     "vite-plugin-pwa": "^1.3.0"
