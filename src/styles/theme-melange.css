@@ -4,7 +4,7 @@
   --line: #ECE7DE; --line-strong: #DDD5C7; --ink: #26302B; --ink-strong: #14201B; --muted: #6B7069;
   --soft: #ECE9E2;
   --radius: 20px; --radius-sm: 14px; --control-h: 46px; --control-h-main: 54px;
-  --band-h: 6px; --topbar-h: 62px; --bottom-nav-h: 68px;
+  --band-h: 6px; --topbar-h: 62px; --bottom-nav-h: 84px;
   --font-head: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
   --shadow: 0 1px 2px rgba(20,32,27,.05), 0 6px 20px rgba(20,32,27,.07);
 }
@@ -18,11 +18,6 @@
 .nav-tab:hover { color: var(--ink-strong); background: var(--surface-hover); }
 .nav-tab[aria-current="page"] { background: var(--green); color: #fff; border-radius: 999px; }
 .install-btn { border-color: var(--line-strong) !important; border-radius: 999px; }
-/* Barre du bas blanche, onglet actif dans une pastille verte pâle */
-.bottom-nav { background: var(--surface); box-shadow: 0 -1px 0 var(--line); }
-.bottom-nav-item { color: var(--muted); font-weight: 600; }
-.bottom-nav-item[aria-current="page"] { color: var(--green); font-weight: 800; }
-.bottom-nav-item[aria-current="page"] .icon, .bottom-nav-item[aria-current="page"] .bottom-nav-icone { background: var(--green-pale); border-radius: 999px; padding: 3px 14px; box-sizing: content-box; }
 .nav-pastille { box-shadow: 0 0 0 2px var(--surface); }
 /* Titres : grands, gras, sans empattement (Literata reste pour les titres d'œuvres et les citations) */
 .page-title, .home-title { font: 800 2.125rem/1.08 var(--font-head); letter-spacing: -0.035em; color: var(--ink-strong); }
@@ -117,8 +112,6 @@
 .facts > dd.meta { margin-top: var(--s2); }
 .note-repli { margin-top: var(--s5); }
 .note-repli .textarea { margin-bottom: var(--s2); }
-/* Sur téléphone, les pages de détail gardent la barre du haut pour le titre et leurs propres boutons. */
-@media (max-width: 719px) { .espace-detail { display: none; } }
 
 /* Œuvres : un seul bouton « fiches gratuites », puis des raccourcis alignés à gauche. */
 .quota { display: flex; align-items: center; gap: var(--s3); margin: var(--s3) 0 0; font-size: var(--text-sm); }
@@ -163,6 +156,8 @@
 .segments .segment[aria-current="page"], .segments .segment[aria-pressed="true"] { color: var(--green); }
 .segments .segment { -webkit-tap-highlight-color: transparent; }
 .segments .segment:active { transform: scale(.96); }
+/* Le contenu qui arrive de côté ne doit pas élargir la page : sinon, sur Android, les barres du haut et du bas bougent. */
+html[data-glisse] main.page { overflow-x: hidden; overflow-x: clip; }
 @keyframes glisse-droite { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes glisse-gauche { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 html[data-glisse="droite"] main.page > :not(.segments):not(:has(.segments)), html[data-glisse="droite"] main.page > * .segments ~ * { animation: glisse-droite .32s cubic-bezier(.2, .8, .3, 1) both; }

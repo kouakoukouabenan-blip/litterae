@@ -95,13 +95,6 @@
 :root.identite-nouvelle .topbar-title { font-family: var(--font-head); font-weight: 600; }
 :root.identite-nouvelle .bandeau-essai { background: var(--green); color: #fff; }
 
-/* Barre du bas : papier, onglet actif souligné d'un carré terracotta */
-:root.identite-nouvelle .bottom-nav { background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
-:root.identite-nouvelle .bottom-nav-item { color: var(--muted); font-family: var(--font-head); font-weight: 500; letter-spacing: .01em; }
-:root.identite-nouvelle .bottom-nav-item[aria-current="page"] { color: var(--green); font-weight: 700; position: relative; }
-:root.identite-nouvelle .bottom-nav-item[aria-current="page"] .icon,
-:root.identite-nouvelle .bottom-nav-item[aria-current="page"] .bottom-nav-icone { background: none !important; padding: 0 !important; }
-:root.identite-nouvelle .bottom-nav-item[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 24px; height: 3px; margin-left: -12px; background: var(--orange); }
 :root.identite-nouvelle .nav-tab[aria-current="page"] { background: var(--green); color: #fff; }
 
 /* ---------- Titres en Space Grotesk ---------- */
@@ -188,8 +181,6 @@
 
 /* ---------- Angles francs, sauf dans la variante couleurs d'Afrique qui garde les arrondis de l'ancien (généré depuis les autres feuilles) : 4 px pour les contrôles, 8 px pour les cartes, carrés pour les points ---------- */
 :root.identite-nouvelle:not(.couleurs-afrique) .accueil-recherche .field,
-:root.identite-nouvelle:not(.couleurs-afrique) .bottom-nav-item[aria-current="page"] .bottom-nav-icone,
-:root.identite-nouvelle:not(.couleurs-afrique) .bottom-nav-item[aria-current="page"] .icon,
 :root.identite-nouvelle:not(.couleurs-afrique) .btn,
 :root.identite-nouvelle:not(.couleurs-afrique) .chip,
 :root.identite-nouvelle:not(.couleurs-afrique) .defi-chrono,
@@ -299,12 +290,9 @@
 :root.identite-nouvelle .choix > :nth-child(3) { animation-delay: .1s; }
 :root.identite-nouvelle .choix > :nth-child(4) { animation-delay: .15s; }
 /* Boutons, cartes et lignes : un léger enfoncement sous le doigt. */
-:root.identite-nouvelle :is(.btn, .chip, .choix-carte, .work, .link-panel, .access-row, .quiz-option, .methode-ligne, .bottom-nav-item) { transition: transform .12s ease, background-color .16s, border-color .16s, color .16s; }
+:root.identite-nouvelle :is(.btn, .chip, .choix-carte, .work, .link-panel, .access-row, .quiz-option, .methode-ligne) { transition: transform .12s ease, background-color .16s, border-color .16s, color .16s; }
 :root.identite-nouvelle :is(.btn, .chip, .quiz-option, .methode-ligne):active { transform: scale(.97); }
 :root.identite-nouvelle :is(.choix-carte, .work, .link-panel, .access-row):active { transform: scale(.99); }
-/* Barre du bas : le carré terracotta de l'onglet actif se déploie. */
-:root.identite-nouvelle .bottom-nav-item[aria-current="page"]::before { animation: id-onglet .25s ease-out both; }
-@keyframes id-onglet { from { transform: scaleX(0); } to { transform: none; } }
 /* Feuilles du bas (choix de la méthode…) : elles montent. */
 :root.identite-nouvelle .sheet[open] { animation: id-feuille .25s cubic-bezier(.2,.8,.3,1) both; }
 @keyframes id-feuille { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }

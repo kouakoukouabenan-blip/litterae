@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { useRoute } from "../lib/router";
 import { read, write } from "../lib/storage";
 import { Icon } from "./Icon";
@@ -11,7 +12,7 @@ function Pastille() {
   return <span class="nav-pastille" aria-label={`${nouvellesReponses} nouvelle${nouvellesReponses > 1 ? "s" : ""} réponse${nouvellesReponses > 1 ? "s" : ""}`} />;
 }
 
-// « Mon espace » est l'icône de profil en haut à droite (EspaceBouton), pour laisser la place à l'accueil.
+// « Mon espace » est à part : le rond à côté de la barre du bas sur téléphone, l'icône en haut à droite (EspaceBouton) sur grand écran.
 const ITEMS = [
   { section: "accueil", label: "Accueil", icon: "home" },
   { section: "cours", label: "Cours", icon: "menu_book" },
@@ -68,7 +69,7 @@ function useSection() {
   if (premier === "cc") return second === "cours" || second === "outils" || second === "figures" || second === "formation" ? "cours" : second === "corriges" || second === "entrainement" || second === "atelier" ? "sujets" : second === "genres" || second === "tonalites" ? "oeuvres" : "accueil";
   const section = premier ?? "accueil";
   // Les sujets d'entraînement et « J'ai un devoir » sont des onglets de Sujets ; la boîte à outils se range avec le cours.
-  return ["defi", "revisions", "progres"].includes(section) ? "accueil" : section === "entrainement" || section === "devoir" ? "sujets" : section === "outils" || section === "formation" ? "cours" : section === "mes-fiches" ? "oeuvres" : section;
+  return ["defi", "revisions", "progres"].includes(section) ? "accueil" : ["acces", "devoirs", "collection"].includes(section) ? "carnet" : section === "entrainement" || section === "devoir" ? "sujets" : section === "outils" || section === "formation" ? "cours" : section === "mes-fiches" ? "oeuvres" : section;
 }
 
 /** Onglets dans la barre du haut, sur tablette et ordinateur. */
@@ -87,31 +88,63 @@ export function NavTabs() {
   );
 }
 
-/** Barre du bas, sur téléphone. */
+/**
+ * Passage d'un onglet à l'autre en touchant la barre : le contenu arrive du côté où l'élève est allé,
+ * comme pour les onglets en haut de page (Segments). Un lien dans la page ou « Retour » ne glisse pas.
+ */
+function useGlissement(rang: number) {
+  const avant = useRef(rang), touchee = useRef(false);
+  useLayoutEffect(() => {
+    const de = avant.current;
+    avant.current = rang;
+    if (!touchee.current || rang === de) return;
+    touchee.current = false;
+    const racine = document.documentElement;
+    racine.dataset.glisse = rang > de ? "droite" : "gauche";
+    const t = setTimeout(() => { delete racine.dataset.glisse; }, 450);
+    return () => clearTimeout(t);
+  }, [rang]);
+  return (cible: number) => { touchee.current = cible !== avant.current; };
+}
+
+/** Barre du bas, sur téléphone : les quatre parties dans une barre flottante, « Mon espace » dans son propre rond à côté. */
 export function BottomNav() {
   const current = useSection();
   const lien = useDerniersOnglets();
   const libelle = useLibelle();
+  const dansEspace = current === "carnet";
+  const rang = ITEMS.findIndex(i => i.section === current);
+  const toucher = useGlissement(dansEspace ? ITEMS.length : rang);
+  // Hors des quatre parties, la pastille s'efface là où elle était.
+  const place = useRef(0);
+  if (rang >= 0) place.current = rang;
   return (
     <nav class="bottom-nav" aria-label="Navigation principale">
-      {ITEMS.map(i => {
-        const active = current === i.section;
-        return (
-          <a key={i.section} href={lien(i)} class="bottom-nav-item" aria-current={active ? "page" : undefined}>
-            <span class="bottom-nav-icone"><Icon name={libelle(i).icon} filled={active} /></span>
-            <span>{libelle(i).label}</span>
-          </a>
-        );
-      })}
+      <div class="bottom-nav-barre">
+        <span class={`bottom-nav-curseur${rang < 0 ? " est-cache" : ""}`} style={{ transform: `translateX(${place.current * 100}%)` }} aria-hidden="true" />
+        {ITEMS.map((i, k) => {
+          const active = current === i.section;
+          return (
+            <a key={i.section} href={lien(i)} class="bottom-nav-item" aria-current={active ? "page" : undefined} onClick={() => toucher(k)}>
+              <Icon name={libelle(i).icon} filled={active} />
+              <span>{libelle(i).label}</span>
+            </a>
+          );
+        })}
+      </div>
+      <a href="#/carnet" class="bottom-nav-item bottom-nav-espace" aria-label="Mon espace" aria-current={dansEspace ? "page" : undefined} onClick={() => toucher(ITEMS.length)}>
+        <span class="bottom-nav-icone"><Icon name="person" filled={dansEspace} /><Pastille /></span>
+        <span>Espace</span>
+      </a>
     </nav>
   );
 }
 
-/** « Mon espace » (clé d'accès, carnet, questions à l'auteur) : icône de profil dans la barre du haut. */
-export function EspaceBouton({ detail }: { detail?: boolean }) {
+/** « Mon espace » (clé d'accès, carnet, questions à l'auteur) : icône de profil dans la barre du haut, sur tablette et ordinateur. */
+export function EspaceBouton() {
   const actif = useSection() === "carnet";
   return (
-    <a class={`icon-btn espace-btn${detail ? " espace-detail" : ""}`} href="#/carnet" aria-label="Mon espace" aria-current={actif ? "page" : undefined}>
+    <a class="icon-btn espace-btn" href="#/carnet" aria-label="Mon espace" aria-current={actif ? "page" : undefined}>
       <Icon name="person" filled={actif} /><Pastille />
     </a>
   );

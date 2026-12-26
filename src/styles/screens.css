@@ -674,7 +674,7 @@
 /* Fondu discret au-dessus de la barre du bas : donne envie de descendre voir la suite du fil. */
 .fil-fondu {
   position: fixed; left: 0; right: 0; z-index: 15; pointer-events: none;
-  bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); height: 72px;
+  bottom: 0; height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 72px);
   background: linear-gradient(to top, color-mix(in srgb, var(--paper) 88%, transparent), transparent);
   animation: fil-fondu .3s ease both;
 }

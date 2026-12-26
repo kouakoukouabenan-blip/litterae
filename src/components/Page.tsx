@@ -50,7 +50,7 @@ export function Page({ title, back, wide, partage, actions, children }: Props) {
           {/* Écrans principaux : le choix de la méthode, contre la cloche et le profil. */}
           {!back && <ChoixMethode />}
           <Cloche />
-          <EspaceBouton detail={!!back} />
+          <EspaceBouton />
           <InstallButton />
         </div>
       </header>

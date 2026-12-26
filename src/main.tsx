@@ -23,6 +23,7 @@ import "./styles/formation.css";
 import "./styles/bac-blanc.css";
 // Nouvelle identité « La Synthèse » : tout est rangé sous html.identite-nouvelle (src/lib/identite-defaut.ts).
 import "./styles/theme-identite.css";
+import "./styles/barre-bas.css";
 import "./lib/install";
 import { preparerLicence } from "./lib/licence";
 import { conserverDonnees } from "./lib/storage";

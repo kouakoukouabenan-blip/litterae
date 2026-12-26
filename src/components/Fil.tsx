@@ -81,7 +81,7 @@ export function Fil() {
       const p = Math.min(1, Math.max(0, (bas - r.top) / (innerHeight * 0.9)));
       const visible = haut < bas - 40 && p < 1;
       v.style.top = `${haut}px`;
-      v.style.bottom = `${innerHeight - bas}px`;
+      v.style.bottom = "0";
       v.style.opacity = visible ? String(1 - p * p * (3 - 2 * p)) : "0";
     };
     const demander = () => { if (!attente) attente = requestAnimationFrame(placer); };

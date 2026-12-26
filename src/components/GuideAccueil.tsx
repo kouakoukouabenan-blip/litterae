@@ -15,7 +15,7 @@ interface Etape { cible: string; titre: string; texte: () => string }
 const COMMUNES: Etape[] = [
   { cible: ".topbar .methode-bouton", titre: "Changer de méthode", texte: () => "Touche ici pour passer de la Dissertation au Commentaire composé ou au Résumé de texte." },
   {
-    cible: ".topbar .espace-btn", titre: "Changer de classe",
+    cible: ".topbar .espace-btn|.bottom-nav-espace", titre: "Changer de classe",
     texte: () => {
       const c = classe();
       const ici = c && c !== "autre" ? `Tu es en ${nomClasse(c)}. ` : "";
