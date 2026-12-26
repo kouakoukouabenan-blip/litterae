@@ -1438,3 +1438,30 @@ html[data-univers="composa"] .bandeau-essai { display: none; }
 
 /* Fin de fiche : la partie du devoir où placer l'œuvre, sous chaque sujet */
 .sujet-usage { line-height: 1.45; margin-top: 2px; font-size: var(--text-sm); color: var(--ink); }
+/* Guide d'analyse d'un indice (atelier, étape « Analyser ») */
+.guide-appel { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); }
+.guide-appel .link-btn, .cc-fiche > .link-btn { min-height: 40px; }
+.guide-indice { display: flex; flex-direction: column; gap: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--line); }
+.cc-fiche { scroll-margin-top: 80px; }
+.guide-indice > .btn { align-self: flex-start; }
+.guide-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.guide-pas { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex: 1; }
+.guide-pas li { flex: 1; height: 4px; border-radius: 2px; background: var(--line-strong); }
+.guide-pas .passe { background: var(--green); }
+.guide-pas .actif { background: var(--orange); }
+.prose .guide-question { margin: 0; font: 700 var(--text-md)/1.3 var(--font-head); color: var(--ink-strong); }
+.guide-reperes { list-style: none; margin: 0; padding: var(--s2) var(--s3); background: var(--green-tint); border-radius: var(--radius-sm); font-size: var(--text-sm); display: flex; flex-direction: column; gap: var(--s1); }
+.guide-reperes li { display: flex; gap: var(--s2); align-items: flex-start; }
+.guide-reperes .icon { flex: none; margin-top: 3px; }
+.guide-familles { list-style: none; margin: 0; padding: 0; }
+.guide-familles li + li { border-top: 1px solid var(--line); }
+.guide-famille { width: 100%; min-height: 52px; padding: var(--s2) 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); background: none; border: 0; color: var(--ink); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; }
+.guide-famille strong, .guide-famille .meta { display: block; }
+.guide-choix { display: flex; flex-wrap: wrap; gap: var(--s2); padding-bottom: var(--s3); }
+.guide-choix .chip { min-height: 40px; padding: 0 var(--s3); font-size: var(--text-sm); cursor: pointer; }
+.guide-exemple { padding: var(--s2) var(--s3); background: var(--orange-pale); border-radius: var(--radius-sm); }
+.guide-verif { font-weight: 700; color: var(--ink-strong); }
+.guide-ouinon, .guide-nav { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.guide-ouinon .btn { flex: 1; }
+.guide-indice + .cc-plie, .cc-fiche .cc-plie { margin: 0; padding: 0; }
+.guide-indice .btn:disabled { opacity: .5; }

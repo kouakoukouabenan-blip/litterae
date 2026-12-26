@@ -1,8 +1,10 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Page } from "../components/Page";
 import { Icon } from "../components/Icon";
 import { Texte } from "../components/Texte";
 import { LockPanel } from "../components/LockPanel";
+import { GuideIndice, GUIDE_VIDE, type Analyse, type EtatGuide } from "../components/GuideIndice";
 import { NotFound } from "./NotFound";
 import { MiseAJourCC, TexteEtudieBloc } from "./Commentaire";
 import { licence } from "../lib/licence";
@@ -25,13 +27,16 @@ interface Atelier {
   centres: [string, string];
   soulignes: Soulignement[];
   groupes: Groupe[];
-  analyses: Record<string, { a: string; i: string }>;
+  /** Comment, pourquoi, et la phrase rédigée quand l'élève a suivi le guide. */
+  analyses: Record<string, Analyse>;
+  /** Guides en cours : l'élève peut quitter et reprendre où il en était. */
+  guides: Record<string, EtatGuide>;
   ensembles: Ensemble[];
   intro: string; dev: string; conclusion: string;
 }
 const VIDE: Atelier = {
   paratexte: "", type: "", tonalite: "", theme: "", idee: "", centres: ["", ""],
-  soulignes: [], groupes: [], analyses: {}, ensembles: [], intro: "", dev: "", conclusion: ""
+  soulignes: [], groupes: [], analyses: {}, guides: {}, ensembles: [], intro: "", dev: "", conclusion: ""
 };
 const ETAPES = ["Comprendre", "Centres d'intérêt", "Souligner", "Grouper", "Analyser", "Rédiger"];
 // Ce qui relie des indices analysés ensemble ; « Autre » : l'élève le dit lui-même.
@@ -77,6 +82,11 @@ function Champ({ label, aide, valeur, lignes = 2, onInput }: { label: string; ai
   );
 }
 
+/** Comment et pourquoi passent au second plan quand l'élève a déjà sa phrase rédigée. */
+function Replie({ si, children }: { si: boolean; children: ComponentChildren }) {
+  return si ? <details class="cc-plie"><summary>Voir le comment et le pourquoi</summary>{children}</details> : <>{children}</>;
+}
+
 /** Le texte où l'élève souligne : premier mot, puis dernier mot de l'indice. */
 function TexteASouligner({ mots, soulignes, outil, debut, toucher }: { mots: Mot[]; soulignes: Soulignement[]; outil: Centre; debut: number | null; toucher: (i: number) => void }) {
   // 1 = centre 1, 2 = centre 2, 3 = les deux.
@@ -120,6 +130,8 @@ export function AtelierCC({ id }: { id: string }) {
   const [choisis, setChoisis] = useState<string[]>([]);
   // Étape « Analyser » : indices cochés pour être analysés ensemble.
   const [aRegrouper, setARegrouper] = useState<string[]>([]);
+  // Indices que l'élève préfère analyser sans le guide.
+  const [libres, setLibres] = useState<string[]>([]);
   // Tableau de bord : atelier commencé, puis arrivé à la dernière étape (une fois par appareil et par texte).
   useEffect(() => {
     if (!t || !premium) return;
@@ -165,6 +177,8 @@ export function AtelierCC({ id }: { id: string }) {
   const toutes = unites(at.soulignes.map(cle));
   const nbAnalyses = toutes.filter(u => { const x = at.analyses[u.cle]; return x && x.a.trim() && x.i.trim(); }).length;
   const citer = (cles: string[]) => cles.map(k => parCle.get(k)).filter(Boolean).map(s => citation(mots, s!)).join(", ");
+  /** La citation avec le signe qui la suit (« ! », « ? » sont des mots à part dans le texte). */
+  const brut = (cles: string[]) => cles.map(k => parCle.get(k)).filter(Boolean).map(s => mots.slice(s!.d, s!.f + 1 + (/^[!?…]+$/.test(mots[s!.f + 1]?.m ?? "") ? 1 : 0)).map(x => x.m).join(" ")).join(" / ");
   const faites = [
     !!(at.type.trim() && at.tonalite.trim() && at.theme.trim() && at.idee.trim()),
     !!(at.centres[0].trim() && at.centres[1].trim()),
@@ -287,6 +301,7 @@ export function AtelierCC({ id }: { id: string }) {
 
           {etape === 4 && <>
             <p>Pour chaque indice : comment l'auteur le dit (le procédé), et pourquoi il le dit ainsi (l'effet, le sens).</p>
+            <p class="meta">Tu ne sais pas quoi dire d'un indice ? Le guide te pose les bonnes questions, dans l'ordre de la leçon. <a href="#/cc/cours/analyser">Revoir la leçon</a></p>
             <p class="meta">Des indices vont ensemble (un champ lexical, une même figure, des verbes au même temps) ? Coche-les, puis analyse-les ensemble.</p>
             {!at.soulignes.length && <p class="meta">Souligne d'abord des indices, à l'étape 3.</p>}
             {([0, 1] as Centre[]).map(c => {
@@ -300,19 +315,38 @@ export function AtelierCC({ id }: { id: string }) {
                   return <div key={b.id} class="cc-groupe">
                     <h3 class="cc-sous-titre">{b.titre}</h3>
                     <ul class="cc-fiches">{unites(b.cles).map(u => {
-                      const x = at.analyses[u.cle] ?? { a: "", i: "" };
-                      const ecrire = (p: Partial<{ a: string; i: string }>) => maj({ analyses: { ...at.analyses, [u.cle]: { ...x, ...p } } });
+                      const x: Analyse = at.analyses[u.cle] ?? { a: "", i: "" };
+                      const ecrire = (p: Partial<Analyse>) => maj({ analyses: { ...at.analyses, [u.cle]: { ...x, ...p } } });
                       const e = u.ensemble;
+                      const vide = !x.a.trim() && !x.i.trim() && !x.p;
+                      const guide = at.guides[u.cle];
+                      const ouvrirGuide = () => maj({ guides: { ...at.guides, [u.cle]: { ...GUIDE_VIDE, mots: e ? e.cles.map(k => citation(mots, parCle.get(k)!).replace(/^« | »(?: \(v\. .*\))?$/g, "")).join(", ") : "" } } });
+                      const sansGuide = () => { const guides = { ...at.guides }; delete guides[u.cle]; return guides; };
+                      const proposition = vide && !libres.includes(u.cle) && <div class="guide-appel">
+                        <button type="button" class="btn btn-primary" onClick={ouvrirGuide}><Icon name="lightbulb" size={20} />Analyser pas à pas</button>
+                        <button type="button" class="link-btn" onClick={() => setLibres([...libres, u.cle])}>Écrire sans le guide</button>
+                      </div>;
+                      const leGuide = guide && <GuideIndice etat={guide} citation={citer(u.cles)} brut={brut(u.cles)} texte={t.texte} vers={!t.prose && !t.theatre} centre={nomCentre(c)}
+                        changer={g => maj({ guides: { ...at.guides, [u.cle]: g } })} fermer={() => maj({ guides: sansGuide() })}
+                        valider={v => maj({ guides: sansGuide(), analyses: { ...at.analyses, [u.cle]: v } })} />;
+                      const maPhrase = x.p != null && <Champ label="Ma phrase" valeur={x.p} lignes={4} onInput={v => ecrire({ p: v })} />;
+                      const refaire = <button type="button" class="link-btn align-start" onClick={ouvrirGuide}>{vide ? "Me faire guider" : "Refaire avec le guide"}</button>;
                       if (!e) {
                         const coche = aRegrouper.includes(u.cle);
                         return <li key={u.cle} class={`cc-fiche${coche ? " cc-fiche-cochee" : ""}`}>
                           <div class="cc-fiche-tete">
                             <p class="cc-fiche-indice">{citer(u.cles)}</p>
-                            {b.cles.length > 1 && <label class="cc-regrouper"><input type="checkbox" checked={coche}
+                            {b.cles.length > 1 && !guide && <label class="cc-regrouper"><input type="checkbox" checked={coche}
                               onChange={() => setARegrouper(coche ? aRegrouper.filter(k => k !== u.cle) : [...aRegrouper, u.cle])} />Regrouper</label>}
                           </div>
-                          <Champ label="Comment" valeur={x.a} lignes={2} onInput={v => ecrire({ a: v })} />
-                          <Champ label="Pourquoi" valeur={x.i} lignes={2} onInput={v => ecrire({ i: v })} />
+                          {leGuide || proposition || <>
+                            {maPhrase}
+                            <Replie si={x.p != null}>
+                              <Champ label="Comment" valeur={x.a} lignes={2} onInput={v => ecrire({ a: v })} />
+                              <Champ label="Pourquoi" valeur={x.i} lignes={2} onInput={v => ecrire({ i: v })} />
+                            </Replie>
+                            {refaire}
+                          </>}
                         </li>;
                       }
                       const choisir = (nature: string) => {
@@ -324,11 +358,12 @@ export function AtelierCC({ id }: { id: string }) {
                       return <li key={u.cle} class="cc-fiche cc-fiche-ensemble">
                         <p class="cc-fiche-label">{e.cles.length} indices analysés ensemble{e.nature && e.nature !== "Autre" ? ` · ${e.nature}` : ""}</p>
                         <p class="cc-fiche-indice">{citer(e.cles)}</p>
-                        <div class="cc-natures" role="group" aria-label="Ce qui les relie">
+                        {leGuide || proposition || <>{maPhrase}<Replie si={x.p != null}><div class="cc-natures" role="group" aria-label="Ce qui les relie">
                           {NATURES.map(n => <button key={n} type="button" class="chip" aria-pressed={e.nature === n} onClick={() => choisir(n)}>{n}</button>)}
                         </div>
                         <Champ label="Comment" aide={e.nature === "Autre" ? "Dis toi-même ce qui relie ces indices, puis le procédé." : "Ce qui les relie et le procédé. Complète ou réécris à ta façon."} valeur={x.a} lignes={3} onInput={v => ecrire({ a: v })} />
                         <Champ label="Pourquoi" valeur={x.i} lignes={3} onInput={v => ecrire({ i: v })} />
+                        </Replie>{refaire}</>}
                         <button class="btn cc-btn-discret align-start" onClick={() => {
                           // Séparer : l'analyse écrite revient au premier indice s'il n'en avait pas.
                           const premier = e.cles[0], avant = at.analyses[premier];
@@ -361,6 +396,7 @@ export function AtelierCC({ id }: { id: string }) {
                 <p><strong>{nomCentre(c)}</strong></p>
                 <ol class="outline">{at.groupes.filter(g => g.c === c).map(g => <li key={g.id}>{g.titre || "Groupe sans titre"}
                   <ul class="cc-plan-analyses">{unites(g.indices.filter(k => parCle.has(k))).map(u => { const x = at.analyses[u.cle];
+                    if (x?.p?.trim()) return <li key={u.cle}>{x.p.trim()}</li>;
                     return <li key={u.cle}>{citer(u.cles)}{x?.a.trim() ? ` : ${x.a.trim()}` : ""}{x?.i.trim() ? ` → ${x.i.trim()}` : ""}</li>; })}</ul>
                 </li>)}</ol>
               </div>)}
