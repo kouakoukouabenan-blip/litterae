@@ -40,8 +40,9 @@ self.addEventListener("push", event => {
     visibles.forEach(f => f.postMessage({ type: "litterae-notification", annonce }));
     await self.registration.showNotification(annonce?.titre ?? "Litterae", {
       body: annonce ? annonce.texte : "Un nouveau message t'attend sur l'accueil.",
-      icon: "icon-192.png",
-      badge: "icon-192.png",
+      // Logo actuel. Le badge (barre d'état Android) doit être blanc sur fond transparent, sinon il devient un carré plein.
+      icon: "identite-afrique/icon-192.png",
+      badge: "identite-afrique/badge-96.png",
       tag: annonce ? `annonce-${annonce.id}` : "litterae",
       lang: "fr",
       // Appli fermée : son habituel du téléphone, une vibration, et le son même si une notification précédente est remplacée.
