@@ -409,7 +409,7 @@ for (const [f, info] of Object.entries(FONCTIONS)) {
 
 // ---------- Questions-réponses sur la méthode (pour Google et les IA) ----------
 
-const EDITEUR = { "@type": "Organization", name: "Litterae", url: SITE + "/", logo: SITE + "/icon-512.png", founder: { "@type": "Person", name: AUTEUR.nom } };
+const EDITEUR = { "@type": "Organization", name: "Litterae", url: SITE + "/", logo: SITE + "/identite-afrique/icon-512.png", founder: { "@type": "Person", name: AUTEUR.nom } };
 const PERSONNE = { "@type": "Person", name: AUTEUR.nom, description: AUTEUR.titre.charAt(0).toUpperCase() + AUTEUR.titre.slice(1) };
 const methodeDe = q => q.methode ?? "dissertation";
 const parMethode = METHODES_Q.map(m => ({ ...m, questions: QUESTIONS.filter(q => methodeDe(q) === m.id) })).filter(m => m.questions.length);
