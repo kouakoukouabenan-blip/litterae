@@ -37,6 +37,19 @@ export default defineConfig({
           : html;
       }
     },
+    {
+      // Feuille de style placée après l'écran d'ouverture : dans le haut de page, elle empêche tout affichage tant
+      // qu'elle n'est pas arrivée. Sur une connexion très lente, l'élève restait devant le logo, sans aucun message.
+      name: "style-apres-ouverture",
+      enforce: "post",
+      transformIndexHtml: {
+        order: "post",
+        handler(html: string) {
+          const liens = html.match(/\s*<link rel="stylesheet"[^>]*>/g) ?? [];
+          return liens.reduce((h, l) => h.replace(l, ""), html).replace("</noscript>", "</noscript>" + liens.join(""));
+        }
+      }
+    },
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "icon-192.png", "icon-512.png", "identite/favicon.svg", "identite-afrique/favicon.svg"],
