@@ -331,7 +331,7 @@ function LeconCC({ id }: { id: string }) {
         {aOuvrir && echec !== "limite" ? <OuvertureLecon echec={echec} reessayer={() => setEssai(essai + 1)} />
           : !lisible ? (acces.libre ? <LockPanel reason={`Tu as lu tes ${LECONS_GRATUITES_METHODE} leçons gratuites du Commentaire composé.`} contenu={CONTENU_CC} /> : <VerrouCC />)
           : <div class="prose">{l.blocs.map((b, k) => <BlocLeconCC key={k} b={b} />)}</div>}
-        {lisible && quiz && <QuizCC id={l.id} questions={quiz} />}
+        {lisible && quiz && <QuizCC key={l.id} id={l.id} questions={quiz} />}
         <nav class="pager" aria-label="Leçons">
           {prev ? <a class="pager-link" href={`#/cc/cours/${prev.id}`}><span class="meta">Précédente</span>{prev.titre}</a> : <span />}
           {next

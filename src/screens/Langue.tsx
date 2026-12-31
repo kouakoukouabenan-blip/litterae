@@ -9,6 +9,7 @@ import { limiteLecons, ouvrirLeconMethode, useLeconsMethode } from "../lib/lecon
 import type { EchecLecon } from "../lib/lecons-libres";
 import { LANGUE, LANGUE_COMPLET } from "../data/langue-donnees";
 import type { BlocLecon } from "../data/types";
+import { extrait } from "../components/Partager";
 import { LockPanel } from "../components/LockPanel";
 import { AchatLien } from "../components/Achat";
 import { Cadenas } from "./Commentaire";
@@ -106,7 +107,12 @@ export function LeconLangueScreen({ id }: { id: string }) {
   if (lisible && blocs.length && !lues.includes(id)) setTimeout(() => setLues([...lues, id]));
   const partie = LANGUE.parties.find(p => p.id === base.partie)?.titre;
   return (
-    <Page title="Perfectionnement de la langue" back="#/outils?vue=langue">
+    <Page title="Perfectionnement de la langue" back="#/outils?vue=langue" partage={{
+      type: "lecon", cle: `lg:${id}`, titre: base.titre, chemin: `#/langue/${id}`,
+      texte: [`Perfectionnement de la langue : « ${base.titre} »${base.duree ? ` (${base.duree} de lecture)` : ""}.`,
+        lisible && extrait((blocs.find(b => "p" in b) as { p: string } | undefined)?.p),
+        "À lire sur Litterae :"].filter(Boolean).join("\n\n")
+    }}>
       <article class="reading">
         <header class="page-header">
           <p class="eyebrow">Perfectionnement de la langue{partie ? ` · ${partie}` : ""}{base.duree ? ` · ${base.duree}` : ""}</p>
@@ -117,7 +123,7 @@ export function LeconLangueScreen({ id }: { id: string }) {
           : !lisible ? (acces.libre ? <LockPanel reason={`Tu as lu tes ${limiteLecons("lg")} cours de langue gratuits.`} contenu={CONTENU_LANGUE} /> : licence() ? <RecevoirLangue /> : null)
           : blocs.length ? <div class="prose">{blocs.map((b, k) => <Bloc key={k} b={b} />)}</div>
           : <p class="lede">Ce cours arrive bientôt.</p>}
-        {lisible && quiz && quiz.length > 0 && <QuizRS id={id} questions={quiz} groupe="langue" melanger />}
+        {lisible && quiz && quiz.length > 0 && <QuizRS key={id} id={id} questions={quiz} groupe="langue" melanger />}
         <nav class="pager" aria-label="Cours de langue">
           {prev ? <a class="pager-link" href={`#/langue/${prev.id}`}><span class="meta">Précédent</span><Texte text={prev.titre} /></a> : <span />}
           {next ? <a class="pager-link pager-next" href={`#/langue/${next.id}`}><span class="meta">Suivant</span><Texte text={next.titre} /></a> : <span />}

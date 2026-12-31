@@ -18,7 +18,7 @@
   },
   {
    "id": "recit",
-   "titre": "Le récit"
+   "titre": "Le récit et la prose"
   }
  ],
  "lecons": [
@@ -71,6 +71,14 @@
    "quiz": 4
   },
   {
+   "id": "temps-verbaux",
+   "partie": "enonce",
+   "titre": "Les valeurs des temps verbaux",
+   "duree": "10 min",
+   "blocs": [],
+   "quiz": 6
+  },
+  {
    "id": "sens-des-mots",
    "partie": "mots",
    "titre": "Le sens des mots : propre, figuré, connoté",
@@ -105,8 +113,8 @@
   {
    "id": "rythme",
    "partie": "poesie",
-   "titre": "Le rythme, en vers et en prose",
-   "duree": "8 min",
+   "titre": "Le rythme en poésie",
+   "duree": "7 min",
    "blocs": [],
    "quiz": 4
   },
@@ -117,6 +125,14 @@
    "duree": "6 min",
    "blocs": [],
    "quiz": 4
+  },
+  {
+   "id": "rythme-prose",
+   "partie": "recit",
+   "titre": "Le rythme dans un texte en prose",
+   "duree": "8 min",
+   "blocs": [],
+   "quiz": 5
   }
  ],
  "quiz": {}

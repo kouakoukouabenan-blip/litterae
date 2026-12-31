@@ -124,7 +124,7 @@ export function LeconScreen({ id }: { id: string }) {
         ) : (
           l.blocs.length ? <div class="prose">{l.blocs.map((b, k) => <Bloc key={k} b={b} />)}</div> : <TexteEnRoute key={l.id} />
         )}
-        <QuizLecon id={l.id} />
+        <QuizLecon key={l.id} id={l.id} />
         {lisible && <LigneContact page={`#/cours/${l.id}`} objet={`la leçon « ${l.titre} »`} quoi="cette leçon" />}
         <nav class="pager" aria-label="Leçons">
           {prev ? <a class="pager-link" href={`#/cours/${prev.id}`}><span class="meta">Précédente</span>{prev.titre}</a> : <span />}

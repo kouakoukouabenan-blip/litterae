@@ -313,7 +313,7 @@ function LeconRS({ id }: { id: string }) {
           : !lisible ? (acces.libre ? <LockPanel reason={`Tu as lu tes ${LECONS_GRATUITES_METHODE} leçons gratuites du Résumé de texte.`} contenu={CONTENU_RS} /> : <VerrouRS />)
           : l.blocs.length ? <div class="prose">{l.blocs.map((b, k) => <BlocLeconRS key={k} b={b} />)}</div>
           : <p class="lede">Cette leçon arrive bientôt.</p>}
-        {lisible && quiz && <QuizRS id={l.id} questions={quiz} />}
+        {lisible && quiz && <QuizRS key={l.id} id={l.id} questions={quiz} />}
         <nav class="pager" aria-label="Leçons">
           {prev ? <a class="pager-link" href={`#/rs/cours/${prev.id}`}><span class="meta">Précédente</span>{prev.titre}</a> : <span />}
           {next ? <a class="pager-link pager-next" href={`#/rs/cours/${next.id}`}><span class="meta">Suivante</span>{next.titre}</a> : <span />}
