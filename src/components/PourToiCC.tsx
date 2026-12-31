@@ -120,12 +120,12 @@ export function PourToiCC() {
     <section class="pour-toi" aria-labelledby="pour-toi-cc-titre">
       <div class="pour-toi-tete">
         <h2 id="pour-toi-cc-titre" class="pour-toi-titre">Pour toi</h2>
-        <a class="pour-toi-serie" href="#/progres" aria-label={`Ma progression : série de ${b.serie} jour${b.serie > 1 ? "s" : ""}, objectif du jour ${faites} sur ${OBJECTIF_DU_JOUR}`}>
+        <a class="pour-toi-serie" href="#/progres?vue=progres" aria-label={`Mes progrès : série de ${b.serie} jour${b.serie > 1 ? "s" : ""}, objectif du jour ${faites} sur ${OBJECTIF_DU_JOUR}`}>
           {b.serie > 0 && <span class="serie-badge"><Flamme taille={14} />{b.serie} j</span>}
           <span class="objectif-points" aria-hidden="true">
             {Array.from({ length: OBJECTIF_DU_JOUR }, (_, i) => <span key={i} class={i < faites ? "fait" : ""} />)}
           </span>
-          <span class="pour-toi-lien">Ma progression</span>
+          <span class="pour-toi-lien">Mes progrès</span>
           <Icon name="chevron_right" size={18} />
         </a>
       </div>

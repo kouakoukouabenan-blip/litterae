@@ -1,4 +1,7 @@
-import { CarteClasse } from "./Classe";
+import { CarteClasse, useClasse } from "./Classe";
+import { ActionParcours, BandeParcours, JaugeSemaine } from "./Parcours";
+import { parcours, type Parcours } from "../lib/parcours";
+import { licence } from "../lib/licence";
 import { actionBacBlanc } from "../lib/bac-blanc";
 import { Texte } from "./Texte";
 import { useEffect, useMemo } from "preact/hooks";
@@ -23,7 +26,7 @@ import { Fil } from "./Fil";
 import { PubOuCarte } from "./PubVideo";
 import { Icon, type BaseName } from "./Icon";
 import { Flamme } from "./Flamme";
-import { OBJECTIF_DU_JOUR, recompenseVue, useBilan } from "../lib/progres";
+import { OBJECTIF_DU_JOUR, recompenseAVoir, recompenseVue, useBilan } from "../lib/progres";
 
 /** « Pour toi » sur l'accueil : le fil du jour (suggestions personnelles et cartes à jouer), sous la série et l'objectif du jour. */
 export function Suggestions() {
@@ -33,13 +36,13 @@ export function Suggestions() {
     <section class="pour-toi" aria-labelledby="pour-toi-titre">
       <div class="pour-toi-tete">
         <h2 id="pour-toi-titre" class="pour-toi-titre">Pour toi</h2>
-        {/* Série et objectif du jour : le détail est sur « Ma progression ». */}
-        <a class="pour-toi-serie" href="#/progres" aria-label={`Ma progression : série de ${b.serie} jour${b.serie > 1 ? "s" : ""}, objectif du jour ${faites} sur ${OBJECTIF_DU_JOUR}`}>
+        {/* Série et objectif du jour : le détail est sur « Mes progrès ». */}
+        <a class="pour-toi-serie" href="#/progres?vue=progres" aria-label={`Mes progrès : série de ${b.serie} jour${b.serie > 1 ? "s" : ""}, objectif du jour ${faites} sur ${OBJECTIF_DU_JOUR}`}>
           {b.serie > 0 && <span class="serie-badge"><Flamme taille={14} />{b.serie} j</span>}
           <span class="objectif-points" aria-hidden="true">
             {Array.from({ length: OBJECTIF_DU_JOUR }, (_, i) => <span key={i} class={i < faites ? "fait" : ""} />)}
           </span>
-          <span class="pour-toi-lien">Ma progression</span>
+          <span class="pour-toi-lien">Mes progrès</span>
           <Icon name="chevron_right" size={18} />
         </a>
       </div>
@@ -80,10 +83,28 @@ export function MessageALaUne() {
 /** En tête de l'accueil : le message mis en avant depuis le tableau de bord s'il y en a un, sinon la pub vidéo si elle est allumée, sinon « Ta prochaine action ». */
 export function ProchaineAction() {
   const { aLaUne, clic } = useAnnonces();
+  useClasse();
+  const [methode] = useMethode();
+  // Le parcours est celui du français ; sans classe connue, la carte reste celle d'avant.
+  const p = methode.matiere === "francais" ? parcours() : null;
   return <>
     <CarteClasse />
-    {aLaUne ? <MessageEnTete a={aLaUne} clic={clic} /> : <PubOuCarte><ActionDuJour /></PubOuCarte>}
+    {aLaUne ? <>{p && <BandeParcours p={p} seule />}<MessageEnTete a={aLaUne} clic={clic} /></>
+      : <PubOuCarte bande={p && <BandeParcours p={p} seule />}>{p ? <CarteParcours p={p} /> : <ActionDuJour />}</PubOuCarte>}
   </>;
+}
+
+/** La carte verte : le compte à rebours, l'activité à faire, et où en est la semaine. */
+function CarteParcours({ p }: { p: Parcours }) {
+  const suivante = p.semaine.taches.find(t => !t.faite);
+  // Une récompense à voir passe avant ; la semaine finie, on propose la suite habituelle, en plus.
+  return (
+    <section class="parcours-carte" aria-label="Mon parcours">
+      <BandeParcours p={p} />
+      {recompenseAVoir() && !licence() ? <ActionDuJourDissertation /> : suivante ? <ActionParcours a={suivante} /> : <ActionDuJour />}
+      <JaugeSemaine p={p} />
+    </section>
+  );
 }
 
 /** Dans les autres méthodes : exactement la même carte que sur l'accueil de la dissertation. */

@@ -141,8 +141,8 @@ export function CarnetScreen() {
       <a class="row access-row" href="#/progres">
         <Icon name="history_edu" size={20} />
         <span class="row-body">
-          <span class="row-title">Ma progression</span>
-          <span class="meta">Série de jours, révisions, défi du jour, niveau par étape</span>
+          <span class="row-title">Mon parcours</span>
+          <span class="meta">Programme de la semaine, étapes réussies, série de jours</span>
         </span>
         <Icon name="chevron_right" />
       </a>

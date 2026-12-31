@@ -12,7 +12,7 @@ const calme = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
  * la croix la ferme sans rien ouvrir. La carte revient alors en fondu, la hauteur suit en douceur.
  * Tant que la pub est allumée, une pastille au-dessus de la carte permet de la revoir.
  */
-export function PubOuCarte({ children }: { children: ComponentChildren }) {
+export function PubOuCarte({ children, bande }: { children: ComponentChildren; /** Montré au-dessus de la vidéo, quand elle cache la carte. */ bande?: ComponentChildren }) {
   const { pub, affiche, video, fermer, revoir } = usePub();
   const [enLecture, setEnLecture] = useState(false);
   const [depart, setDepart] = useState(false);
@@ -43,6 +43,7 @@ export function PubOuCarte({ children }: { children: ComponentChildren }) {
   </>;
   return (
     <div class="pub-boite" ref={boite}>
+      {pub && bande}
       {!pub ? <>
         {revoir && <div class="pub-revoir"><button type="button" onClick={revoir}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>Revoir la vidéo</button></div>}
         {children}

@@ -194,7 +194,7 @@ function Parcours() {
     <Page title="Formation" back="#/accueil">
       <header class="formation-tete">
         <p class="formation-sur">{P.nom}</p>
-        <h1 class="formation-titre">Mon parcours</h1>
+        <h1 class="formation-titre">Les {P.etapes.length} étapes</h1>
         <Tableau f={f} />
       </header>
       <ol class="formation-etapes">

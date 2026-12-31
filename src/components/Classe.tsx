@@ -1,3 +1,4 @@
+import type { RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "./Icon";
 import { choixAFaire, guideSiJamaisVu } from "../lib/decouverte-methodes";
@@ -8,7 +9,7 @@ import {
 } from "../lib/classe";
 
 /** Se redessine quand la classe ou ce qui se fait en classe change. */
-function useClasse() {
+export function useClasse() {
   const [, setN] = useState(0);
   useEffect(() => {
     const fn = () => setN(n => n + 1);
@@ -107,11 +108,38 @@ export function CarteClasse() {
   );
 }
 
+/** Feuille « Ma classe » : changer de classe et dire ce qui se fait en classe (Mon espace, Mon parcours). */
+export function FeuilleClasse({ dialogue }: { dialogue: RefObject<HTMLDialogElement> }) {
+  useClasse();
+  const [, choisirMethode] = useMethode();
+  const c = classe();
+  const auLycee = !!c && c !== "autre";
+  return (
+    <dialog ref={dialogue} class="sheet feuille-classe" aria-labelledby="feuille-classe-titre" onClick={e => { if (e.target === dialogue.current) dialogue.current?.close(); }}>
+      <div class="sheet-body">
+        <h2 id="feuille-classe-titre" class="section-title">Ma classe</h2>
+        <div class="classe-boutons">
+          {CLASSES.map(x => <button key={x.id} type="button" class="chip" aria-pressed={c === x.id} onClick={() => choisirClasse(x.id)}>{x.nom}</button>)}
+          <button type="button" class="chip" aria-pressed={c === "autre"} onClick={() => choisirClasse("autre")}>Autre</button>
+        </div>
+        {auLycee && (
+          <>
+            <p class="feuille-classe-question">En classe, vous travaillez sur :</p>
+            <ChoixEnClasse c={c} onChoisi={id => { choisirEnClasse(id); choisirMethode(id); }} />
+          </>
+        )}
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-primary" onClick={() => dialogue.current?.close()}>C'est bon</button>
+      </div>
+    </dialog>
+  );
+}
+
 /** Mon espace : « Ma classe : Première · En classe : le résumé », avec une feuille pour changer. */
 export function LigneClasse() {
   useClasse();
   const ref = useRef<HTMLDialogElement>(null);
-  const [, choisirMethode] = useMethode();
   const c = classe();
   const ec = enClasse();
   const auLycee = !!c && c !== "autre";
@@ -126,24 +154,7 @@ export function LigneClasse() {
         </span>
         <Icon name="chevron_right" />
       </button>
-      <dialog ref={ref} class="sheet feuille-classe" aria-labelledby="feuille-classe-titre" onClick={e => { if (e.target === ref.current) ref.current?.close(); }}>
-        <div class="sheet-body">
-          <h2 id="feuille-classe-titre" class="section-title">Ma classe</h2>
-          <div class="classe-boutons">
-            {CLASSES.map(x => <button key={x.id} type="button" class="chip" aria-pressed={c === x.id} onClick={() => choisirClasse(x.id)}>{x.nom}</button>)}
-            <button type="button" class="chip" aria-pressed={c === "autre"} onClick={() => choisirClasse("autre")}>Autre</button>
-          </div>
-          {auLycee && (
-            <>
-              <p class="feuille-classe-question">En classe, vous travaillez sur :</p>
-              <ChoixEnClasse c={c} onChoisi={id => { choisirEnClasse(id); choisirMethode(id); }} />
-            </>
-          )}
-        </div>
-        <div class="sheet-foot">
-          <button type="button" class="btn btn-primary" onClick={() => ref.current?.close()}>C'est bon</button>
-        </div>
-      </dialog>
+      <FeuilleClasse dialogue={ref} />
     </>
   );
 }

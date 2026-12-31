@@ -36,7 +36,7 @@ import { ContactScreen } from "./screens/Contact";
 import { DefiScreen } from "./screens/Defi";
 import { DevoirScreen, MesDevoirsScreen } from "./screens/Devoir";
 import { RevisionsScreen } from "./screens/Revisions";
-import { ProgresScreen } from "./screens/Progres";
+import { ParcoursScreen } from "./screens/Parcours";
 import { CollectionScreen } from "./screens/Collection";
 import { DuelScreen } from "./screens/Duel";
 import { CommentaireScreen } from "./screens/Commentaire";
@@ -139,7 +139,7 @@ export function App() {
     case "devoir": screen = <DevoirScreen />; break;
     case "devoirs": screen = <MesDevoirsScreen />; break;
     case "revisions": screen = <RevisionsScreen />; break;
-    case "progres": screen = <ProgresScreen />; break;
+    case "progres": case "parcours": screen = <ParcoursScreen params={params} />; break;
     case "collection": screen = <CollectionScreen />; break;
     case "cc": screen = <CommentaireScreen path={path} params={params} />; break;
     case "rs": screen = <ResumeScreen path={path} params={params} />; break;

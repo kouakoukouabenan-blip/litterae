@@ -1,5 +1,3 @@
-import { Page } from "../components/Page";
-import { PageHeader } from "../components/PageHeader";
 import { Icon } from "../components/Icon";
 import { Flamme } from "../components/Flamme";
 import { OBJECTIF_DU_JOUR, PALIER_RECOMPENSE, useBilan } from "../lib/progres";
@@ -12,8 +10,8 @@ import { plural } from "../lib/text";
 
 const JOURS = ["L", "M", "M", "J", "V", "S", "D"];
 
-/** Ma progression : série de jours, objectif du jour, semaine, révisions, défi et niveau par étape. */
-export function ProgresScreen() {
+/** « Mes progrès », dans Mon parcours : série de jours, objectif du jour, semaine, révisions, défi et niveau par étape. */
+export function MesProgres() {
   const b = useBilan();
   const { premium } = useAccess();
   const suivis = useSuivis();
@@ -27,9 +25,7 @@ export function ProgresScreen() {
   const faites = Math.min(b.faitesAujourdhui, OBJECTIF_DU_JOUR);
 
   return (
-    <Page title="Ma progression" back="#/accueil">
-      <PageHeader title="Ma progression" compact />
-
+    <>
       <section class="progres-haut">
         <div class="progres-serie">
           <Flamme taille={34} eteinte={!b.serie} />
@@ -77,8 +73,8 @@ export function ProgresScreen() {
         </ol>
       </section>
 
-      <section class="progres-section" aria-labelledby="maitrise-titre">
-        <h2 id="maitrise-titre" class="section-title">Ta dissertation</h2>
+      <details class="progres-section progres-detail">
+        <summary>Ta dissertation en détail</summary>
         <ul class="maitrise">
           {etapes.map(e => (
             <li key={e.id}>
@@ -95,7 +91,7 @@ export function ProgresScreen() {
             <Icon name="chevron_right" size={20} />
           </a>
         )}
-      </section>
-    </Page>
+      </details>
+    </>
   );
 }

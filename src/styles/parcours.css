@@ -1,0 +1,72 @@
+/* Mon parcours jusqu'au bac : carte de l'accueil et écran #/progres. */
+.parcours-carte { margin: 0 0 var(--s4); border-radius: 18px; background: var(--green); color: #fff; overflow: hidden; }
+.parcours-carte .prochaine { margin: 0; border-radius: 0; }
+.parcours-bande { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 52px; padding: var(--s2) var(--s4); background: var(--green); color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.parcours-bande:hover { background: var(--green-press); }
+.parcours-bande.est-seule { margin: 0 0 var(--s2); border: 0; border-radius: 18px; }
+.parcours-bande .icon { flex-shrink: 0; color: var(--on-dark-muted); }
+.parcours-bande-texte { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; font-size: var(--text-sm); color: var(--on-dark-muted); }
+.parcours-bande strong { font: 700 1.625rem/1.2 var(--font-head); letter-spacing: -.02em; color: #fff; }
+.parcours-jauge { display: flex; align-items: center; gap: 10px; padding: 0 var(--s4) var(--s4); font-size: var(--text-xs); color: var(--on-dark-muted); }
+.parcours-jauge-barres { flex: 1; display: flex; gap: 6px; }
+.parcours-jauge-barres span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .25); }
+.parcours-jauge-barres .fait { background: var(--ochre); }
+
+.parcours-classe { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--green); border-radius: 22px; background: var(--surface); color: var(--green); font: 600 var(--text-sm) var(--font-head); cursor: pointer; }
+.parcours-tete { margin: 0 0 var(--s3); padding: var(--s3) var(--s4); border-radius: 20px; background: var(--green); color: #fff; }
+.parcours-tete p { margin: 0; }
+.parcours-tete-haut { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.parcours-compte { font: 700 2.25rem/1.1 var(--font-head); letter-spacing: -.02em; }
+.parcours-examen { font-size: var(--text-sm); color: var(--on-dark-muted); }
+.parcours-modifier { min-height: 44px; padding: 0 var(--s1); border: 0; background: none; color: #fff; font: inherit; font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.parcours-grille { display: flex; justify-content: space-between; gap: 2px; max-width: 34rem; padding-top: var(--s3); }
+.parcours-grille > span { flex: 1; max-width: 11px; display: flex; flex-direction: column; gap: 3px; padding-bottom: 5px; border-bottom: 2px solid transparent; }
+.parcours-grille > .courante { border-color: #fff; }
+.parcours-grille i { height: 9px; border-radius: 2px; background: rgba(255, 255, 255, .16); }
+.parcours-grille .passee i { background: #8A5A3C; }
+.parcours-grille i.fait { background: var(--ochre) !important; }
+.parcours-tete .parcours-tete-bas { display: flex; justify-content: space-between; gap: var(--s2); padding-top: 6px; font-size: var(--text-xs); color: var(--on-dark-muted); }
+.parcours-titre { margin: 0; }
+.parcours-sous { margin: 2px 0 var(--s3); font-size: var(--text-sm); color: var(--muted); }
+
+.parcours-activites { list-style: none; margin: 0 0 var(--s4); padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); overflow: hidden; }
+.parcours-activites li + li { border-top: 1px solid var(--line); }
+.parcours-activites a { display: flex; align-items: center; gap: 14px; padding: 13px 14px 13px 16px; color: var(--ink); text-decoration: none; }
+.parcours-activites a:hover { background: var(--surface-hover); }
+.parcours-activites a > .icon { flex-shrink: 0; color: var(--muted); }
+.parcours-rond { flex-shrink: 0; width: 28px; height: 28px; box-sizing: border-box; border: 2px solid #A99E8F; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.fait > .parcours-rond { border-color: var(--green); background: var(--green); }
+.parcours-activite { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.parcours-activite-titre { font: 600 1.0625rem/1.3 var(--font-head); color: var(--ink-strong); overflow-wrap: anywhere; }
+.parcours-retard { margin-bottom: var(--s5); }
+.parcours-retard summary, .progres-detail summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--green); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.parcours-retard h3 { margin: var(--s2) 0; font-size: var(--text-sm); color: var(--muted); }
+
+.parcours-chemin { list-style: none; margin: var(--s4) 0 var(--s5); padding: 0; }
+.parcours-chemin li { position: relative; display: flex; flex-direction: column; padding: 0 0 var(--s4) 32px; }
+.parcours-chemin li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 2px; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid var(--green); border-radius: 50%; background: var(--paper); }
+.parcours-chemin li:not(:last-child)::after { content: ""; position: absolute; left: 8px; top: 12px; bottom: -4px; width: 2px; background: var(--green); }
+.parcours-chemin .passee::before { background: var(--green); }
+.parcours-chemin .ici::before { background: var(--ochre); }
+.parcours-chemin .arrivee::before { left: 1px; width: 16px; height: 16px; border: 0; border-radius: 2px; background: var(--orange); }
+.parcours-chemin strong { font: 600 1.0625rem/1.35 var(--font-head); color: var(--ink-strong); }
+.parcours-chemin-texte { font-size: var(--text-sm); color: var(--muted); }
+.parcours-ici { font-size: var(--text-sm); font-weight: 600; color: var(--orange-text); }
+
+.parcours-methodes { list-style: none; margin: 0 0 var(--s4); padding: 0 var(--s4); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.parcours-methodes li { display: flex; flex-direction: column; padding: 14px 0 6px; }
+.parcours-methodes li > .meta { padding: 4px 0 8px; }
+.parcours-methodes li + li { border-top: 1px solid var(--line); }
+.parcours-methode-haut { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+.parcours-methode-haut strong { font: 600 1.0625rem/1.3 var(--font-head); color: var(--ink-strong); }
+.parcours-methode-haut .meta { white-space: nowrap; }
+.parcours-cases { display: flex; gap: 3px; padding: 9px 0 2px; }
+.parcours-cases i { flex: 1; height: 8px; border-radius: 2px; background: var(--line); }
+.parcours-cases .fait { background: var(--green); }
+.parcours-suivante { min-height: 40px; display: flex; align-items: center; font-size: var(--text-sm); color: var(--green); }
+
+.parcours-date-aide { margin: var(--s2) 0 0; }
+.parcours-date { display: flex; flex-direction: column; gap: 6px; margin: var(--s4) 0 var(--s2); font-size: var(--text-sm); font-weight: 600; }
+.parcours-date input { height: 52px; box-sizing: border-box; padding: 0 14px; border: 2px solid var(--green); border-radius: 16px; background: var(--surface); color: var(--ink); font: 500 1.0625rem var(--font-text); }
+.parcours-date-erreur { margin: 0; font-size: var(--text-sm); color: var(--orange-text); }
+@media (max-width: 479px) { .segments[aria-label="Mon parcours"] { display: flex; } .segments[aria-label="Mon parcours"] .segment { flex: 1; justify-content: center; padding: 0 4px; min-height: 44px; } }

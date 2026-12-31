@@ -1,4 +1,5 @@
 import { read, useStored, write } from "./storage";
+import { marquer } from "./progres";
 
 // Progression de la formation, gardée sur le téléphone (comme l'atelier).
 // Règles du jeu : 100 points au départ ; bonne réponse du premier coup +10, au deuxième essai +5 ;
@@ -47,6 +48,8 @@ export function progression(cle: string) {
     reprendreAvecPoints: () => modifier(e => ({ ...e, points: Math.max(e.points, POINTS_REPRISE) })),
     /** Enregistre la fin d'une série ; la meilleure maîtrise est gardée. */
     finirSerie(id: string, maitrise: number) {
+      // Une série terminée compte dans la journée de l'élève et dans son parcours (« Revoir une étape »).
+      marquer(`${cle}:${id}`);
       modifier(e => {
         const avant = e.etapes[id];
         const meilleure = Math.max(avant?.maitrise ?? 0, maitrise);

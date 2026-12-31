@@ -95,7 +95,7 @@ export function TexteDuJourRS() {
     <section class="pour-toi" aria-labelledby="rs-jour-titre">
       <div class="pour-toi-tete">
         <h2 id="rs-jour-titre" class="pour-toi-titre">Le texte du jour</h2>
-        <a class="pour-toi-serie" href="#/progres" aria-label={`Ma progression : série de ${b.serie} jour${b.serie > 1 ? "s" : ""}, objectif du jour ${faites} sur ${OBJECTIF_DU_JOUR}`}>
+        <a class="pour-toi-serie" href="#/progres?vue=progres" aria-label={`Mes progrès : série de ${b.serie} jour${b.serie > 1 ? "s" : ""}, objectif du jour ${faites} sur ${OBJECTIF_DU_JOUR}`}>
           {b.serie > 0 && <span class="serie-badge"><Flamme taille={14} />{b.serie} j</span>}
           <span class="objectif-points" aria-hidden="true">
             {Array.from({ length: OBJECTIF_DU_JOUR }, (_, i) => <span key={i} class={i < faites ? "fait" : ""} />)}

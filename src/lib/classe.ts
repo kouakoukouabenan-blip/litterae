@@ -51,8 +51,14 @@ function devinerSelonMois(c: Classe, mois: number): string | null {
   return c === "autre" ? null : calendrier()[c][mois - 1] || null;
 }
 
+/** La méthode travaillée un mois donné (1 = janvier) ; « Autre » suit le programme de Terminale. Sert au parcours. */
+export function methodeDuMois(c: Classe, mois: number): string | null {
+  const id = calendrier()[c === "autre" ? "terminale" : c][mois - 1];
+  return id && pretes().some(m => m.id === id) ? id : null;
+}
+
 /** Année scolaire : 2026 pour 2026-2027 (la rentrée est en septembre). */
-const anneeScolaire = (d = new Date()) => d.getMonth() + 1 >= 9 ? d.getFullYear() : d.getFullYear() - 1;
+export const anneeScolaire = (d = new Date()) => d.getMonth() + 1 >= 9 ? d.getFullYear() : d.getFullYear() - 1;
 
 // Clés du téléphone.
 const CLASSE = "classe";                 // Classe | absent
