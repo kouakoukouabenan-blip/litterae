@@ -12,6 +12,7 @@ import { anneeScolaire, classe, enClasse, methodeDuMois, methodesDeLaClasse, nom
 import { numero, sujetsEntrainement } from "./entrainement";
 import { PROGRESSION_CC, PROGRESSION_DISSERTATION, PROGRESSION_RS, type Progression } from "./formation";
 import { licence } from "./licence";
+import { contenuLibre } from "./libre";
 import { LECONS_GRATUITES_METHODE } from "./lecons-methode";
 import { METHODES } from "./methodes";
 import { activite, jourLocal } from "./progres";
@@ -24,8 +25,13 @@ import { cles, read, write } from "./storage";
  * toute seule quand elle est réussie, même plus tard : une semaine manquée ne bloque rien.
  */
 
-/** Premier jour des écrits du bac en Côte d'Ivoire, par année scolaire (annonce de la DECO). Année absente : l'élève met sa date. */
+/** Premier jour des écrits du bac en Côte d'Ivoire, par année scolaire (annonce de la DECO), si le tableau de bord n'en donne pas. Année absente : l'élève met sa date. */
 const BAC_CI: Record<number, string> = { 2026: "2027-06-14" };
+
+/** Date réglée dans le tableau de bord, sinon celle ci-dessus. */
+const dateBac = (annee: number): string | null => contenuLibre()?.examen?.[annee]?.date ?? BAC_CI[annee] ?? null;
+/** Numéro de la dernière date envoyée à tout le monde : elle remplace une date que l'élève avait mise avant. */
+const envoiDate = (annee: number) => contenuLibre()?.examen?.[annee]?.pourTous ?? 0;
 
 const CLE = "parcours";
 /** Les dernières semaines avant l'examen : un bac blanc chacune. */
@@ -41,6 +47,8 @@ interface Etat {
   debut: string;
   /** Date d'examen choisie par l'élève. */
   date?: string;
+  /** Dernière date envoyée à tout le monde quand l'élève a choisi la sienne. */
+  envoi?: number;
   semaines: Record<string, Semaine>;
 }
 
@@ -103,7 +111,9 @@ function lire(): Etat {
 function calendrier(e: Etat, c: Classe): Calendrier {
   const auj = jourLocal();
   const dateModifiable = c === "terminale" || c === "autre";
-  const examen = dateModifiable ? e.date ?? (c === "terminale" ? BAC_CI[e.annee] ?? null : null) : null;
+  // « Autre » prépare un examen à lui : la date du bac ne remplace jamais la sienne.
+  const sienne = e.date && (c === "autre" || (e.envoi ?? 0) >= envoiDate(e.annee)) ? e.date : null;
+  const examen = c === "terminale" ? sienne ?? dateBac(e.annee) : c === "autre" ? sienne : null;
   const rang = Math.floor(ecart(e.debut, auj) / 7);
   let bout = examen, fin = "";
   if (!bout) {
@@ -333,10 +343,10 @@ export function parcours(): Parcours | null {
 /** L'élève met la date de son examen (ou revient à la date annoncée avec une date vide). */
 export function choisirDateExamen(date: string) {
   const e = lire();
-  write(CLE, { ...e, date: date || undefined });
+  write(CLE, { ...e, date: date || undefined, envoi: envoiDate(e.annee) || undefined });
 }
 
-export const dateAnnoncee = (c: Classe) => c === "terminale" ? BAC_CI[anneeScolaire()] ?? null : null;
+export const dateAnnoncee = (c: Classe) => c === "terminale" ? dateBac(anneeScolaire()) : null;
 
 /** « J-138 » + « avant ton bac », ou « Semaine 4 » + « sur 21, en Première ». */
 export function compteur(cal: Calendrier): { grand: string; suite: string } {

@@ -18,6 +18,8 @@ export interface ContenuLibre {
   prix?: Prix;
   /** Calendrier des classes réglé dans le tableau de bord : méthode travaillée chaque mois (case 0 = janvier). */
   classes?: { seconde: string[]; premiere: string[]; terminale: string[] } | null;
+  /** Date du bac réglée dans le tableau de bord, par année scolaire (2026 = 2026-2027). `pourTous` change quand elle doit aussi remplacer la date mise par l'élève. */
+  examen?: Record<string, { date: string; pourTous: number }> | null;
   /** Devoirs COMPOSA gratuits sans clé (réglé dans le tableau de bord). */
   devoirsGratuits?: number;
   /** Numéro WhatsApp de l'assistance réglé dans le tableau de bord ("" : e-mail seulement). Lu par site.ts. */
