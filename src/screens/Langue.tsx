@@ -4,15 +4,15 @@ import { Icon } from "../components/Icon";
 import { Texte } from "../components/Texte";
 import { useStored } from "../lib/storage";
 import { NotFound } from "./NotFound";
-import { Bloc, OuvertureLecon } from "./Lecon";
+import { OuvertureLecon } from "./Lecon";
 import { limiteLecons, ouvrirLeconMethode, useLeconsMethode } from "../lib/lecons-methode";
 import type { EchecLecon } from "../lib/lecons-libres";
 import { LANGUE, LANGUE_COMPLET } from "../data/langue-donnees";
-import type { BlocLecon } from "../data/types";
+import type { BlocCC } from "../data/cc-types";
 import { extrait } from "../components/Partager";
 import { LockPanel } from "../components/LockPanel";
 import { AchatLien } from "../components/Achat";
-import { Cadenas } from "./Commentaire";
+import { BlocLeconCC, Cadenas } from "./Commentaire";
 import { QuizRS } from "./Resume";
 import { rechargerContenu, licence } from "../lib/licence";
 
@@ -101,7 +101,7 @@ export function LeconLangueScreen({ id }: { id: string }) {
   }, [id, aOuvrir, essai]);
   if (i < 0) return <NotFound what="Ce cours n'existe pas." back="#/outils?vue=langue" />;
   const base = LANGUE.lecons[i], prev = LANGUE.lecons[i - 1], next = LANGUE.lecons[i + 1];
-  const blocs = (ouverte ? ouverte.blocs : base.blocs) as BlocLecon[];
+  const blocs = (ouverte ? ouverte.blocs : base.blocs) as BlocCC[];
   const quiz = ouverte ? ouverte.quiz : LANGUE.quiz[id];
   const lisible = LANGUE_COMPLET || !!ouverte;
   if (lisible && blocs.length && !lues.includes(id)) setTimeout(() => setLues([...lues, id]));
@@ -121,7 +121,7 @@ export function LeconLangueScreen({ id }: { id: string }) {
         </header>
         {aOuvrir && echec !== "limite" ? <OuvertureLecon echec={echec} reessayer={() => setEssai(essai + 1)} />
           : !lisible ? (acces.libre ? <LockPanel reason={`Tu as lu tes ${limiteLecons("lg")} cours de langue gratuits.`} contenu={CONTENU_LANGUE} /> : licence() ? <RecevoirLangue /> : null)
-          : blocs.length ? <div class="prose">{blocs.map((b, k) => <Bloc key={k} b={b} />)}</div>
+          : blocs.length ? <div class="prose">{blocs.map((b, k) => <BlocLeconCC key={k} b={b} />)}</div>
           : <p class="lede">Ce cours arrive bientôt.</p>}
         {lisible && quiz && quiz.length > 0 && <QuizRS key={id} id={id} questions={quiz} groupe="langue" melanger />}
         <nav class="pager" aria-label="Cours de langue">

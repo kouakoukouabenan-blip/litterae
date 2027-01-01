@@ -74,9 +74,9 @@
    "id": "temps-verbaux",
    "partie": "enonce",
    "titre": "Les valeurs des temps verbaux",
-   "duree": "10 min",
+   "duree": "25 min",
    "blocs": [],
-   "quiz": 6
+   "quiz": 10
   },
   {
    "id": "sens-des-mots",
@@ -130,9 +130,9 @@
    "id": "rythme-prose",
    "partie": "recit",
    "titre": "Le rythme dans un texte en prose",
-   "duree": "8 min",
+   "duree": "20 min",
    "blocs": [],
-   "quiz": 5
+   "quiz": 8
   }
  ],
  "quiz": {}

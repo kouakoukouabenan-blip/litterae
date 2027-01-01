@@ -202,7 +202,7 @@ function CoursCC() {
 }
 
 /** Un bloc de leçon : le texte étudié, une liste d'exemples repliée, ou un bloc ordinaire. */
-function BlocLeconCC({ b }: { b: BlocCC }) {
+export function BlocLeconCC({ b }: { b: BlocCC }) {
   if ("texte" in b) return <TexteEtudieBloc t={b.texte} />;
   if ("plie" in b)
     return (
